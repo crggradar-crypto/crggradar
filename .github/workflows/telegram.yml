@@ -1,0 +1,65 @@
+# Napi Telegram-poszt: amikor a reggeli frissítés új napi elemzést tesz fel (napi/adat/ÉÉÉÉ-HH-NN.json),
+# kiküldi a napi összefoglalót és a napi lap linkjét a Telegram csatornára.
+# Beállítás (GitHub → Settings → Secrets and variables → Actions):
+#   TELEGRAM_BOT_TOKEN  – a @BotFather által adott token
+#   TELEGRAM_CHAT_ID    – a csatorna neve, pl. @crggradar
+# Ha a két titok nincs beállítva, a feladat nem csinál semmit.
+name: Napi Telegram-poszt
+on:
+  push:
+    branches: [main]
+    paths: ['napi/adat/*.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: telegram
+  cancel-in-progress: false
+jobs:
+  poszt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Üzenet küldése
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          KEZI: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$CHAT" ]; then echo "Nincs beállítva a Telegram titok, kihagyva."; exit 0; fi
+          # Csak az újonnan hozzáadott napot posztoljuk (ugyanazon nap újrafuttatása nem küld újra), kézi indításnál a legfrissebbet.
+          if [ "$KEZI" = "true" ]; then
+            FILE=$(ls napi/adat/*.json | sort | tail -1)
+          else
+            FILE=$(git diff --name-only --diff-filter=A HEAD~1 HEAD -- 'napi/adat/*.json' | sort | tail -1)
+          fi
+          if [ -z "$FILE" ]; then echo "Nincs új nap, kihagyva."; exit 0; fi
+          python3 - "$FILE" > uzenet.txt <<'PY'
+          import json, sys, re, html, datetime as dt
+          f = sys.argv[1]; nap = f.split('/')[-1][:10]
+          d = dt.date.fromisoformat(nap)
+          ho = ['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december']
+          a = json.load(open(f))
+          ai = (a.get('ai') or '').strip()
+          mondatok = re.split(r'(?<!\bkb)(?<!\bpl)\.\s+(?=[A-ZÁÉÍÓÖŐÚÜŰ])', ai)
+          rovid = '. '.join(mondatok[:3]).rstrip('.') + '.' if ai else ''
+          btc = next((m for m in a.get('markets', []) if m.get('id') == 'bitcoin'), None)
+          sor = ''
+          if btc:
+              ar = f"{btc['currentPrice']:,.0f}".replace(',', ' ')
+              ch = btc.get('priceChangePercentage24h') or 0
+              chs = f"{'+' if ch > 0 else ''}{ch:.2f}".replace('.', ',')
+              sor = f"BTC: ${ar} ({chs}% / 24 óra)"
+          url = f"https://crggradar.hu/napi/{nap}/"
+          e = html.escape
+          print(f"<b>CRGG Radar – napi elemzés, {d.year}. {ho[d.month-1]} {d.day}.</b>\n\n" + (e(sor) + "\n\n" if sor else '') + e(rovid) + f"\n\n<a href=\"{url}\">Teljes elemzés, árfolyamok és bálnaradar</a>\n\n<i>Nem befektetési tanács.</i>")
+          PY
+          cat uzenet.txt
+          curl -sS --fail-with-body -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT}" \
+            --data-urlencode "text@uzenet.txt" \
+            --data-urlencode "parse_mode=HTML" \
+            --data-urlencode "link_preview_options={\"url\":\"https://crggradar.hu/napi/$(basename "$FILE" .json)/\",\"prefer_large_media\":true}" > /dev/null
+          echo "Elküldve."
