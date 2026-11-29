@@ -1,0 +1,34 @@
+# Telegram-riasztás kiugró piaci eseménynél (pl. BTC 24 órás mozgása 5% felett, szélsőséges hangulat).
+# Óránként ellenőriz, de csak akkor posztol, ha tényleg történt valami; egy eseményre 12 órán belül egyszer.
+# Ugyanazokat a titkokat használja, mint a napi poszt: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+# Ha ezek nincsenek beállítva, csak kiírja a naplóba, mit küldene.
+name: Telegram-riasztás
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: riasztas
+  cancel-in-progress: false
+jobs:
+  riasztas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ellenőrzés és küldés
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 -I eszkozok/riasztas.py
+      - name: Állapot mentése
+        run: |
+          [ -f adat/riasztas.json ] || exit 0
+          git config user.name "Claude"
+          git config user.email "noreply@anthropic.com"
+          git add adat/riasztas.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "Riasztási állapot"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 10; done
