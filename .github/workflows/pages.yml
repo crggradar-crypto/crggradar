@@ -1,0 +1,38 @@
+# Saját GitHub Pages közzététel: minden main-re érkező push és minden adatfrissítés után kiteszi az oldalt.
+# (A GitHub beépített Pages-építése november 19. óta nem futott le, ezért kell.)
+# Beállítás egyszer: GitHub → Settings → Pages → Build and deployment → Source: "GitHub Actions".
+name: Oldal közzététele
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ['Kiegészítő adatok', 'Telegram-riasztás']
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Csak a weboldal fájljai
+        run: |
+          mkdir -p _site
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'eszkozok' --exclude '_site' ./ _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: d
+        uses: actions/deploy-pages@v4
