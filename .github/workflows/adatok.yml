@@ -1,0 +1,36 @@
+# Kiegészítő adatok (forint árak, félelem-kapzsiság index, bitcoin-hálózat, Hyperliquid bálnák, ETF-áramlás)
+# ingyenes, nyilvános forrásokból. Naponta négyszer, és a reggeli frissítés után is lefut.
+# Az eredményt az adat/extra.json fájlba írja, ezt tölti be a főoldal és a forintos aloldalak.
+name: Kiegészítő adatok
+on:
+  schedule:
+    - cron: '17 5,11,17,23 * * *'
+  push:
+    branches: [main]
+    paths: ['napi/adat/*.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: adatok
+  cancel-in-progress: false
+jobs:
+  adatok:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Adatok lekérése
+        run: python3 -I eszkozok/extra_adatok.py adat/extra.json
+      - name: Mentés
+        run: |
+          git config user.name "Claude"
+          git config user.email "noreply@anthropic.com"
+          git add adat/extra.json
+          if git diff --cached --quiet; then echo "Nincs változás."; exit 0; fi
+          git commit -q -m "Kiegészítő adatok frissítése"
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((i*10))
+          done
+          exit 1
