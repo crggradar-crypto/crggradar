@@ -165,8 +165,19 @@ NAPTAR_HU = [
     ('ISM Services PMI', 'ISM szolgáltatóipari index', 'A szolgáltató szektor állapotát mutatja, a gazdasági várakozásokra hat.'),
     ('Retail Sales m/m', 'Amerikai kiskereskedelmi forgalom', 'A fogyasztás ereje a gazdaság egyik fő mutatója.'),
     ('PPI m/m', 'Amerikai termelői árak (PPI)', 'Előre jelezheti az infláció alakulását.'),
+    ('Average Hourly Earnings', 'Amerikai órabérek változása (havi)', 'A bérek növekedése az inflációra és a kamatvárakozásokra hat.'),
     ('Speaks', 'Fed-vezető beszéde', 'A Fed vezetőinek nyilatkozatai a kamatvárakozásokat mozgathatják.'),
 ]
+
+
+def hu_ertek(s):
+    if not s:
+        return None
+    s = str(s).replace('.', ',')
+    for a, b in (('K', ' ezer'), ('M', ' millió'), ('B', ' milliárd')):
+        if s.endswith(a):
+            s = s[:-1] + b
+    return s
 
 
 def f_naptar():
@@ -190,7 +201,7 @@ def f_naptar():
         if hit[0] == 'Speaks':
             hit = (cim, ('Powell, a Fed elnökének beszéde' if 'Powell' in cim or 'Fed Chair' in cim else 'Fed-vezető beszéde'), hit[2])
         out.append({'ido': x.get('date'), 'cim': hit[1], 'miert': hit[2],
-                    'varhato': x.get('forecast') or None, 'elozo': x.get('previous') or None})
+                    'varhato': hu_ertek(x.get('forecast')), 'elozo': hu_ertek(x.get('previous'))})
     out.sort(key=lambda e: e['ido'] or '')
     return out[:14]
 
