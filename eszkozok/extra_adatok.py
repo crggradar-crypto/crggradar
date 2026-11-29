@@ -1,7 +1,8 @@
 # CRGG Radar – kiegészítő adatok ingyenes, nyilvános forrásokból (GitHub Actions futtatja).
 # Kimenet: adat/extra.json. Csak a Python standard könyvtárát használja.
 # Források: CoinGecko (forint árak), Frankfurter/EKB (USD/HUF), alternative.me (félelem-kapzsiság),
-# mempool.space (bitcoin-hálózat), Hyperliquid nyilvános API (bálnapozíciók), Farside (ETF-áramlás).
+# mempool.space (bitcoin-hálózat), Hyperliquid nyilvános API (bálnapozíciók), Farside (ETF-áramlás),
+# ForexFactory heti naptár (gazdasági események).
 # Ha egy forrás hibázik, csak az a rész marad ki; a korábbi értékét megtartjuk, ha van.
 import json, os, re, sys, time, html, urllib.request, urllib.error
 
@@ -140,6 +141,60 @@ def f_etf():
     return {'napok': sorok, 'het': round(sum(s['millio'] for s in sorok[-5:]), 1), 'forras': 'Farside Investors'}
 
 
+# Gazdasági naptár: ForexFactory nyilvános heti JSON (ingyenes). Csak a nagy hatású amerikai adatok és a Fed/EKB.
+NAPTAR_HU = [
+    ('FOMC Press Conference', 'Fed sajtótájékoztató', 'A Fed elnökének szavai gyakran nagyobbat mozdítanak, mint maga a kamatdöntés.'),
+    ('FOMC Statement', 'Fed közlemény', 'A Fed üzenete a kamatok jövőjéről a kockázatos eszközök, így a kripto árát is mozgatja.'),
+    ('FOMC Economic Projections', 'Fed gazdasági előrejelzés', 'Megmutatja, hány kamatcsökkentést vár a Fed, ez erősen hat a piacra.'),
+    ('FOMC Meeting Minutes', 'Fed ülés jegyzőkönyve', 'Részletek a Fed legutóbbi üléséről, utalhat a következő lépésekre.'),
+    ('Federal Funds Rate', 'Fed kamatdöntés', 'A legfontosabb esemény: a dollár kamata a kripto árát is erősen befolyásolja.'),
+    ('Main Refinancing Rate', 'EKB kamatdöntés', 'Az euró kamata az európai piacokra és a dollár árfolyamára is hat.'),
+    ('Core CPI m/m', 'Amerikai maginfláció (havi)', 'Ha az infláció magasabb a vártnál, később jöhet kamatcsökkentés, ez nyomhatja az árakat.'),
+    ('CPI m/m', 'Amerikai infláció (havi)', 'Az inflációs adat a kamatvárakozásokon keresztül hat a kriptopiacra.'),
+    ('CPI y/y', 'Amerikai infláció (éves)', 'Az inflációs adat a kamatvárakozásokon keresztül hat a kriptopiacra.'),
+    ('Core PCE Price Index m/m', 'PCE maginfláció (a Fed kedvenc mutatója)', 'A Fed ezt az inflációs mutatót figyeli a legjobban.'),
+    ('ADP Non-Farm Employment Change', 'ADP foglalkoztatási jelentés', 'Előzetes jelzés a munkaerőpiacról, a kamatvárakozásokat mozgathatja.'),
+    ('Non-Farm Employment Change', 'Amerikai munkaerőpiaci jelentés (NFP)', 'Havonta az egyik legnagyobb piacmozgató adat, nagy kilengést hozhat.'),
+    ('Unemployment Rate', 'Amerikai munkanélküliségi ráta', 'A munkaerőpiac állapota a Fed kamatdöntéseit befolyásolja.'),
+    ('Unemployment Claims', 'Heti munkanélküli segélykérelmek', 'Heti jelzés a munkaerőpiacról.'),
+    ('JOLTS Job Openings', 'Amerikai álláshelyek (JOLTS)', 'A munkaerő-kereslet mutatója, a kamatvárakozásokra hat.'),
+    ('Advance GDP q/q', 'Amerikai GDP (első becslés)', 'A gazdasági növekedés üteme a teljes piac hangulatát befolyásolja.'),
+    ('Prelim GDP q/q', 'Amerikai GDP (második becslés)', 'A gazdasági növekedés üteme a teljes piac hangulatát befolyásolja.'),
+    ('Final GDP q/q', 'Amerikai GDP (végleges)', 'A gazdasági növekedés üteme a teljes piac hangulatát befolyásolja.'),
+    ('ISM Manufacturing PMI', 'ISM feldolgozóipari index', 'Az ipar állapotát mutatja, a gazdasági várakozásokra hat.'),
+    ('ISM Services PMI', 'ISM szolgáltatóipari index', 'A szolgáltató szektor állapotát mutatja, a gazdasági várakozásokra hat.'),
+    ('Retail Sales m/m', 'Amerikai kiskereskedelmi forgalom', 'A fogyasztás ereje a gazdaság egyik fő mutatója.'),
+    ('PPI m/m', 'Amerikai termelői árak (PPI)', 'Előre jelezheti az infláció alakulását.'),
+    ('Speaks', 'Fed-vezető beszéde', 'A Fed vezetőinek nyilatkozatai a kamatvárakozásokat mozgathatják.'),
+]
+
+
+def f_naptar():
+    ev = []
+    for hét in ('thisweek', 'nextweek'):
+        try:
+            ev += get(f'https://nfs.faireconomy.media/ff_calendar_{hét}.json')
+        except Exception as e:
+            if hét == 'thisweek':
+                raise
+    out = []
+    for x in ev:
+        if x.get('impact') != 'High' or x.get('country') not in ('USD', 'EUR'):
+            continue
+        cim = x.get('title') or ''
+        hit = next((h for h in NAPTAR_HU if h[0] in cim), None)
+        if x.get('country') == 'EUR' and not (hit and hit[0] == 'Main Refinancing Rate'):
+            continue
+        if not hit:
+            hit = (cim, cim + ' (USA)', 'Fontos amerikai gazdasági adat, nagyobb kilengést hozhat.')
+        if hit[0] == 'Speaks':
+            hit = (cim, ('Powell, a Fed elnökének beszéde' if 'Powell' in cim or 'Fed Chair' in cim else 'Fed-vezető beszéde'), hit[2])
+        out.append({'ido': x.get('date'), 'cim': hit[1], 'miert': hit[2],
+                    'varhato': x.get('forecast') or None, 'elozo': x.get('previous') or None})
+    out.sort(key=lambda e: e['ido'] or '')
+    return out[:14]
+
+
 def main():
     try:
         regi = json.load(open(KI))
@@ -151,7 +206,8 @@ def main():
     resz('btcnet', f_btcnet, out)
     resz('hl', f_hl, out)
     resz('etf', f_etf, out)
-    for k in ('huf', 'fng', 'btcnet', 'hl', 'etf'):
+    resz('naptar', f_naptar, out)
+    for k in ('huf', 'fng', 'btcnet', 'hl', 'etf', 'naptar'):
         if k not in out and k in regi:
             out[k] = regi[k]  # régi érték marad, a 'frissitve' mezője elárulja a korát
             out.setdefault('regi', []).append(k)
