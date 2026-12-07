@@ -32,7 +32,7 @@ jobs:
       - name: Csak a weboldal fájljai
         run: |
           mkdir -p _site
-          rsync -a --exclude '.git' --exclude '.github' --exclude 'eszkozok' --exclude '_site' --exclude 'README.md' --exclude 'adat/riasztas.json' ./ _site/
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'eszkozok' --exclude '_site' --exclude 'README.md' --exclude 'forras' --exclude 'adat/riasztas.json' ./ _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
