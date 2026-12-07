@@ -33,6 +33,8 @@ jobs:
         run: |
           mkdir -p _site
           rsync -a --exclude '.git' --exclude '.github' --exclude 'eszkozok' --exclude '_site' --exclude 'README.md' --exclude 'forras' --exclude 'adat/riasztas.json' ./ _site/
+      - name: Beágyazott logók kiemelése külön fájlba (kisebb, gyorsabb oldalak)
+        run: python3 -I eszkozok/utofeldolgozas.py _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
