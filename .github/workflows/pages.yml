@@ -5,8 +5,9 @@ name: Oldal közzététele
 on:
   push:
     branches: [main]
+  # A riasztás csak az adat/riasztas.json állapotfájlt írja, ami az oldalon nem látszik, ezért utána nem kell közzétenni.
   workflow_run:
-    workflows: ['Kiegészítő adatok', 'Telegram-riasztás']
+    workflows: ['Kiegészítő adatok']
     types: [completed]
   workflow_dispatch:
 permissions:
@@ -18,6 +19,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   deploy:
+    # workflow_run után csak akkor, ha az adatfrissítés sikeres volt
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -29,7 +32,7 @@ jobs:
       - name: Csak a weboldal fájljai
         run: |
           mkdir -p _site
-          rsync -a --exclude '.git' --exclude '.github' --exclude 'eszkozok' --exclude '_site' ./ _site/
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'eszkozok' --exclude '_site' --exclude 'README.md' --exclude 'adat/riasztas.json' ./ _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

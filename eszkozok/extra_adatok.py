@@ -3,7 +3,9 @@
 # Források: CoinGecko (forint árak), Frankfurter/EKB (USD/HUF), alternative.me (félelem-kapzsiság),
 # mempool.space (bitcoin-hálózat), Hyperliquid nyilvános API (bálnapozíciók), Farside (ETF-áramlás),
 # ForexFactory heti naptár (gazdasági események).
-# Ha egy forrás hibázik, csak az a rész marad ki; a korábbi értékét megtartjuk, ha van.
+# Ha egy forrás hibázik, a korábbi értékét egy ideig megtartjuk (MAX_KOR), utána kimarad.
+# A 'frissitve' mező részenként mutatja, mikor jött utoljára friss adat; a 'regi' lista a most régiből
+# megtartott, a 'lejart' lista a túl régi és ezért elhagyott részeket sorolja fel.
 import json, os, re, sys, time, html, urllib.request, urllib.error
 
 KI = sys.argv[1] if len(sys.argv) > 1 else 'adat/extra.json'
@@ -11,6 +13,9 @@ UA = {'User-Agent': 'Mozilla/5.0 (compatible; CRGGRadar/1.0; +https://crggradar.
 COINOK = ['bitcoin', 'ethereum', 'solana', 'hyperliquid', 'stellar', 'tether-gold']
 HL_COINOK = ['BTC', 'ETH', 'SOL', 'HYPE']
 hibak = []
+ORA = 3600 * 1000
+# Meddig maradhat kint egy rész régi értéke, ha a forrása hibázik (ezredmásodperc).
+MAX_KOR = {'huf': 12 * ORA, 'fng': 48 * ORA, 'btcnet': 12 * ORA, 'hl': 12 * ORA, 'etf': 4 * 24 * ORA, 'naptar': 3 * 24 * ORA}
 
 
 def get(url, data=None, timeout=40, raw=False):
@@ -218,11 +223,24 @@ def main():
     resz('hl', f_hl, out)
     resz('etf', f_etf, out)
     resz('naptar', f_naptar, out)
+    most = int(time.time() * 1000)
+    frissitve = {}
+    regi_ido = regi.get('frissitve') or {}
     for k in ('huf', 'fng', 'btcnet', 'hl', 'etf', 'naptar'):
-        if k not in out and k in regi:
-            out[k] = regi[k]  # régi érték marad, a 'frissitve' mezője elárulja a korát
-            out.setdefault('regi', []).append(k)
-    out['ts'] = int(time.time() * 1000)
+        if k in out:
+            frissitve[k] = most
+        elif k in regi:
+            # Régi érték csak addig marad kint, amíg nem túl régi; utána inkább eltűnik a doboz,
+            # mint hogy elavult adat látsszon friss időbélyeggel. (Régi fájlnál, ahol nincs mező, a fájl ts-e számít.)
+            ido = regi_ido.get(k) or regi.get('ts') or 0
+            if most - ido <= MAX_KOR[k]:
+                out[k] = regi[k]
+                frissitve[k] = ido
+                out.setdefault('regi', []).append(k)
+            else:
+                out.setdefault('lejart', []).append(k)
+    out['frissitve'] = frissitve
+    out['ts'] = most
     out['hibak'] = hibak
     os.makedirs(os.path.dirname(KI) or '.', exist_ok=True)
     with open(KI, 'w') as f:
