@@ -16,6 +16,16 @@ Magyar nyelvű kriptopiaci elemző és oktató oldal: árfolyamok, BTC-szintek, 
 
 **Fontos:** a generált oldalakat (főoldal, `/tanulj/`, napi lapok, forintos aloldalak) **ne itt szerkeszd**, mert a következő reggeli frissítés felülírja őket. A kinézetet és a működést a projekt `tpl.html` / `build_site.py` fájljában kell módosítani. A kézzel írt oldalak (`/szotar/`, `/utmutato/`, `/kviz/`, `/szabalyozas/`) itt szerkeszthetők.
 
+## Közzététel előtti utófeldolgozás
+
+A `pages.yml` a kiküldés előtt lefuttatja az `eszkozok/utofeldolgozas.py` szkriptet. Ez csak a kiküldendő másolatot módosítja, a tárolóban lévő fájlokat nem, ezért a reggeli újragenerálás után is működik:
+
+- **Logó:** a sablon által base64-ként többször beágyazott logót egyetlen `/kepek/<hash>.svg` fájlra cseréli. Így a főoldal mérete kb. 394 KB-ról 130 KB-ra csökken.
+- **BTC-forgatókönyvek:** a sablonba beégetett, elavult szintek helyett a napi 30 napos árfolyamból számol szinteket. Esés: a 7 napos mélypont és a 30 napos mélypont, vagy ha a kettő egybeesik, kb. 5%-kal lejjebb. Alap: a 7 napos átlag sávja. Pattanás: a 7 napos csúcs. Fordulat: a 30 napos csúcs, vagy ha egybeesik a 7 napossal, kb. 4–5%-kal felette. Ezekre cseréli a kártyákat, a grafikon vonalait és az „ár mutatót”.
+- **Escapelés:** a bálnaradar néhány külső mezőjét (tárcacím, irány, csoport) a sablon szűretlenül tette az oldalba, ezeket szűri.
+
+Ha a sablon szerkezete megváltozik, és egy minta nem illeszkedik, az adott csere egyszerűen elmarad, az oldal az eredeti formájában megy ki.
+
 ## Ha egy forrás kiesik
 
 Az `extra_adatok.py` egy ideig a legutóbbi jó értéket tartja meg (forint, bálnák, hálózat: 12 óra; hangulatindex: 2 nap; naptár: 3 nap; ETF: 4 nap). Ennél régebbi adatot inkább elhagy, ilyenkor az oldalon a doboz egyszerűen nem jelenik meg. Az `extra.json` mezői:
