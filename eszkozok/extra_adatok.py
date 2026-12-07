@@ -82,8 +82,20 @@ def f_btcnet():
             'hashrate': hr.get('currentHashrate'), 'nehezsegErtek': hr.get('currentDifficulty')}
 
 
+CIM_MINTA = re.compile(r'^0x[0-9a-fA-F]{40}$')
+COIN_MINTA = re.compile(r'^[A-Za-z0-9:_.-]{1,24}$')
+
+
 def maszk(a):
     return a[:6] + '…' + a[-4:]
+
+
+def tiszta_nev(n):
+    # A ranglista megjelenítési neve bárki által beállítható szöveg: csak egyszerű karakterek maradnak.
+    if not n:
+        return None
+    n = re.sub(r'[^0-9A-Za-zÀ-ž _.\-]', '', str(n))[:32].strip()
+    return n or None
 
 
 def f_hl():
@@ -99,7 +111,9 @@ def f_hl():
     rows = sorted(rows, key=lambda r: float(r.get('accountValue') or 0), reverse=True)[:40]
     poz = []
     for r in rows:
-        a = r['ethAddress']
+        a = str(r.get('ethAddress') or '')
+        if not CIM_MINTA.match(a):
+            continue  # csak érvényes tárcacím kerülhet az oldalra
         try:
             st = get('https://api.hyperliquid.xyz/info', {'type': 'clearinghouseState', 'user': a}, timeout=20)
         except Exception:
@@ -110,13 +124,13 @@ def f_hl():
             if not sz:
                 continue
             ertek = float(q.get('positionValue') or 0)
-            if ertek < 1_000_000:
+            if ertek < 1_000_000 or not COIN_MINTA.match(str(q.get('coin') or '')):
                 continue
             poz.append({'cim': maszk(a), 'link': 'https://hypurrscan.io/address/' + a, 'coin': q.get('coin'),
                         'irany': 'long' if sz > 0 else 'short', 'ertek': round(ertek), 'belepo': float(q.get('entryPx') or 0),
                         'pnl': round(float(q.get('unrealizedPnl') or 0)), 'tokeattetel': (q.get('leverage') or {}).get('value'),
                         'likvid': float(q['liquidationPx']) if q.get('liquidationPx') else None,
-                        'nev': r.get('displayName') or None})
+                        'nev': tiszta_nev(r.get('displayName'))})
         time.sleep(0.3)
     poz.sort(key=lambda p: p['ertek'], reverse=True)
     osszL = sum(p['ertek'] for p in poz if p['irany'] == 'long')
