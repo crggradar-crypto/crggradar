@@ -6,7 +6,15 @@
   const API = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&sparkline=true&price_change_percentage=24h";
   const FIGYELT = ["bitcoin", "hyperliquid", "ethereum", "solana", "stellar", "tether-gold"];
   const IDOKOZ = 90 * 1000; // ingyenes API: látogatónként 2 kérés másfél percenként bőven belefér
-  const STABIL = new Set(["usdt", "usdc", "dai", "usde", "usds", "fdusd", "pyusd", "tusd", "usd1", "bsc-usd", "busd", "usdtb", "rlusd"]);
+  // A TOP 20-ból kimarad: stabilcoin, tokenizált valós eszköz (arany, hitel, részvény), csomagolt/stakelt másolat.
+  const KIZART_JEL = new Set(["usdt", "usdc", "dai", "usde", "usds", "fdusd", "pyusd", "tusd", "usd1", "bsc-usd", "busd", "usdtb", "rlusd", "usdd", "usd0", "gho", "frax", "lusd", "eurc", "xaut", "paxg", "buidl", "ousg", "usyc"]);
+  const KIZART_NEV = /wrapped|staked|bridged|heloc|tokeni[sz]ed|treasury|\bgold\b|\busd\b|dollar|\beuro?\b/i;
+  const rendes = c => {
+    const jel = String(c._sym || "").toLowerCase(), nev = String(c._nev || "");
+    if (KIZART_JEL.has(jel) || KIZART_NEV.test(nev) || /usd/.test(jel) || /^(w|st|cb|ws|we)(btc|eth|steth|sol)$/.test(jel)) return false;
+    if (Math.abs(c.currentPrice - 1) < 0.03 && Math.abs(c.priceChangePercentage24h) < 1) return false; // dollárhoz kötött
+    return true;
+  };
 
   const hu = new Intl.NumberFormat("hu-HU");
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -43,13 +51,13 @@
     const hely = elozo && elozo.closest("section");
     if (!hely) return null;
     const st = document.createElement("style");
-    st.textContent = "#top20 .rk{color:var(--dim);width:28px}#top20 .stab{font-size:11px;color:var(--dim)}" +
+    st.textContent = "#top20 .rk{color:var(--dim);width:28px}" +
       "@media (max-width:560px){table:has(#top20-body){min-width:0}table:has(#top20-body) th:nth-child(n+5),#top20-body td:nth-child(n+5){display:none}}";
     document.head.appendChild(st);
     doboz = document.createElement("section");
     doboz.className = "section";
     doboz.id = "top20";
-    doboz.innerHTML = '<div class="sec-h"><h2>TOP 20 kripto</h2><span class="sub" id="top20-sub">piaci kapitalizáció szerint · élő</span></div>' +
+    doboz.innerHTML = '<div class="sec-h"><h2>TOP 20 kripto</h2><span class="sub" id="top20-sub">piaci kapitalizáció szerint, stabilcoinok és tokenizált eszközök nélkül</span></div>' +
       '<div class="table-box"><table><thead><tr><th>#</th><th>Token</th><th>Ár</th><th>24 óra</th><th>Piaci kap.</th><th>24 órás forgalom</th></tr></thead><tbody id="top20-body"></tbody></table></div>';
     hely.after(doboz);
     return doboz;
@@ -58,15 +66,15 @@
   const top20 = (lista, ido) => {
     if (!dobozt()) return;
     const r = usdHuf();
-    document.getElementById("top20-body").innerHTML = lista.slice(0, 20).map(c => {
+    document.getElementById("top20-body").innerHTML = lista.filter(rendes).slice(0, 20).map((c, i) => {
       const ch = c.priceChangePercentage24h;
-      return `<tr><td class="rk">${c.marketCapRank ?? "–"}</td>` +
-        `<td><div class="tok"><span class="badge">${esc(String(c._sym).toUpperCase())}</span><div>${esc(c._nev)}${STABIL.has(String(c._sym).toLowerCase()) ? '<small class="stab">stabilcoin</small>' : ""}</div></div></td>` +
+      return `<tr><td class="rk">${i + 1}</td>` +
+        `<td><div class="tok"><span class="badge">${esc(String(c._sym).toUpperCase())}</span><div>${esc(c._nev)}</div></div></td>` +
         `<td class="num">${fUsd(c.currentPrice)}${r ? `<span class="huf">${fFt(c.currentPrice * r)}</span>` : ""}</td>` +
         `<td class="chg ${ch >= 0 ? "up" : "down"}">${fPct(ch)}</td>` +
         `<td class="num">${fBig(c.marketCap)}</td><td class="num">${fBig(c.totalVolume)}</td></tr>`;
     }).join("");
-    document.getElementById("top20-sub").textContent = "piaci kapitalizáció szerint · élő, " +
+    document.getElementById("top20-sub").textContent = "piaci kapitalizáció szerint, stabilcoinok és tokenizált eszközök nélkül · élő, " +
       new Date(ido).toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Budapest" });
   };
 
@@ -77,7 +85,7 @@
     fut = true;
     try {
       const [top, figy] = await Promise.allSettled([
-        lekér(API + "&order=market_cap_desc&per_page=20&page=1"),
+        lekér(API + "&order=market_cap_desc&per_page=60&page=1"),
         lekér(API + "&ids=" + FIGYELT.join(",")),
       ]);
       const most = Date.now();
