@@ -22,6 +22,7 @@ A `pages.yml` a kiküldés előtt lefuttatja az `eszkozok/utofeldolgozas.py` szk
 
 - **Logó:** a sablon által base64-ként többször beágyazott logót egyetlen `/kepek/<hash>.svg` fájlra cseréli. Így a főoldal mérete kb. 394 KB-ról 130 KB-ra csökken.
 - **BTC-forgatókönyvek:** a sablonba beégetett, elavult szintek helyett a napi 30 napos árfolyamból számol szinteket. Esés: a 7 napos mélypont és a 30 napos mélypont, vagy ha a kettő egybeesik, kb. 5%-kal lejjebb. Alap: a 7 napos átlag sávja. Pattanás: a 7 napos csúcs. Fordulat: a 30 napos csúcs, vagy ha egybeesik a 7 napossal, kb. 4–5%-kal felette. Ezekre cseréli a kártyákat, a grafikon vonalait és az „ár mutatót”.
+- **Élő árfolyam és TOP 20:** a főoldalba beilleszti a kézzel írt `/elo/elo.js`-t, és a CSP `connect-src` részében engedi a `https://api.coingecko.com` címet. A szkript a látogató böngészőjében 90 másodpercenként frissíti a figyelt tokeneket, és a „Figyelt tokenek” alá egy TOP 20 táblát tesz. Ha a CoinGecko nem érhető el, a reggeli pillanatkép marad.
 - **Escapelés:** a bálnaradar néhány külső mezőjét (tárcacím, irány, csoport) a sablon szűretlenül tette az oldalba, ezeket szűri.
 
 Ha a sablon szerkezete megváltozik, és egy minta nem illeszkedik, az adott csere egyszerűen elmarad, az oldal az eredeti formájában megy ki.

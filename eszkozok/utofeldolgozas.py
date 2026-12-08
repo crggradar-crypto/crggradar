@@ -125,6 +125,22 @@ def escapeles(h):
     return h
 
 
+# ---------- Élő árfolyamok és TOP 20 ----------
+# Csak a főoldalba: beilleszti az /elo/elo.js-t, és a CSP-ben engedi a CoinGecko API-t.
+ELO_SCRIPT = '<script src="/elo/elo.js" defer></script>'
+CSP_REGI = "connect-src 'self'"
+CSP_UJ = "connect-src 'self' https://api.coingecko.com"
+
+
+def elo_arfolyam(h):
+    if 'const SNAP = ' not in h or 'id="tok-body"' not in h or ELO_SCRIPT in h:
+        return h, False
+    if CSP_REGI + ';' not in h or h.count('</body>') != 1:
+        return h, False
+    h = h.replace(CSP_REGI + ';', CSP_UJ + ';', 1)
+    return h.replace('</body>', ELO_SCRIPT + '\n</body>', 1), True
+
+
 def main():
     os.makedirs(os.path.join(GYOKER, 'kepek'), exist_ok=True)
     kiirt = {}
@@ -158,6 +174,10 @@ def main():
             uj_h, valtozott = btc_forgatokonyv(uj_h)
             if valtozott:
                 print('BTC-szintek frissítve:', os.path.relpath(ut, GYOKER))
+            if os.path.relpath(ut, GYOKER) == 'index.html':
+                uj_h, elo = elo_arfolyam(uj_h)
+                if elo:
+                    print('élő árfolyam beillesztve: index.html')
             if uj_h != h:
                 with open(ut, 'w', encoding='utf-8') as f:
                     f.write(uj_h)
