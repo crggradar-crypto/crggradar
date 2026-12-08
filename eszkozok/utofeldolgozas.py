@@ -138,7 +138,13 @@ def elo_arfolyam(h):
     if CSP_REGI + ';' not in h or h.count('</body>') != 1:
         return h, False
     h = h.replace(CSP_REGI + ';', CSP_UJ + ';', 1)
-    return h.replace('</body>', ELO_SCRIPT + '\n</body>', 1), True
+    # verziószám a fájl tartalmából, hogy módosítás után a böngésző ne a régi, gyorsítótárazott példányt használja
+    try:
+        with open(os.path.join(GYOKER, 'elo', 'elo.js'), 'rb') as f:
+            verzio = hashlib.sha256(f.read()).hexdigest()[:10]
+    except OSError:
+        return h, False
+    return h.replace('</body>', ELO_SCRIPT.replace('elo.js"', 'elo.js?v=' + verzio + '"') + '\n</body>', 1), True
 
 
 def main():
