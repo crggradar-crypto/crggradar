@@ -1,6 +1,7 @@
 // CRGG Radar – élő árfolyamok és TOP 20 (kézzel írt fájl, a reggeli újragenerálás nem írja felül).
 // A közzétételkor az eszkozok/utofeldolgozas.py illeszti be a főoldalba, és engedélyezi a CSP-ben a CoinGecko API-t.
-// Ha az API nem érhető el, az oldal a reggeli pillanatképpel marad, a TOP 20 doboz nem jelenik meg.
+// Ha az API nem érhető el, az oldal a reggeli pillanatképpel marad, a TOP 20 doboz nem jelenik meg,
+// a „Figyelt tokenek” elején lévő állapotsáv (#crgg-live-status) pedig jelzi, hogy az adat nem élő.
 (() => {
   "use strict";
   const API = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&sparkline=true&price_change_percentage=24h";
@@ -40,8 +41,40 @@
     if (!v.ok) throw new Error("HTTP " + v.status);
     const d = await v.json();
     if (!Array.isArray(d) || !d.length) throw new Error("üres válasz");
-    return d.map(atalakit);
+    const jo = d.filter(c => c && typeof c.id === "string" && c.id && typeof c.name === "string" && c.name &&
+      typeof c.current_price === "number" && isFinite(c.current_price) && c.current_price > 0);
+    if (!jo.length) throw new Error("érvénytelen adatok a válaszban");
+    return jo.map(atalakit);
   };
+
+  // ---- élő állapotsáv ----
+  const SZIN = { ok: "#39d99a", reszleges: "#e5b95c", hiba: "#ff7777" };
+  let utolsoTop = null, utolsoFigyelt = null;
+  const ido = t => t ? new Date(t).toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Europe/Budapest" }) : "még nincs sikeres frissítés";
+  const statusLetrehoz = () => {
+    let el = document.getElementById("crgg-live-status");
+    if (el) return el;
+    const tb = document.getElementById("tok-body");
+    const szekcio = tb && tb.closest("section");
+    if (!szekcio) return null;
+    el = document.createElement("div");
+    el.id = "crgg-live-status";
+    el.setAttribute("role", "status");
+    el.setAttribute("aria-live", "polite");
+    el.style.cssText = "margin:10px 0;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.6;background:var(--panel,#14231e);border:1px solid var(--line,#294238)";
+    el.textContent = "CoinGecko – élő adatok betöltése…";
+    szekcio.prepend(el);
+    return el;
+  };
+  const allapot = (tipus, uzenet) => {
+    const el = statusLetrehoz();
+    if (!el) return;
+    const c = SZIN[tipus] || SZIN.hiba;
+    el.style.color = c;
+    el.style.borderColor = c;
+    el.textContent = uzenet;
+  };
+  const hibaSzoveg = r => r.status === "rejected" ? String((r.reason && r.reason.message) || r.reason) : "";
 
   // ---- TOP 20 doboz ----
   let doboz = null;
@@ -89,16 +122,31 @@
         lekér(API + "&ids=" + FIGYELT.join(",")),
       ]);
       const most = Date.now();
-      if (top.status === "fulfilled") top20(top.value, most);
-      if (figy.status === "fulfilled" && typeof renderMarkets === "function") {
-        renderMarkets(figy.value);
-        if (typeof stamp === "function") stamp(most, true);
+      if (top.status === "fulfilled") { top20(top.value, most); utolsoTop = most; }
+      if (figy.status === "fulfilled") {
+        if (typeof renderMarkets === "function") {
+          renderMarkets(figy.value);
+          if (typeof stamp === "function") stamp(most, true);
+        }
+        utolsoFigyelt = most;
       }
-    } catch (e) { /* marad a pillanatkép */ }
+      const topOk = top.status === "fulfilled", figyOk = figy.status === "fulfilled";
+      const hibak = [topOk ? "" : "TOP 20: " + hibaSzoveg(top), figyOk ? "" : "Figyelt tokenek: " + hibaSzoveg(figy)].filter(Boolean).join("; ");
+      if (topOk && figyOk) {
+        allapot("ok", "● CoinGecko – élő adatkapcsolat működik. Utolsó sikeres frissítés: " + ido(most) + ". Automatikus frissítés: 90 másodperc.");
+      } else if (topOk || figyOk) {
+        allapot("reszleges", "⚠ CoinGecko – részleges adatkapcsolat. TOP 20: " + ido(utolsoTop) + ". Figyelt tokenek: " + ido(utolsoFigyelt) + ". Egyes adatok elavultak lehetnek. " + hibak);
+      } else {
+        allapot("hiba", "✖ CoinGecko – az élő adatkapcsolat nem működik. A képernyőn látható korábbi árfolyamok nem tekinthetők élőnek. TOP 20 utolsó sikeres frissítése: " + ido(utolsoTop) + ". Figyelt tokenek: " + ido(utolsoFigyelt) + ". Hiba: " + hibak);
+      }
+    } catch (e) {
+      allapot("hiba", "✖ CoinGecko kapcsolati hiba. A korábbi árfolyam nem élő adat. " + ((e && e.message) || e));
+    }
     fut = false;
   };
 
   const indit = () => {
+    statusLetrehoz();
     frissit();
     setInterval(frissit, IDOKOZ);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) frissit(); });
