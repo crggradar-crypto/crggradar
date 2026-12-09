@@ -2,8 +2,8 @@
 # kiküldi a napi összefoglalót és a napi lap linkjét a Telegram csatornára.
 # Beállítás (GitHub → Settings → Secrets and variables → Actions):
 #   TELEGRAM_BOT_TOKEN  – a @BotFather által adott token
-#   TELEGRAM_CHAT_ID    – a csatorna neve, pl. @crggradar
-# Ha a két titok nincs beállítva, a feladat nem csinál semmit.
+#   TELEGRAM_CHAT_ID    – elhagyható; ha nincs, a bot csoportba vételéből kikeressük (adat/telegram-chat.txt)
+# Token nélkül a feladat nem csinál semmit.
 name: Napi Telegram-poszt
 on:
   push:
@@ -23,10 +23,16 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Üzenet küldése
+      - name: Csoport azonosító
+        id: chat
         env:
           TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: echo "id=$(python3 -I eszkozok/telegram_chat.py)" >> "$GITHUB_OUTPUT"
+      - name: Üzenet küldése
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ steps.chat.outputs.id }}
           KEZI: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
           if [ -z "$TOKEN" ] || [ -z "$CHAT" ]; then echo "Nincs beállítva a Telegram titok, kihagyva."; exit 0; fi
