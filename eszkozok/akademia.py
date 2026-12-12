@@ -70,6 +70,12 @@ def szint_nev(n):
     return f'{n}. szint: {SZINTEK[n][0]}'
 
 
+def morzsa(L):
+    elemek = [('CRGG Akadémia', '/akademia/'), (szint_nev(L['szint']), f'/akademia/#szint-{L["szint"]}'), (L['cim'], f'/akademia/{L["slug"]}/')]
+    return {'@context': 'https://schema.org', '@type': 'BreadcrumbList',
+            'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': 'https://crggradar.hu' + u} for i, (n, u) in enumerate(elemek)]}
+
+
 def lecke_oldal(i, L):
     n = len(LECKEK)
     elozo = LECKEK[i - 1] if i > 0 else None
@@ -81,7 +87,8 @@ def lecke_oldal(i, L):
           'url': 'https://crggradar.hu' + url,
           'isPartOf': {'@type': 'Course', 'name': 'CRGG Akadémia', 'url': 'https://crggradar.hu/akademia/'}}
     o = [fej(f'{L["cim"]} | CRGG Akadémia', leiras, url,
-             f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n')]
+             f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n'
+             f'<script type="application/ld+json">{json.dumps(morzsa(L), ensure_ascii=False)}</script>\n')]
     o.append(f'<nav class="bc" aria-label="Morzsamenü"><a href="/akademia/">Akadémia</a> › '
              f'<a href="/akademia/#szint-{L["szint"]}">{e(szint_nev(L["szint"]))}</a> › <span>{e(L["cim"])}</span></nav>\n')
     o.append(f'<main class="lecke" data-lecke="{L["slug"]}">\n<p class="meta"><span class="szint s{L["szint"]}">{L["szint"]}. szint</span> '
