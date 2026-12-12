@@ -163,7 +163,7 @@ def f_etf():
         if not tot or tot in ('-', '—', '–'):
             continue
         neg = tot.startswith('(') and tot.endswith(')')
-        tot = tot.strip().strip('()').replace('
+        tot = re.sub(r"[$£€]", "", tot.strip().strip("()")).strip()
         try:
             v = float(tot)
             if neg:
