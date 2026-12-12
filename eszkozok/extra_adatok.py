@@ -261,6 +261,8 @@ def frissit_intelligence_history(adatok, most_ms=None):
             regi = json.load(f)
     except (OSError, ValueError):
         regi = {}
+    if not isinstance(regi, dict):
+        regi = {}
     esemenyek = regi.get('events') if isinstance(regi.get('events'), list) else []
     azonositok = {str(e.get('id')) for e in esemenyek if isinstance(e, dict) and e.get('id')}
     uj = []
