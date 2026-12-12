@@ -33,6 +33,7 @@ MENU = [
         ('Kvíz', '/kviz/'),
     ]),
     ('Eszközök', '/#eszkozok', [
+        ('Kripto-adókalkulátor', '/ado/'),
         ('BTC forintban', '/bitcoin-arfolyam-forint/'),
         ('ETH forintban', '/ethereum-arfolyam-forint/'),
         ('Saját portfólió', '/#portfolio'),
