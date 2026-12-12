@@ -357,6 +357,55 @@ def intelligence_link(h):
     return h.replace(NAPI_NAV, INTELLIGENCE_NAV + NAPI_NAV, 1), True
 
 
+# ---------- Látogatottság-mérés (GoatCounter) ----------
+# Minden kiküldött oldalba beszúrja a GoatCounter számlálót (statisztika: https://crggradar.goatcounter.com).
+# Sütit nem használ, személyes adatot nem tárol. Mivel az oldalak CSP-je csak a saját domaint engedi,
+# a szkript (gc.zgo.at) és a számláló végpont (crggradar.goatcounter.com) engedélyezését is hozzáadjuk.
+# A count.js sendBeacon-nel küld (connect-src), régebbi böngészőben képpel (img-src).
+GC_SZKRIPT = '<script data-goatcounter="https://crggradar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>'
+GC_SZKRIPT_FORRAS = 'https://gc.zgo.at'
+GC_VEGPONT = 'https://crggradar.goatcounter.com'
+# Az adatkezelési szöveg eddig azt írta, hogy nincs analitikai kód: ezt a valóságnak megfelelően átírjuk.
+GC_SZOVEG_CSERE = [
+    ('Nem gyűjtünk személyes adatot, nincs süti és nincs követőkód.',
+     'Nem gyűjtünk személyes adatot, nincs süti; a látogatottságot sütimentes, névtelen statisztikával (GoatCounter) mérjük.'),
+    ('nem használ sütiket, hirdetési vagy látogatáskövető (analitikai) kódot.',
+     'nem használ sütiket és hirdetési kódot. A látogatottságot a GoatCounter sütimentes, névtelen statisztikájával mérjük: '
+     'a megnézett oldal címét, a hivatkozó oldalt, a böngésző és a rendszer típusát, a képernyőméretet és az IP-címből '
+     'becsült országot rögzíti, magát az IP-címet nem tárolja, és a látogatókat nem követi más oldalakon.'),
+]
+CSP_MINTA = re.compile(r'(<meta http-equiv="Content-Security-Policy" content=")([^"]*)(")')
+
+
+def _csp_bovites(csp):
+    reszek = [r.strip() for r in csp.split(';') if r.strip()]
+    kell = {'script-src': GC_SZKRIPT_FORRAS, 'connect-src': GC_VEGPONT, 'img-src': GC_VEGPONT}
+    ki = []
+    for r in reszek:
+        nev, _, ertek = r.partition(' ')
+        if nev in kell:
+            forrasok = [f for f in ertek.split() if f != "'none'"]  # a 'none' mellé nem tehető más forrás
+            if kell[nev] not in forrasok:
+                forrasok.append(kell[nev])
+            r = nev + ' ' + ' '.join(forrasok)
+            kell.pop(nev)
+        ki.append(r)
+    for nev, forras in kell.items():  # ha valamelyik irányelv hiányzott, a default-src 'self' mellé felvesszük
+        ki.append(f"{nev} 'self' {forras}")
+    return '; '.join(ki)
+
+
+def goatcounter(h):
+    if 'data-goatcounter=' in h or h.count('</body>') != 1:
+        return h, False
+    for regi, uj in GC_SZOVEG_CSERE:
+        h = h.replace(regi, uj)
+    m = CSP_MINTA.search(h)
+    if m:
+        h = h[:m.start()] + m.group(1) + _csp_bovites(m.group(2)) + m.group(3) + h[m.end():]
+    return h.replace('</body>', GC_SZKRIPT + '\n</body>', 1), True
+
+
 def main():
     os.makedirs(os.path.join(GYOKER, 'kepek'), exist_ok=True)
     kiirt = {}
@@ -404,6 +453,7 @@ def main():
                 uj_h = naptar_javitas(uj_h)
                 uj_h = szakszavak(uj_h)
             uj_h, _ = egyseges_fejlec(uj_h, os.path.relpath(ut, GYOKER))
+            uj_h, _ = goatcounter(uj_h)
             if uj_h != h:
                 with open(ut, 'w', encoding='utf-8') as f:
                     f.write(uj_h)
