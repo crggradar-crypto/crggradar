@@ -2,11 +2,11 @@
 #
 # Mit figyel (csak ingyenes, nyilvános, kulcs nélküli forrásokból):
 #   1. Hyperliquid: a legnagyobb tárcák (ranglista szerinti top 40) pozícióit. Riaszt, ha valaki legalább
-#      10 millió dolláros pozíciót nyit, bővít, zár, megfordít, vagy ha likvidálják.
+#      5 millió dolláros pozíciót nyit, bővít, zár, megfordít, vagy ha likvidálják.
 #   2. Bitcoin-lánc (blockchain.info): legalább 50 millió dolláros tranzakció egy új blokkban.
-#   3. Ethereum-lánc (nyilvános RPC): legalább 50 millió dolláros ETH-utalás, és legalább 100 millió dolláros
+#   3. Ethereum-lánc (nyilvános RPC): legalább 25 millió dolláros ETH-utalás, és legalább 100 millió dolláros
 #      USDT/USDC kibocsátás vagy kivonás.
-#   4. Likvidációk (OKX nyilvános API): egyetlen legalább 1 millió dolláros likvidáció, vagy egy óra alatt
+#   4. Likvidációk (OKX nyilvános API): egyetlen legalább 500 ezer dolláros likvidáció, vagy egy óra alatt
 #      felgyűlő „likvidációs hullám” coinonként.
 # Minden tételhez egymondatos, közérthető magyar magyarázat és link a megfelelő Akadémia-leckére jár.
 #
@@ -30,12 +30,13 @@ LECKE = {
 }
 
 # Küszöbök (dollárban)
-HL_POZ = 10_000_000
+HL_POZ = 5_000_000
 HL_TARCAK = 40
-LANC_USD = 50_000_000
+LANC_USD = 50_000_000      # bitcoin
+ETH_USD = 25_000_000
 STABLE_USD = 100_000_000
-OKX_EGY = 1_000_000
-OKX_HULLAM = {'BTC': 5_000_000, 'ETH': 3_000_000, 'SOL': 1_500_000, 'HYPE': 1_000_000}
+OKX_EGY = 500_000
+OKX_HULLAM = {'BTC': 2_000_000, 'ETH': 1_500_000, 'SOL': 750_000, 'HYPE': 500_000}
 OKX_ABLAK = 3600
 
 # Spamkorlát
@@ -339,7 +340,7 @@ def stable_esemeny(log):
 def eth_tx_esemeny(tx, eth_px):
     eth = int(tx.get('value') or '0x0', 16) / 1e18
     usd = eth * eth_px
-    if usd < LANC_USD:
+    if usd < ETH_USD:
         return None
     h = tx.get('hash', '')
     return esemeny(f'eth:{h}', usd, f'🔗 {szam(eth)} ETH ({penz(usd)}) mozdult meg az Ethereum-láncon',
