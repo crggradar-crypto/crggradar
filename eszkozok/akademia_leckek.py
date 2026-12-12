@@ -28,7 +28,7 @@ LECKEK = [
 <p>Az emberek több okból tartanak bitcoint: van, aki „digitális aranyként” értéktárolásra, van, aki határokon átnyúló utalásra, és sokan rövid távú spekulációra. Hogy melyik cél ésszerű, az a te helyzetedtől függ, ezt ez az oldal nem döntheti el helyetted.</p>''',
         elo=('Nézd meg a főoldalon, mennyit ér most a bitcoin dollárban és forintban, és mennyit mozdult az elmúlt 24 órában.', '/#piac', 'Piaci összkép'),
         tovabb=[('Tanulj: kezdőknek, ártörténettel', '/tanulj/#kezdo'), ('Bitcoin árfolyam forintban', '/bitcoin-arfolyam-forint/')],
-        szotar=[('Felezés (halving)', 'halving'), ('Bika- és medvepiac', 'bika-medve')],
+        szotar=[('Felezés (halving)', 'halving'), ('Bika- és medvepiac', 'bika-medve'), ('Bitcoin (BTC)', 'bitcoin'), ('Satoshi', 'satoshi')],
         kviz=[
             ('Legfeljebb hány bitcoin létezhet?', ['21 millió', '100 millió', 'Korlátlan, a kereslettől függ'], 0, 'A bitcoin szabályai 21 millióban rögzítik a maximális mennyiséget.'),
             ('Ki bocsátja ki az új bitcoint?', ['Egy központi bank', 'A hálózat, a bányászaton keresztül, előre rögzített szabályok szerint', 'Egy amerikai technológiai cég'], 1, 'Nincs központi kibocsátó: az új bitcoin bányászattal, a szabályok szerint keletkezik.'),
@@ -52,7 +52,7 @@ LECKEK = [
 <p>Egy blokkba korlátozott számú utalás fér. Ha sokan akarnak egyszerre utalni, a magasabb díjat ajánlók kerülnek be előbb, ezért torlódáskor nő a díj. Az ethereumnál ezt <a href="/szotar/gas-dij/">gas díjnak</a> hívják.</p>''',
         elo=('A főoldal Bitcoin-hálózat doboza mutatja a mostani díjakat, a hashrate-et és a felezésig hátralévő időt.', '/#hangulat', 'Bitcoin-hálózat'),
         tovabb=[('Tanulj: kezdőknek', '/tanulj/#kezdo')],
-        szotar=[('Gas díj', 'gas-dij'), ('Felezés (halving)', 'halving')],
+        szotar=[('Gas díj', 'gas-dij'), ('Felezés (halving)', 'halving'), ('Blokklánc', 'blokklanc'), ('Bányászat', 'banyaszat'), ('Hashrate', 'hashrate')],
         kviz=[
             ('Miért nehéz meghamisítani egy régi bitcoin-utalást?', ['Mert minden blokk az előzőre hivatkozik, és sok ezer gép őrzi a másolatot', 'Mert egy bank ellenőrzi', 'Mert jelszó védi'], 0, 'A blokkok láncba fűzése és a sok független másolat teszi szinte lehetetlenné a hamisítást.'),
             ('Mit lát bárki a bitcoin-blokkláncon?', ['A címeket és az összegeket, nevek nélkül', 'A tulajdonosok nevét és lakcímét', 'Semmit, minden titkos'], 0, 'A blokklánc nyilvános, de álneves: címeket látsz, neveket nem.'),
@@ -80,7 +80,7 @@ LECKEK = [
 <p>Mindig ellenőrizd a címet (legalább az elejét és a végét), és azt is, hogy jó hálózatot választottál-e. Ami rossz címre vagy rossz hálózatra ment, azt jellemzően nem lehet visszahozni. Nagyobb összegnél előbb küldj egy kis próbautalást.</p>''',
         elo=('A főoldal Ajánlott eszközök blokkjában találod a hardvertárcákat és a MiCA-listát.', '/#eszkozok', 'Ajánlott eszközök'),
         tovabb=[('Útmutató: Ledger vagy Trezor?', '/utmutato/ledger-vagy-trezor/')],
-        szotar=[('Seed phrase (helyreállító kód)', 'seed-phrase'), ('HODL', 'hodl')],
+        szotar=[('Seed phrase (helyreállító kód)', 'seed-phrase'), ('HODL', 'hodl'), ('Privát kulcs', 'privat-kulcs'), ('Kriptotárca', 'kriptotarca'), ('Hardvertárca', 'hardvertarca')],
         kviz=[
             ('Mi a seed phrase?', ['12–24 szavas helyreállító kód, amellyel a tárca visszaállítható', 'A tőzsdei bejelentkezési jelszó', 'A bitcoin-címed'], 0, 'A seed phrase-ből minden kulcs visszaállítható, ezért aki ismeri, hozzáfér a pénzedhez.'),
             ('Egy „ügyfélszolgálatos” Telegramon elkéri a seed phrase-edet, hogy „feloldja a tárcát”. Mit teszel?', ['Megadom, hiszen segíteni akar', 'Nem adom meg, ez csalás', 'Csak a felét adom meg'], 1, 'Valódi ügyfélszolgálat soha nem kéri el a helyreállító kódot. Aki elkéri, csaló.'),
@@ -107,7 +107,7 @@ LECKEK = [
 <p>„Garantált hozam”, hírességekkel reklámozott platformok, ismeretlen alkalmazások, és bárki, aki privát üzenetben ajánl befektetést. Ez a lecke szándékosan nem ajánl konkrét szolgáltatót: azt neked kell eldöntened, az engedély, a díjak és a saját igényeid alapján.</p>''',
         elo=('A főoldal Ajánlott eszközök blokkja a MiCA-listára mutat.', '/#eszkozok', 'Ajánlott eszközök'),
         tovabb=[('Kripto szabályozás Magyarországon', '/szabalyozas/')],
-        szotar=[('Stablecoin', 'stablecoin'), ('FOMO', 'fomo')],
+        szotar=[('Stablecoin', 'stablecoin'), ('FOMO', 'fomo'), ('Kriptotőzsde', 'kriptotozsde'), ('KYC', 'kyc'), ('MiCA', 'mica'), ('Spread', 'spread')],
         kviz=[
             ('Mit érdemes elsőként ellenőrizni egy kriptoszolgáltatónál?', ['Van-e MiCA-engedélye', 'Hány követője van a közösségi médiában', 'Milyen színű a logója'], 0, 'Az EU-ban csak MiCA-engedélyes szolgáltató működhet jogszerűen.'),
             ('Mit kapcsolj be regisztráció után elsőként?', ['A kétlépcsős azonosítást (2FA)', 'A tőkeáttételes kereskedést', 'A marketing-e-maileket'], 0, 'A 2FA megnehezíti, hogy egy ellopott jelszóval belépjenek a fiókodba.'),
@@ -139,7 +139,7 @@ LECKEK = [
 </ul>''',
         elo=None,
         tovabb=[('Tanulj: tévhitek és tények', '/tanulj/#teny')],
-        szotar=[('FOMO', 'fomo'), ('Seed phrase (helyreállító kód)', 'seed-phrase')],
+        szotar=[('FOMO', 'fomo'), ('Seed phrase (helyreállító kód)', 'seed-phrase'), ('Adathalászat', 'adathalaszat'), ('Rug pull', 'rug-pull'), ('Airdrop', 'airdrop')],
         kviz=[
             ('Melyik a csalás egyik jele?', ['Garantált napi 2% hozam', 'MiCA-engedély', 'Nyilvános díjtáblázat'], 0, 'Garantált hozam a kriptóban nem létezik, ez szinte mindig csalás.'),
             ('Valaki azt kéri, telepíts egy távoli elérést adó programot, hogy „segítsen” a kiutalásban. Mit teszel?', ['Telepítem', 'Elutasítom, és megszakítom a kapcsolatot'], 1, 'Távoli eléréssel a csaló a te gépeden, a te nevedben utalhat.'),
@@ -163,7 +163,7 @@ LECKEK = [
 <p class="m">Ez a lecke általános tájékoztatás, nem jogi vagy adótanácsadás. A szabályok változhatnak, egyedi helyzetben kérdezd könyvelődet vagy a NAV-ot.</p>''',
         elo=None,
         tovabb=[('Kripto szabályozás Magyarországon', '/szabalyozas/'), ('Útmutató: kripto adózás Magyarországon', '/utmutato/kripto-adozas-magyarorszagon/')],
-        szotar=[('Stablecoin', 'stablecoin')],
+        szotar=[('Stablecoin', 'stablecoin'), ('MiCA', 'mica'), ('KYC', 'kyc')],
         kviz=[
             ('Mennyi a személyi jövedelemadó a kriptós nyereségre?', ['15%', '0%', '27%'], 0, 'A kriptóból származó jövedelem után 15% szja jár, szocho nincs.'),
             ('Adóköteles önmagában, ha bitcoint ethereumra cserélsz?', ['Igen', 'Nem'], 1, 'A kripto–kripto csere önmagában nem adóköteles, csak a pénzre váltás vagy a vásárlás.'),
@@ -185,7 +185,7 @@ LECKEK = [
 <p>Egy okosszerződés csak annyira biztonságos, amennyire a kódja. Programhibák és feltörések miatt már sok pénz veszett el, és ilyenkor nincs bank, amelyik visszafordítaná a tranzakciót.</p>''',
         elo=('Az ethereum mostani árát forintban is megnézheted.', '/ethereum-arfolyam-forint/', 'Ethereum forintban'),
         tovabb=[],
-        szotar=[('Gas díj', 'gas-dij'), ('DeFi', 'defi'), ('Altcoin', 'altcoin')],
+        szotar=[('Gas díj', 'gas-dij'), ('DeFi', 'defi'), ('Altcoin', 'altcoin'), ('Okosszerződés', 'okosszerzodes'), ('Layer 2', 'layer-2'), ('Staking', 'staking')],
         kviz=[
             ('Mi az okosszerződés?', ['A blokkláncon futó program, amely feltételek teljesülésekor automatikusan végrehajt valamit', 'Ügyvéd által hitelesített papír', 'A tőzsdei felhasználási feltételek'], 0, 'Az okosszerződés kód a blokkláncon, közvetítő nélkül fut.'),
             ('Mire használják az ethert a hálózaton?', ['Díjfizetésre (gas) és letétként a validátoroknál', 'Semmire, csak gyűjtői érték', 'Csak bányászatra'], 0, 'Az ETH a hálózati díjak fizetőeszköze és a letétes működés alapja.'),
@@ -204,7 +204,7 @@ LECKEK = [
 <p>Az RWA (<i>real-world assets</i>) a valós eszközök, például állampapír, arany vagy ingatlan blokkláncra vitelét jelenti: egy token egy kis részt testesít meg az eszközből. Előny: kis összegben, a hét minden napján kereskedhető. Kérdés mindig: ki őrzi a valódi eszközt, és mi történik, ha a kibocsátó bajba kerül.</p>''',
         elo=('A főoldal Figyelt tokenek és TOP 20 táblája mutatja, hogyan mozognak most az altcoinok a bitcoinhoz képest.', '/#piac', 'Piaci összkép'),
         tovabb=[('Tanulj: RWA és tokenizáció', '/tanulj/#rwa')],
-        szotar=[('Altcoin', 'altcoin'), ('Stablecoin', 'stablecoin'), ('Bitcoin-dominancia', 'dominancia')],
+        szotar=[('Altcoin', 'altcoin'), ('Stablecoin', 'stablecoin'), ('Bitcoin-dominancia', 'dominancia'), ('Token', 'token'), ('RWA', 'rwa'), ('Piaci kapitalizáció', 'piaci-kapitalizacio')],
         kviz=[
             ('Mi a stablecoin?', ['Olyan token, amelynek árfolyama egy hagyományos pénzhez, általában a dollárhoz van kötve', 'Garantáltan emelkedő token', 'A bitcoin régi neve'], 0, 'A stablecoin célja az állandó, jellemzően 1 dolláros árfolyam.'),
             ('Mi történt 2022-ben a TerraUSD stablecoinnal?', ['Elvesztette a dollárkötést, és összeomlott', 'Bitcoinná alakult', 'Az EU betiltotta, de az ára nem változott'], 0, 'A fedezet nélküli, algoritmikus stablecoin napok alatt elvesztette az értéke szinte egészét.'),
@@ -231,7 +231,7 @@ LECKEK = [
 <p>Nincs betétbiztosítás és nincs ügyfélszolgálat, amelyik visszafordítana egy rossz tranzakciót.</p>''',
         elo=None,
         tovabb=[],
-        szotar=[('DeFi', 'defi'), ('Gas díj', 'gas-dij'), ('Likvidáció', 'likvidacio')],
+        szotar=[('DeFi', 'defi'), ('Gas díj', 'gas-dij'), ('Likvidáció', 'likvidacio'), ('Rug pull', 'rug-pull'), ('Okosszerződés', 'okosszerzodes')],
         kviz=[
             ('Ki működteti a DeFi-szolgáltatásokat?', ['Okosszerződések a blokkláncon', 'Egy központi bank', 'A Magyar Posta'], 0, 'A DeFi lényege, hogy kód működteti, nem egy intézmény.'),
             ('Miért kell a kriptós kölcsönhöz a kölcsönnél nagyobb értékű fedezet?', ['Mert a fedezet ára ingadozik, és a rendszer így védi a hitelezőket', 'Mert így szép', 'Nem kell'], 0, 'A túlfedezettség véd a fedezet árának esése ellen.'),
@@ -251,7 +251,7 @@ LECKEK = [
 <p>A ciklusok ismerete segít, hogy egy nagy esésnél ne ess pánikba, és egy nagy emelkedésnél ne higgy abban, hogy „ez most már örökké így marad”. Előrejelzésre nem alkalmas.</p>''',
         elo=('A főoldal piaci összképe mutatja a bitcoin-dominanciát, a Bitcoin-hálózat doboz pedig a következő felezésig hátralévő időt.', '/#piac', 'Piaci összkép'),
         tovabb=[('Tanulj: a bitcoin ártörténete', '/tanulj/#kezdo')],
-        szotar=[('Felezés (halving)', 'halving'), ('Bitcoin-dominancia', 'dominancia'), ('Bika- és medvepiac', 'bika-medve'), ('HODL', 'hodl')],
+        szotar=[('Felezés (halving)', 'halving'), ('Bitcoin-dominancia', 'dominancia'), ('Bika- és medvepiac', 'bika-medve'), ('HODL', 'hodl'), ('ATH', 'ath'), ('Piaci kapitalizáció', 'piaci-kapitalizacio')],
         kviz=[
             ('Mi történik a felezéskor?', ['Feleződik a bányászok blokkonkénti jutalma', 'Feleződik a bitcoin ára', 'Feleződik a tranzakciós díj'], 0, 'A felezés az új bitcoin keletkezésének ütemét csökkenti.'),
             ('Mikor volt a legutóbbi felezés?', ['2024-ben', '2020-ban', '2026-ban'], 0, '2024 áprilisában, azóta 3,125 BTC a blokkjutalom.'),
@@ -276,7 +276,7 @@ LECKEK = [
 </ul>''',
         elo=('A főoldal „Intézményi pénz: bitcoin ETF-ek” blokkja az elmúlt 30 kereskedési nap nettó áramlását mutatja.', '/#etf', 'Bitcoin ETF-ek'),
         tovabb=[],
-        szotar=[('Bálna', 'balna'), ('Bika- és medvepiac', 'bika-medve')],
+        szotar=[('Bálna', 'balna'), ('Bika- és medvepiac', 'bika-medve'), ('ETF', 'etf')],
         kviz=[
             ('Mit jelent a nettó beáramlás egy bitcoin ETF-nél?', ['Több pénz érkezett az alapokba, mint amennyi távozott', 'Az ETF-ek bitcoint adtak el', 'Csökkent a bitcoin ára'], 0, 'A beáramlás jellemzően bitcoin-vásárlással jár, vagyis keresletet jelent.'),
             ('Mikor indultak a spot bitcoin ETF-ek az Egyesült Államokban?', ['2024 januárjában', '2017-ben', '2026-ban'], 0, '2024 januárjában engedélyezték őket.'),
@@ -298,7 +298,7 @@ LECKEK = [
 <p>Egyetlen jel sosem elég. A grafikon a múltat mutatja, és csak valószínűségekről mesél, nem bizonyosságról.</p>''',
         elo=('A főoldal BTC-grafikonján az arany vonalak a forgatókönyvek szintjei: ezek a fenti támaszok és ellenállások.', '/#btc', 'BTC forgatókönyvek'),
         tovabb=[('Tanulj: ártörténet logaritmikus skálán', '/tanulj/#kezdo')],
-        szotar=[('Bika- és medvepiac', 'bika-medve')],
+        szotar=[('Bika- és medvepiac', 'bika-medve'), ('Támasz és ellenállás', 'tamasz-ellenallas'), ('Mozgóátlag', 'mozgoatlag')],
         kviz=[
             ('Mi a támasz?', ['Árszint, ahol korábban a vevők megállították az esést', 'A tőzsde ügyfélszolgálata', 'A legmagasabb valaha mért ár'], 0, 'A támasz az a sáv, ahol eddig megjelent a vételi érdeklődés.'),
             ('Mit mutat a 7 napos mozgóátlag?', ['Az elmúlt 7 nap átlagárát, naponta újraszámolva', 'A 7 nap múlva várható árat', 'A 7 legnagyobb vásárlót'], 0, 'A mozgóátlag a múltbeli árak átlaga, nem előrejelzés.'),
@@ -326,7 +326,7 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
 <p>Nem véd a veszteség ellen: ha az ár tartósan esik, a DCA-val is veszítesz. Nem garantál jobb eredményt, mint az egyszeri vétel. Amit ad: fegyelmet, és megszabadít attól, hogy a „tökéletes pillanatot” kelljen kitalálnod. Figyelj a díjakra is: nagyon kis, sűrű vásárlásoknál a díj aránya magas lehet.</p>''',
         elo=None,
         tovabb=[('Mennyit tudsz? Kvíz', '/kviz/')],
-        szotar=[('FOMO', 'fomo'), ('HODL', 'hodl'), ('Tőkeáttétel', 'tokeattetel')],
+        szotar=[('FOMO', 'fomo'), ('HODL', 'hodl'), ('Tőkeáttétel', 'tokeattetel'), ('DCA', 'dca'), ('Volatilitás', 'volatilitas')],
         kviz=[
             ('Mi a DCA?', ['Rendszeres, fix összegű vásárlás az aktuális ártól függetlenül', 'Tőkeáttételes kereskedés', 'Egy stablecoin neve'], 0, 'Fix összeg, rendszeres időközönként.'),
             ('Véd a DCA a veszteség ellen?', ['Igen, teljesen', 'Nem, tartós esésnél ezzel is lehet veszíteni'], 1, 'A DCA a belépési árat simítja, a kockázatot nem szünteti meg.'),
@@ -354,7 +354,7 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
 </ul>''',
         elo=('A főoldal „Tőkeáttétel és likvidációk” blokkja mutatja, mennyi long és short pozíciót ütöttek ki, és mekkora a nyitott pozíciók értéke.', '/#tokeattetel', 'Likvidációk'),
         tovabb=[('Útmutató: tőkeáttétel és likvidáció részletesen', '/utmutato/tokeattetel-es-likvidacio/')],
-        szotar=[('Long és short', 'long-short'), ('Tőkeáttétel', 'tokeattetel'), ('Likvidáció', 'likvidacio')],
+        szotar=[('Long és short', 'long-short'), ('Tőkeáttétel', 'tokeattetel'), ('Likvidáció', 'likvidacio'), ('Perpetual', 'perpetual'), ('Short squeeze', 'short-squeeze')],
         kviz=[
             ('10-szeres tőkeáttétellel long pozíciód van, az ár 5%-ot esik. Mi történik a letéteddel?', ['Kb. 50%-ot veszít', 'Kb. 5%-ot veszít', 'Nem változik'], 0, 'A tőkeáttétel megszorozza a mozgást: 5% × 10 = 50% a letéten.'),
             ('Mi a likvidáció?', ['Amikor a tőzsde kényszerrel lezárja a vesztes, áttételes pozíciót', 'Amikor pénzt teszel a tőzsdére', 'Egy stablecoin kibocsátása'], 0, 'A letét elfogyásakor a tőzsde zárja a pozíciót, a letét elvész.'),
@@ -382,7 +382,7 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
 <p>Egyik szám sem jóslat. Azt mutatják meg, mennyire „feszült” a piac, nem azt, hogy merre pattan.</p>''',
         elo=('A főoldal Tőkeáttétel blokkjában látod a mostani open interestet és a finanszírozási rátát.', '/#tokeattetel', 'Open interest és funding'),
         tovabb=[('Útmutató: tőkeáttétel és likvidáció', '/utmutato/tokeattetel-es-likvidacio/')],
-        szotar=[('Long és short', 'long-short'), ('Likvidáció', 'likvidacio')],
+        szotar=[('Long és short', 'long-short'), ('Likvidáció', 'likvidacio'), ('Open interest', 'open-interest'), ('Funding', 'funding-rata'), ('Perpetual', 'perpetual')],
         kviz=[
             ('Pozitív a funding. Ki fizet kinek?', ['A longok fizetnek a shortoknak', 'A shortok fizetnek a longoknak', 'A tőzsde fizet mindenkinek'], 0, 'Pozitív fundingnál a long oldal fizet, mert túlsúlyban van.'),
             ('Az open interest nő, miközben az ár esik. Mire utal ez leggyakrabban?', ['Új pozíciók, gyakran shortok nyílnak az esés közben', 'Mindenki zárja a pozícióját', 'Csökken a tőkeáttétel'], 0, 'Növekvő OI új pozíciókat jelent; esés közben ez gyakran új shortokat.'),
@@ -406,7 +406,7 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
 <p>Az index <b>a hangulatot méri, nem a jövőt</b>. Sokan „ellentétes” jelzésként használják (amikor mindenki fél, az lehet túlzás, és fordítva), de a piac hetekig is maradhat rendkívüli félelemben vagy kapzsiságban, miközben az ár tovább megy ugyanabba az irányba. Önmagában nem vételi vagy eladási jel. Arra viszont jó, hogy észrevedd: a saját érzéseid mennyire követik a tömeget.</p>''',
         elo=('A főoldal Hangulat blokkjában látod a mai indexet, a tegnapi, a múlt heti és a múlt havi értékkel együtt.', '/#hangulat', 'Hangulatindex'),
         tovabb=[],
-        szotar=[('FOMO', 'fomo'), ('Bika- és medvepiac', 'bika-medve')],
+        szotar=[('FOMO', 'fomo'), ('Bika- és medvepiac', 'bika-medve'), ('Félelem és kapzsiság index', 'felelem-kapzsisag-index'), ('Volatilitás', 'volatilitas'), ('FUD', 'fud')],
         kviz=[
             ('Mit jelent a 10-es érték a félelem és kapzsiság indexen?', ['Rendkívüli félelmet', 'Rendkívüli kapzsiságot', 'Semleges hangulatot'], 0, 'A skála alja a félelem, a teteje a kapzsiság.'),
             ('Ha az index rendkívüli félelmet mutat, biztosan emelkedni fog az ár?', ['Igen', 'Nem, a hangulat hetekig is szélsőséges maradhat'], 1, 'Az index a hangulatot méri, nem jelzi előre a fordulót.'),
@@ -436,7 +436,7 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
 <p>A bálnaadat kontextus, nem utánozható „jelzés”.</p>''',
         elo=('A főoldal Bálnaradar blokkjában válthatsz BTC, HYPE, ETH, SOL és arany között.', '/#balnak', 'Bálnaradar'),
         tovabb=[],
-        szotar=[('Bálna', 'balna'), ('Long és short', 'long-short'), ('Likvidáció', 'likvidacio')],
+        szotar=[('Bálna', 'balna'), ('Long és short', 'long-short'), ('Likvidáció', 'likvidacio'), ('Open interest', 'open-interest')],
         kviz=[
             ('Miért láthatók a bálnák pozíciói a Hyperliquiden?', ['Mert láncon futó tőzsde, a pozíciók nyilvánosak a blokkláncon', 'Mert a bálnák bejelentik őket', 'Mert a CRGG becsli őket'], 0, 'A Hyperliquid adatai a blokkláncon bárki számára elérhetők.'),
             ('Egy bálna nagy short pozíciót tart a Hyperliquiden. Mit jelent ez biztosan?', ['Esésre számít, és máshol nincs bitcoinja', 'Semmit biztosan: lehet fedezeti ügylet is', 'Az ár biztosan esni fog'], 1, 'A short lehet fedezet egy máshol tartott állományra.'),
@@ -465,7 +465,7 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
 </ul>''',
         elo=('A főoldal BTC-blokkjában látod a három forgatókönyvet, a grafikont a szintekkel és a „Hol tart most az ár?” sávot.', '/#btc', 'BTC forgatókönyvek'),
         tovabb=[('Napi elemzések archívuma', '/napi/')],
-        szotar=[('Bika- és medvepiac', 'bika-medve')],
+        szotar=[('Bika- és medvepiac', 'bika-medve'), ('Támasz és ellenállás', 'tamasz-ellenallas'), ('Mozgóátlag', 'mozgoatlag')],
         kviz=[
             ('Mire épülnek a CRGG BTC-forgatókönyvek szintjei?', ['A bitcoin elmúlt 30 napos árára (mélypontok, átlag, csúcsok)', 'Egy titkos jóslatra', 'A bálnák bejelentéseire'], 0, 'Naponta a 30 napos árfolyamból számoljuk őket.'),
             ('Az ár egy pillanatra a támasz alá szúr, de felette zár. Mit mutat ez?', ['A támasz egyelőre tartott, a zárás számít', 'A támasz biztosan elesett', 'Semmit, a záróár nem számít'], 0, 'Egy szint áttörését a záróár erősíti meg, nem egy pillanatnyi kilengés.'),
@@ -489,7 +489,7 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
 <p>A naptárban a <b>várható</b> érték az elemzők előrejelzése, az <b>előző</b> a legutóbbi adat. A piac a <b>meglepetésre</b> reagál: ha a tény eltér a várttól, akkor jön a nagy mozgás. Ha pontosan a várt szám jön, gyakran nem történik semmi különös. Az esemény körüli percekben nagy kilengés és sok <a href="/akademia/long-short-tokeattetel/">likvidáció</a> lehet, ezért tőkeáttétellel ilyenkor különösen kockázatos kereskedni.</p>''',
         elo=('A főoldal Eseménynaptára a következő két hét kiemelt gazdasági eseményeit mutatja, magyar idő szerint.', '/#naptar', 'Eseménynaptár'),
         tovabb=[('AI napi összefoglaló', '/#ai')],
-        szotar=[('Bika- és medvepiac', 'bika-medve'), ('Likvidáció', 'likvidacio')],
+        szotar=[('Bika- és medvepiac', 'bika-medve'), ('Likvidáció', 'likvidacio'), ('Volatilitás', 'volatilitas')],
         kviz=[
             ('Évente hányszor dönt a Fed a kamatról?', ['Nyolcszor', 'Egyszer', 'Minden héten'], 0, 'A Fed kamatdöntő bizottsága évente nyolc ülést tart.'),
             ('Mire reagál leginkább a piac egy adatközlésnél?', ['A várttól való eltérésre (meglepetésre)', 'Az előző havi számra', 'Az adat közlésének helyére'], 0, 'A várt érték már be van árazva, a meglepetés mozgat.'),

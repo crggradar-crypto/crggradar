@@ -230,6 +230,47 @@ def mit_jelent(h):
     return h
 
 
+
+# ---------- Szakszavak magyarázata a főoldalon ----------
+# A blokkok címkéiben szereplő szakszavak (open interest, funding, dominancia…) pontozott aláhúzást kapnak:
+# egérrel fölé víve vagy billentyűzettel rájuk lépve megjelenik a szótár rövid meghatározása, kattintásra a szótár oldala nyílik.
+# A meghatározásokat a /szotar/ listájából vesszük, így egy helyen kell karbantartani őket.
+SZAKSZAVAK = [
+    ('Félelem és kapzsiság index', 'Félelem és kapzsiság index', 'felelem-kapzsisag-index'),
+    ('Nyitott pozíciók (open interest)', 'open interest', 'open-interest'),
+    ('Open interest · nyitott pozíciók', 'Open interest', 'open-interest'),
+    ('Finanszírozási ráta (funding)', 'funding', 'funding-rata'),
+    ('BTC likvidációk · long vs. short', 'likvidációk', 'likvidacio'),
+    ('Hashrate', 'Hashrate', 'hashrate'),
+    ('BTC dominancia', 'dominancia', 'dominancia'),
+    ('Teljes piaci kapitalizáció', 'piaci kapitalizáció', 'piaci-kapitalizacio'),
+    ('Átl. tőkeáttétel', 'tőkeáttétel', 'tokeattetel'),
+]
+
+
+def _szotar_rovid():
+    try:
+        with open(os.path.join(GYOKER, 'szotar', 'index.html'), encoding='utf-8') as f:
+            h = f.read()
+    except OSError:
+        return {}
+    import html as _h
+    return {s: _h.escape(_h.unescape(r)) for s, r in re.findall(r'<li[^>]*><a href="([^"/]+)/">[^<]+</a><br><span class="m">([^<]*)</span></li>', h)}
+
+
+def szakszavak(h):
+    if 'class="cgf-sz"' in h:
+        return h
+    rovid = _szotar_rovid()
+    for cimke, szo, slug in SZAKSZAVAK:
+        minta = '>' + cimke + '<'
+        if h.count(minta) != 1 or slug not in rovid or szo not in cimke:
+            continue
+        link = (f'<a class="cgf-sz" href="/szotar/{slug}/" data-tip="{rovid[slug]}" '
+                f'aria-label="{szo}: {rovid[slug]} (szótár)">{szo}</a>')
+        h = h.replace(minta, '>' + cimke.replace(szo, link, 1) + '<', 1)
+    return h
+
 # ---------- Eseménynaptár: ne legyen üres horgony ----------
 # A „Naptár” blokk rejtve marad, ha nincs közelgő esemény, így a menüpont a semmibe mutatott.
 # Mostantól mindig látszik; ha nincs esemény, ezt írja ki.
@@ -361,6 +402,7 @@ def main():
                     print('élő árfolyam beillesztve: index.html')
                 uj_h = mit_jelent(uj_h)
                 uj_h = naptar_javitas(uj_h)
+                uj_h = szakszavak(uj_h)
             uj_h, _ = egyseges_fejlec(uj_h, os.path.relpath(ut, GYOKER))
             if uj_h != h:
                 with open(ut, 'w', encoding='utf-8') as f:

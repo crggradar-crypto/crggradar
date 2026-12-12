@@ -25,6 +25,7 @@ A `pages.yml` a kiküldés előtt lefuttatja az `eszkozok/utofeldolgozas.py` szk
 - **Élő árfolyam és TOP 20:** a főoldalba beilleszti a kézzel írt `/elo/elo.js`-t, és a CSP `connect-src` részében engedi a `https://api.coingecko.com` címet. A szkript a látogató böngészőjében 90 másodpercenként frissíti a figyelt tokeneket, és a „Figyelt tokenek” alá egy TOP 20 táblát tesz. Ha a CoinGecko nem érhető el, a reggeli pillanatkép marad.
 - **Egységes fejléc és menü:** minden oldal régi fejlécét a közös, 5 csoportos menüre cseréli (Piac, Elemzések, Akadémia, Eszközök, Szabályozás), Telegram-gombbal. A menü egy helyen van: `eszkozok/fejlec.py`, a stílusa `kozos/fejlec.css`. JavaScript nélkül is működik, mobilon „Menü” gombbal nyílik. A láblécbe Telegram-csoport és Akadémia sor kerül, a Tanulj/Útmutatók/Szótár/Kvíz oldalak tetejére „CRGG Akadémia ›” sáv.
 - **„Mit jelent ez?” linkek:** a főoldal Hangulat, BTC, Likvidációk, ETF, Bálnaradar és Naptár blokkjából a megfelelő Akadémia-leckére.
+- **Szakszavak magyarázata:** a főoldal néhány címkéjében (open interest, funding, dominancia, hashrate…) a szakszó pontozott aláhúzást kap; fölé víve a szótár rövid meghatározása jelenik meg, kattintásra a szótár oldala nyílik. A szöveg a `/szotar/` listájából jön.
 - **Eseménynaptár:** a blokk akkor is látszik, ha nincs közelgő esemény (ilyenkor ezt írja ki), így a menüpont nem mutat a semmibe.
 - **Bitcoin-ártörténet:** a sablonba égetett hosszú BTC-idősor végére a napi pillanatkép mai árát fűzi, így a Tanulj oldal „Ma” értéke és a gyerek-kalkulátor friss árral számol.
 - **Escapelés:** a bálnaradar néhány külső mezőjét (tárcacím, irány, csoport) a sablon szűretlenül tette az oldalba, ezeket szűri.
@@ -34,6 +35,17 @@ Ha a sablon szerkezete megváltozik, és egy minta nem illeszkedik, az adott cse
 ## CRGG Akadémia (`/akademia/`)
 
 Kézzel szerkeszthető, nem írja felül a reggeli frissítés. A leckék szövege az `eszkozok/akademia_leckek.py` fájlban van (szint, cím, törzsszöveg, élő blokk, mini kvíz). Módosítás után futtasd a tároló gyökeréből: `python3 eszkozok/akademia.py`, és commitold az `akademia/` mappát. A haladás és a kvíz eredménye csak a látogató böngészőjében (localStorage) tárolódik. A sitemapbe az utófeldolgozás teszi be az Akadémia oldalait.
+
+- **Szintzáró kvízek:** `/akademia/szintzaro-1/` … `-3/`, 8 véletlen kérdés a szint leckéiből, legalább 6 jó kell a jelvényhez. A kérdéseket az `akademia.py` a leckékből veszi.
+- **Jelvények:** a képeket (`akademia/jelveny/szint-N.png`) a `node eszkozok/jelvenyek.js` készíti Playwright-tal; a megosztható oldalak `/akademia/jelveny/N/`.
+
+## Szótár
+
+A 14 régi fogalom oldala kézzel írt. Az újak az `eszkozok/szotar_fogalmak.py`-ban vannak; `python3 eszkozok/szotar.py` megírja az oldalaikat, és ábécérendben, keresővel újraírja a `/szotar/` listát.
+
+## Heti Telegram-poszt
+
+`.github/workflows/telegram-heti.yml` → `eszkozok/telegram_heti.py`: hétfőnként a hét leckéje és fogalma, utána egy kvízkérdés Telegram-szavazásként (quiz típus). Ugyanazokat a titkokat használja, mint a napi poszt. Kézzel is indítható (Actions → Run workflow); helyben `HET=12 python3 eszkozok/telegram_heti.py` csak kiírja, mit küldene.
 
 ## Ha egy forrás kiesik
 

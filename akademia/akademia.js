@@ -90,7 +90,7 @@
       if (adat[s]) { li.classList.add('kesz'); db++; } else if (!elso) { elso = li; }
     });
     Array.prototype.slice.call(kp.querySelectorAll('.szint-k')).forEach(function (sz) {
-      var l = sz.querySelectorAll('.leckek li').length, k = sz.querySelectorAll('.leckek li.kesz').length;
+      var l = sz.querySelectorAll('.leckek li[data-lecke]').length, k = sz.querySelectorAll('.leckek li[data-lecke].kesz').length;
       var c = sz.querySelector('.szint-db');
       if (c && k) c.textContent = k + '/' + l + ' lecke kész' + (k === l ? ' ✓' : '');
     });
@@ -109,5 +109,108 @@
         tov.hidden = true;
       }
     }
+  }
+  // ---------- szintzáró kvíz ----------
+  var zaro = document.querySelector('main.zaro');
+  if (zaro) {
+    var szint = zaro.getAttribute('data-szint');
+    var atmeno = +zaro.getAttribute('data-atmeno');
+    var osszes = [];
+    try { osszes = JSON.parse(document.getElementById('kerdesek').textContent); } catch (e) { osszes = []; }
+    var doboz = document.getElementById('zk');
+    var ered = document.getElementById('ze');
+    var keveres = function (t) {
+      t = t.slice();
+      for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = t[i]; t[i] = t[j]; t[j] = x; }
+      return t;
+    };
+    var el = function (tag, cls, szoveg) {
+      var x = document.createElement(tag);
+      if (cls) x.className = cls;
+      if (szoveg != null) x.textContent = szoveg;
+      return x;
+    };
+    var indit = function () {
+      var kerdesek = keveres(osszes).slice(0, 8);
+      var jo = 0, kesz = 0;
+      doboz.innerHTML = '';
+      doboz.hidden = false;
+      ered.hidden = true;
+      kerdesek.forEach(function (k, n) {
+        var q = el('div', 'kq');
+        var p = el('p', 'kk');
+        p.appendChild(el('b', null, (n + 1) + '. '));
+        p.appendChild(document.createTextNode(k.q));
+        q.appendChild(p);
+        var vv = el('div', 'vv');
+        var sorrend = keveres(k.a.map(function (_, i) { return i; }));
+        var gombok = [];
+        var vissza = el('p', 'vissza');
+        sorrend.forEach(function (i) {
+          var b = el('button', 'v', k.a[i]);
+          b.type = 'button';
+          b.addEventListener('click', function () {
+            gombok.forEach(function (x) { x.b.disabled = true; if (x.i === k.j) x.b.classList.add('jo'); });
+            kesz++;
+            if (i === k.j) { jo++; vissza.className = 'vissza jo'; vissza.textContent = 'Helyes! ' + k.m; }
+            else {
+              b.classList.add('rossz');
+              vissza.className = 'vissza rossz';
+              vissza.textContent = 'Nem egészen. ' + k.m + ' ';
+              var a = el('a', null, 'Ismétlés: ' + k.c + ' →');
+              a.href = '/akademia/' + k.l + '/';
+              vissza.appendChild(a);
+            }
+            if (kesz === kerdesek.length) vege(jo, kerdesek.length);
+          });
+          gombok.push({ b: b, i: i });
+          vv.appendChild(b);
+        });
+        q.appendChild(vv);
+        q.appendChild(vissza);
+        doboz.appendChild(q);
+      });
+    };
+    var vege = function (jo, n) {
+      ered.hidden = false;
+      var siker = jo >= atmeno;
+      ered.querySelector('.eredm-c').textContent = siker
+        ? jo + '/' + n + ' helyes válasz. Gratulálunk, megszerezted a ' + szint + '. szint jelvényét!'
+        : jo + '/' + n + ' helyes válasz. A jelvényhez legalább ' + atmeno + ' kell. Nézd át a pirossal jelölt leckéket, és próbáld újra!';
+      ered.querySelector('.siker').hidden = !siker;
+      if (siker) {
+        var a = olvas();
+        a['szint-' + szint] = Date.now();
+        ir(a);
+      }
+      ered.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    ered.querySelector('.ujra').addEventListener('click', function () { indit(); doboz.scrollIntoView({ behavior: 'smooth' }); });
+    var megoszt = ered.querySelector('.megoszt');
+    if (navigator.share && megoszt) {
+      megoszt.hidden = false;
+      megoszt.addEventListener('click', function () {
+        navigator.share({
+          title: 'CRGG Akadémia ' + szint + '. szint',
+          text: 'Teljesítettem a CRGG Akadémia ' + szint + '. szintjét! Te mennyit tudsz a kriptóról?',
+          url: 'https://crggradar.hu/akademia/jelveny/' + szint + '/'
+        }).catch(function () {});
+      });
+    }
+    if (osszes.length) indit();
+  }
+
+  // ---------- központi oldal: jelvények és szintzárók ----------
+  if (kp) {
+    var mentes = olvas();
+    Array.prototype.slice.call(kp.querySelectorAll('.jv')).forEach(function (j) {
+      if (mentes['szint-' + j.getAttribute('data-szint')]) {
+        j.classList.add('megvan');
+        j.querySelector('em').textContent = 'Megszerezve ✓';
+      }
+    });
+    Array.prototype.slice.call(kp.querySelectorAll('li[data-zaro]')).forEach(function (li) {
+      if (mentes['szint-' + li.getAttribute('data-zaro')]) li.classList.add('kesz');
+    });
   }
 })();

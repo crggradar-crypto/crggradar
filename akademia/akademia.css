@@ -88,3 +88,21 @@ footer{margin-top:36px;font-size:13px;color:var(--muted)}
 .racs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .kozosseg{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:34px;padding:18px;border-radius:16px;background:rgba(42,171,238,.08);border:1px solid rgba(42,171,238,.35)}
 .kozosseg>div{flex:1 1 360px}.kozosseg h2{margin-top:0}
+
+/* jelvények és szintzáró */
+.jelvenyek{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.jv{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;font-size:14px}
+.jv img{width:100%;height:auto;border-radius:8px;filter:grayscale(1) brightness(.45);transition:filter .3s}
+.jv em{font-style:normal;color:var(--muted);font-size:12.5px}
+.jv.megvan img{filter:none}.jv.megvan em{color:var(--neon)}
+.jv:hover{border-color:var(--gold)}
+@media (max-width:560px){.jelvenyek{grid-template-columns:1fr 1fr 1fr;gap:6px}.jv{padding:6px;font-size:12px}.jv span{display:none}}
+.leckek li.zaro a .lc b{color:var(--gold)}
+.lead{font-size:18px;color:#cfe2d9}
+.eredm{margin-top:22px;padding:18px;border-radius:16px;background:var(--panel);border:1px solid var(--gold)}
+.eredm-c{font-weight:600;font-size:18px;margin:0 0 12px}
+.jv-kep{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);margin:12px 0}
+.gombok{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.gomb.masik{background:transparent;color:var(--neon);border:1px solid var(--neon)}
+.vissza a{color:var(--gold)}
+#zk .kq:first-child{border-top:0}

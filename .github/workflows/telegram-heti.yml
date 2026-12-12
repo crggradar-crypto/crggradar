@@ -1,0 +1,31 @@
+# Heti Akadémia-poszt a Telegram-csoportba: a hét leckéje és fogalma, utána egy kvízkérdés szavazásként.
+# Hétfőnként 8:00 UTC-kor fut (téli időszámításban 9:00, nyáriban 10:00 magyar idő szerint), kézzel is indítható.
+# Ugyanazokat a titkokat használja, mint a napi poszt (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID); token nélkül nem küld semmit.
+name: Heti Akadémia-poszt (Telegram)
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: telegram
+  cancel-in-progress: false
+jobs:
+  poszt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Csoport azonosító
+        id: chat
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: echo "id=$(python3 -I eszkozok/telegram_chat.py)" >> "$GITHUB_OUTPUT"
+      - name: Heti lecke, fogalom és kvízszavazás küldése
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ steps.chat.outputs.id }}
+        run: python3 -I eszkozok/telegram_heti.py
