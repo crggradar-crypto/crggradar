@@ -1,5 +1,9 @@
 import unittest
 from unittest.mock import patch
+import json
+import os
+import tempfile
+from datetime import datetime, timedelta, timezone
 
 from eszkozok import extra_adatok as radar
 
@@ -78,6 +82,37 @@ class ExtraAdatokTests(unittest.TestCase):
             result = radar.f_naptar()
         self.assertEqual([x["cim"] for x in result], ["Fed kamatdöntés", "EKB kamatdöntés"])
         self.assertTrue(all(datetime.fromisoformat(x["ido"]) > most for x in result))
+
+
+    def test_intelligence_history_deduplicates_and_keeps_sources(self):
+        now = datetime(2027, 1, 2, tzinfo=timezone.utc)
+        now_ms = int(now.timestamp() * 1000)
+        future = (now + timedelta(days=1)).isoformat()
+        adatok = {
+            "naptar": [{"ido": future, "cim": "Fed kamatdöntés", "miert": "Makroadat.",
+                        "varhato": "4%", "elozo": "3%"}],
+            "etf": {"napok": [{"nap": "2027-01-01", "millio": 123.4}]},
+            "fng": {"most": {"v": 12, "t": now_ms // 1000, "c": "Rendkívüli félelem"}},
+            "huf": {"fxDatum": "2027-01-02", "arak": {
+                "bitcoin": {"usd": 45000, "chg24": -6.5}}},
+            "hl": {"tarcak": 40, "lekertTarca": 38, "osszLong": 500000,
+                   "osszShort": 1000000, "poziciok": [{"coin": "BTC"}]},
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(radar, "KI", os.path.join(tmp, "extra.json")):
+                elso = radar.frissit_intelligence_history(adatok, now_ms)
+                with open(os.path.join(tmp, "intelligence_history.json"), encoding="utf-8") as f:
+                    history = json.load(f)
+                masodik = radar.frissit_intelligence_history(adatok, now_ms)
+                with open(os.path.join(tmp, "intelligence_history.json"), encoding="utf-8") as f:
+                    ujra = json.load(f)
+        self.assertEqual(elso, 5)
+        self.assertEqual(masodik, 0)
+        self.assertEqual(history["count"], 5)
+        self.assertEqual(len({x["id"] for x in history["events"]}), 5)
+        self.assertEqual({x["type"] for x in history["events"]},
+                         {"macro", "etf", "sentiment", "market", "whales"})
+        self.assertEqual(ujra["count"], 5)
 
     def test_regi_idobelyeg_jovobeli_erteket_nem_tarthat_meg(self):
         # A main() kor-ellenőrzése külön futásban, izolált fájllal ellenőrizhető;
