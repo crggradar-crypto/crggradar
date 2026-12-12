@@ -159,11 +159,15 @@ def f_etf():
         cs = [html.unescape(c).replace('\xa0', ' ').strip() for c in cs]
         if len(cs) < 5 or not re.match(r'^\d{1,2} \w{3} \d{4}$', cs[0]):
             continue
-        tot = html.unescape(cs[-1]).replace(',', '').replace('\xa0', ' ').strip()
+        tot = html.unescape(cs[-1]).replace(',', '').replace('\u00a0', ' ').strip()
         if not tot or tot in ('-', '—', '–'):
             continue
         neg = tot.startswith('(') and tot.endswith(')')
-        tot = tot.strip().strip('()').replace('
+        tot = tot.strip().strip('()').replace('£', '').replace('€', '').strip()
+        try:
+            v = float(tot)
+            if neg:
+                v = -abs(v)
         except ValueError:
             continue
         sorok.append({'nap': time.strftime('%Y-%m-%d', time.strptime(cs[0], '%d %b %Y')), 'millio': v})
