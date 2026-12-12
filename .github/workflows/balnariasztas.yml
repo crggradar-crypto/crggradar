@@ -1,0 +1,57 @@
+# Magyar bálnariasztás a Telegram-csoportba: nagy Hyperliquid-pozíciók, nagy bitcoin- és ethereum-utalások,
+# nagy stablecoin-kibocsátások és likvidációs hullámok, mindegyikhez egymondatos magyar magyarázattal
+# és Akadémia-linkkel. Részletek és küszöbök: eszkozok/balnariasztas.py.
+# 10 percenként indul, és egy futáson belül 4-szer ellenőriz 2 percenként, így a késés néhány perc.
+# Spamkorlát: óránként legfeljebb 3 poszt. Az állapotot a „balnariasztas-allapot” ágon tartja (nem a main-en),
+# így nem szemeteli a main történetét, és nem indítja újra az oldal közzétételét.
+# Ugyanazokat a titkokat használja, mint a többi Telegram-feladat (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID);
+# ha nincsenek beállítva, csak kiírja a naplóba, mit küldene.
+name: Bálnariasztás
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: balnariasztas
+  cancel-in-progress: false
+jobs:
+  riasztas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Állapot betöltése
+        run: |
+          if git fetch -q --depth=1 origin balnariasztas-allapot 2>/dev/null; then
+            git show FETCH_HEAD:balnariasztas.json > "$RUNNER_TEMP/balnariasztas.json" || true
+          else
+            echo "Még nincs állapot, ez lesz az első (csendes) futás."
+          fi
+      - name: Csoport azonosító
+        id: chat
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: echo "id=$(python3 -I eszkozok/telegram_chat.py)" >> "$GITHUB_OUTPUT"
+      - name: Figyelés és küldés
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ steps.chat.outputs.id }}
+          ALLAPOT: ${{ runner.temp }}/balnariasztas.json
+        run: python3 -I eszkozok/balnariasztas.py --korok 4 --szunet 120
+      - name: Állapot mentése
+        if: always()
+        env:
+          GIT_AUTHOR_NAME: Claude
+          GIT_AUTHOR_EMAIL: noreply@anthropic.com
+          GIT_COMMITTER_NAME: Claude
+          GIT_COMMITTER_EMAIL: noreply@anthropic.com
+        run: |
+          f="$RUNNER_TEMP/balnariasztas.json"
+          [ -s "$f" ] || exit 0
+          blob=$(git hash-object -w "$f")
+          tree=$(printf '100644 blob %s\tbalnariasztas.json\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" -m "Bálnariasztás állapota")
+          git push -q -f origin "$commit:refs/heads/balnariasztas-allapot"

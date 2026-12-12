@@ -1,0 +1,35 @@
+name: IDEIGLENES bálnariasztás próba
+on:
+  push:
+    branches: ['claude/project-thread-o9fdh4']
+permissions:
+  contents: read
+jobs:
+  proba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Próba alacsony küszöbökkel, Telegram nélkül
+        run: |
+          python3 - <<'PY'
+          import time, json
+          from eszkozok import balnariasztas as b
+          b.ALLAPOT = '/tmp/a.json'
+          b.HL_POZ = 300_000; b.LANC_USD = 5_000_000; b.STABLE_USD = 1_000_000; b.OKX_EGY = 50_000
+          b.OKX_HULLAM = {k: 100_000 for k in b.OKX_HULLAM}; b.MAX_ORANKENT = 99; b.MAX_TETEL = 10
+          a = {}
+          for i in range(3):
+              t = time.time(); b.kor(a); print('kör', i, 'idő', round(time.time() - t), 's')
+              if i == 0:
+                  # visszaállítunk pár blokkot, hogy legyen mit feldolgozni
+                  a['btc_magassag'] = a.get('btc_magassag', 0) - 2 if a.get('btc_magassag') else None
+                  a['eth_blokk'] = a.get('eth_blokk', 0) - 20 if a.get('eth_blokk') else None
+              time.sleep(60)
+          print('tárcák:', len(a.get('hl', {}).get('tarcak', [])), 'okx_ablak:', len(a.get('okx_ablak', [])))
+          from collections import defaultdict
+          s = defaultdict(float)
+          for ts, c, o, u in a.get('okx_ablak', []): s[(c, o)] += u
+          print('OKX összeg (ablak):', dict(s))
+          print('állapot méret:', len(json.dumps(a)))
+          PY
