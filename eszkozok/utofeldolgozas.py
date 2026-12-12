@@ -147,6 +147,16 @@ def elo_arfolyam(h):
     return h.replace('</body>', ELO_SCRIPT.replace('elo.js"', 'elo.js?v=' + verzio + '"') + '\n</body>', 1), True
 
 
+INTELLIGENCE_NAV = '<a href="intelligence/">Intelligence Center</a>'
+NAPI_NAV = '<a href="napi/">Napi archívum</a>'
+
+
+def intelligence_link(h):
+    if INTELLIGENCE_NAV in h or NAPI_NAV not in h:
+        return h, False
+    return h.replace(NAPI_NAV, INTELLIGENCE_NAV + NAPI_NAV, 1), True
+
+
 def main():
     os.makedirs(os.path.join(GYOKER, 'kepek'), exist_ok=True)
     kiirt = {}
@@ -181,6 +191,9 @@ def main():
             if valtozott:
                 print('BTC-szintek frissítve:', os.path.relpath(ut, GYOKER))
             if os.path.relpath(ut, GYOKER) == 'index.html':
+                uj_h, intel = intelligence_link(uj_h)
+                if intel:
+                    print('Intelligence Center link beillesztve: index.html')
                 uj_h, elo = elo_arfolyam(uj_h)
                 if elo:
                     print('élő árfolyam beillesztve: index.html')
