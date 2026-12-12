@@ -37,7 +37,7 @@ def get(url, data=None, timeout=40, raw=False):
 def resz(nev, fn, out):
     try:
         v = fn()
-        if v:
+        if v is not None:
             out[nev] = v
             print('ok', nev)
     except Exception as e:
@@ -55,6 +55,8 @@ def f_huf():
         if c in cg:
             arak[c] = {'usd': cg[c].get('usd'), 'huf': cg[c].get('huf'), 'eur': cg[c].get('eur'),
                        'chg24': round(cg[c].get('usd_24h_change') or 0, 2)}
+    if not arak:
+        raise ValueError('A CoinGecko nem adott vissza használható coinárakat')
     return {'usdhuf': round(usdhuf, 2), 'eurhuf': round(usdhuf / fx['rates']['EUR'], 2), 'fxDatum': fx.get('date'), 'arak': arak}
 
 
@@ -107,15 +109,25 @@ def f_hl():
             piac[u['name']] = {'ar': px, 'oi': round(float(c['openInterest']) * px), 'funding': float(c['funding']),
                                'volumen': round(float(c['dayNtlVlm'])), 'elozo': float(c['prevDayPx'])}
     lb = get('https://stats-data.hyperliquid.xyz/Mainnet/leaderboard', timeout=90)
-    rows = lb.get('leaderboardRows', lb if isinstance(lb, list) else [])
+    if isinstance(lb, list):
+        rows = lb
+    elif isinstance(lb, dict):
+        rows = lb.get('leaderboardRows') or []
+    else:
+        rows = []
+    if not isinstance(rows, list):
+        raise ValueError('A Hyperliquid leaderboard formátuma hibás')
+    rows = [r for r in rows if isinstance(r, dict)]
     rows = sorted(rows, key=lambda r: float(r.get('accountValue') or 0), reverse=True)[:40]
     poz = []
+    lekert_tarcak = 0
     for r in rows:
         a = str(r.get('ethAddress') or '')
         if not CIM_MINTA.match(a):
             continue  # csak érvényes tárcacím kerülhet az oldalra
         try:
             st = get('https://api.hyperliquid.xyz/info', {'type': 'clearinghouseState', 'user': a}, timeout=20)
+            lekert_tarcak += 1
         except Exception:
             continue
         for p in st.get('assetPositions', []):
@@ -135,7 +147,8 @@ def f_hl():
     poz.sort(key=lambda p: p['ertek'], reverse=True)
     osszL = sum(p['ertek'] for p in poz if p['irany'] == 'long')
     osszS = sum(p['ertek'] for p in poz if p['irany'] == 'short')
-    return {'piac': piac, 'poziciok': poz[:12], 'osszLong': osszL, 'osszShort': osszS, 'tarcak': len(rows)}
+    return {'piac': piac, 'poziciok': poz[:12], 'osszLong': osszL, 'osszShort': osszS,
+            'tarcak': len(rows), 'lekertTarca': lekert_tarcak}
 
 
 def f_etf():
@@ -146,11 +159,11 @@ def f_etf():
         cs = [html.unescape(c).replace('\xa0', ' ').strip() for c in cs]
         if len(cs) < 5 or not re.match(r'^\d{1,2} \w{3} \d{4}$', cs[0]):
             continue
-        tot = cs[-1].replace(',', '')
-        neg = tot.startswith('(')
-        tot = tot.strip('()')
-        try:
-            v = float(tot) * (-1 if neg else 1)
+        tot = html.unescape(cs[-1]).replace(',', '').replace('\xa0', ' ').strip()
+        if not tot or tot in ('-', '—', '–'):
+            continue
+        neg = tot.startswith('(') and tot.endswith(')')
+        tot = tot.strip().strip('()').replace('
         except ValueError:
             continue
         sorok.append({'nap': time.strftime('%Y-%m-%d', time.strptime(cs[0], '%d %b %Y')), 'millio': v})
@@ -247,7 +260,125 @@ def main():
             # Régi érték csak addig marad kint, amíg nem túl régi; utána inkább eltűnik a doboz,
             # mint hogy elavult adat látsszon friss időbélyeggel. (Régi fájlnál, ahol nincs mező, a fájl ts-e számít.)
             ido = regi_ido.get(k) or regi.get('ts') or 0
-            if most - ido <= MAX_KOR[k]:
+            if 0 <= most - ido <= MAX_KOR[k]:
+                out[k] = regi[k]
+                frissitve[k] = ido
+                out.setdefault('regi', []).append(k)
+            else:
+                out.setdefault('lejart', []).append(k)
+    out['frissitve'] = frissitve
+    out['ts'] = most
+    out['hibak'] = hibak
+    os.makedirs(os.path.dirname(KI) or '.', exist_ok=True)
+    with open(KI, 'w') as f:
+        json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+    print('kész', KI, 'hibák:', hibak)
+
+
+if __name__ == '__main__':
+    main()
+, '').replace('£', '').replace('€', '').strip()
+        try:
+            v = float(tot)
+            if neg:
+                v = -abs(v)
+        except ValueError:
+            continue
+        sorok.append({'nap': time.strftime('%Y-%m-%d', time.strptime(cs[0], '%d %b %Y')), 'millio': v})
+    if not sorok:
+        raise ValueError('nincs ETF sor')
+    sorok = sorok[-30:]
+    return {'napok': sorok, 'het': round(sum(s['millio'] for s in sorok[-5:]), 1), 'forras': 'Farside Investors'}
+
+
+# Gazdasági naptár: ForexFactory nyilvános heti JSON (ingyenes). Csak a nagy hatású amerikai adatok és a Fed/EKB.
+NAPTAR_HU = [
+    ('FOMC Press Conference', 'Fed sajtótájékoztató', 'A Fed elnökének szavai gyakran nagyobbat mozdítanak, mint maga a kamatdöntés.'),
+    ('FOMC Statement', 'Fed közlemény', 'A Fed üzenete a kamatok jövőjéről a kockázatos eszközök, így a kripto árát is mozgatja.'),
+    ('FOMC Economic Projections', 'Fed gazdasági előrejelzés', 'Megmutatja, hány kamatcsökkentést vár a Fed, ez erősen hat a piacra.'),
+    ('FOMC Meeting Minutes', 'Fed ülés jegyzőkönyve', 'Részletek a Fed legutóbbi üléséről, utalhat a következő lépésekre.'),
+    ('Federal Funds Rate', 'Fed kamatdöntés', 'A legfontosabb esemény: a dollár kamata a kripto árát is erősen befolyásolja.'),
+    ('Main Refinancing Rate', 'EKB kamatdöntés', 'Az euró kamata az európai piacokra és a dollár árfolyamára is hat.'),
+    ('Core CPI m/m', 'Amerikai maginfláció (havi)', 'Ha az infláció magasabb a vártnál, később jöhet kamatcsökkentés, ez nyomhatja az árakat.'),
+    ('CPI m/m', 'Amerikai infláció (havi)', 'Az inflációs adat a kamatvárakozásokon keresztül hat a kriptopiacra.'),
+    ('CPI y/y', 'Amerikai infláció (éves)', 'Az inflációs adat a kamatvárakozásokon keresztül hat a kriptopiacra.'),
+    ('Core PCE Price Index m/m', 'PCE maginfláció (a Fed kedvenc mutatója)', 'A Fed ezt az inflációs mutatót figyeli a legjobban.'),
+    ('ADP Non-Farm Employment Change', 'ADP foglalkoztatási jelentés', 'Előzetes jelzés a munkaerőpiacról, a kamatvárakozásokat mozgathatja.'),
+    ('Non-Farm Employment Change', 'Amerikai munkaerőpiaci jelentés (NFP)', 'Havonta az egyik legnagyobb piacmozgató adat, nagy kilengést hozhat.'),
+    ('Unemployment Rate', 'Amerikai munkanélküliségi ráta', 'A munkaerőpiac állapota a Fed kamatdöntéseit befolyásolja.'),
+    ('Unemployment Claims', 'Heti munkanélküli segélykérelmek', 'Heti jelzés a munkaerőpiacról.'),
+    ('JOLTS Job Openings', 'Amerikai álláshelyek (JOLTS)', 'A munkaerő-kereslet mutatója, a kamatvárakozásokra hat.'),
+    ('Advance GDP q/q', 'Amerikai GDP (első becslés)', 'A gazdasági növekedés üteme a teljes piac hangulatát befolyásolja.'),
+    ('Prelim GDP q/q', 'Amerikai GDP (második becslés)', 'A gazdasági növekedés üteme a teljes piac hangulatát befolyásolja.'),
+    ('Final GDP q/q', 'Amerikai GDP (végleges)', 'A gazdasági növekedés üteme a teljes piac hangulatát befolyásolja.'),
+    ('ISM Manufacturing PMI', 'ISM feldolgozóipari index', 'Az ipar állapotát mutatja, a gazdasági várakozásokra hat.'),
+    ('ISM Services PMI', 'ISM szolgáltatóipari index', 'A szolgáltató szektor állapotát mutatja, a gazdasági várakozásokra hat.'),
+    ('Retail Sales m/m', 'Amerikai kiskereskedelmi forgalom', 'A fogyasztás ereje a gazdaság egyik fő mutatója.'),
+    ('PPI m/m', 'Amerikai termelői árak (PPI)', 'Előre jelezheti az infláció alakulását.'),
+    ('Average Hourly Earnings', 'Amerikai órabérek változása (havi)', 'A bérek növekedése az inflációra és a kamatvárakozásokra hat.'),
+    ('Speaks', 'Fed-vezető beszéde', 'A Fed vezetőinek nyilatkozatai a kamatvárakozásokat mozgathatják.'),
+]
+
+
+def hu_ertek(s):
+    if not s:
+        return None
+    s = str(s).replace('.', ',')
+    for a, b in (('K', ' ezer'), ('M', ' millió'), ('B', ' milliárd')):
+        if s.endswith(a):
+            s = s[:-1] + b
+    return s
+
+
+def f_naptar():
+    ev = []
+    for hét in ('thisweek', 'nextweek'):
+        try:
+            ev += get(f'https://nfs.faireconomy.media/ff_calendar_{hét}.json')
+        except Exception as e:
+            if hét == 'thisweek':
+                raise
+    out = []
+    for x in ev:
+        if x.get('impact') != 'High' or x.get('country') not in ('USD', 'EUR'):
+            continue
+        cim = x.get('title') or ''
+        hit = next((h for h in NAPTAR_HU if h[0] in cim), None)
+        if x.get('country') == 'EUR' and not (hit and hit[0] == 'Main Refinancing Rate'):
+            continue
+        if not hit:
+            hit = (cim, cim + ' (USA)', 'Fontos amerikai gazdasági adat, nagyobb kilengést hozhat.')
+        if hit[0] == 'Speaks':
+            hit = (cim, ('Powell, a Fed elnökének beszéde' if 'Powell' in cim or 'Fed Chair' in cim else 'Fed-vezető beszéde'), hit[2])
+        out.append({'ido': x.get('date'), 'cim': hit[1], 'miert': hit[2],
+                    'varhato': hu_ertek(x.get('forecast')), 'elozo': hu_ertek(x.get('previous'))})
+    out.sort(key=lambda e: e['ido'] or '')
+    return out[:14]
+
+
+def main():
+    try:
+        regi = json.load(open(KI))
+    except Exception:
+        regi = {}
+    out = {}
+    resz('huf', f_huf, out)
+    resz('fng', f_fng, out)
+    resz('btcnet', f_btcnet, out)
+    resz('hl', f_hl, out)
+    resz('etf', f_etf, out)
+    resz('naptar', f_naptar, out)
+    most = int(time.time() * 1000)
+    frissitve = {}
+    regi_ido = regi.get('frissitve') or {}
+    for k in ('huf', 'fng', 'btcnet', 'hl', 'etf', 'naptar'):
+        if k in out:
+            frissitve[k] = most
+        elif k in regi:
+            # Régi érték csak addig marad kint, amíg nem túl régi; utána inkább eltűnik a doboz,
+            # mint hogy elavult adat látsszon friss időbélyeggel. (Régi fájlnál, ahol nincs mező, a fájl ts-e számít.)
+            ido = regi_ido.get(k) or regi.get('ts') or 0
+            if 0 <= most - ido <= MAX_KOR[k]:
                 out[k] = regi[k]
                 frissitve[k] = ido
                 out.setdefault('regi', []).append(k)
