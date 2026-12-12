@@ -7,7 +7,7 @@ on:
     - cron: '17 5,11,17,23 * * *'
   push:
     branches: [main]
-    paths: ['napi/adat/*.json']
+    paths: ['napi/adat/*.json', 'eszkozok/extra_adatok.py', '.github/workflows/adatok.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -26,7 +26,7 @@ jobs:
         run: |
           git config user.name "Claude"
           git config user.email "noreply@anthropic.com"
-          git add adat/extra.json
+          git add adat/extra.json adat/intelligence_history.json
           if git diff --cached --quiet; then echo "Nincs változás."; exit 0; fi
           git commit -q -m "Kiegészítő adatok frissítése"
           for i in 1 2 3 4; do

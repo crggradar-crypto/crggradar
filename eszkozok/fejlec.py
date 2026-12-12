@@ -22,6 +22,7 @@ MENU = [
     ]),
     ('Elemzések', '/napi/', [
         ('AI napi összefoglaló', '/#ai'),
+        ('Intelligence Center', '/intelligence/'),
         ('Napi archívum', '/napi/'),
     ]),
     ('Akadémia', '/akademia/', [

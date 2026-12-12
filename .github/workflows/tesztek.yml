@@ -1,0 +1,26 @@
+name: CRGG Radar tesztek
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tesztek-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Python szintaxisellenőrzés
+        run: python3 -m compileall -q eszkozok
+      - name: Egységtesztek
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Intelligence Center JavaScript ellenőrzése
+        run: |
+          python3 -c "import re,pathlib; s=pathlib.Path('intelligence/index.html').read_text(); m=re.search(r'<script>(.*?)</script>',s,re.S); assert m; pathlib.Path('/tmp/intelligence.js').write_text(m.group(1))"
+          node --check /tmp/intelligence.js
