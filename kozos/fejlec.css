@@ -1,0 +1,74 @@
+/* CRGG Radar – közös fejléc, lábléc-sor és „Mit jelent ez?” linkek. Minden oldal ezt tölti be. */
+.cgf{--cg-bg:#07100d;--cg-panel:#0c1814;--cg-panel2:#10211b;--cg-line:#1c3a2f;--cg-fg:#e8f3ee;--cg-muted:#8fa89d;--cg-gold:#e2b84b;--cg-neon:#3dffa8;
+  position:sticky;top:0;z-index:50;background:rgba(7,16,13,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--cg-line);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.4;margin:0;padding:0;display:block}
+.cgf *{box-sizing:border-box}
+.cgf-in{max-width:1180px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px 14px;flex-wrap:nowrap}
+.cgf a{text-decoration:none;margin:0}
+.cgf-logo{display:flex;align-items:center;gap:9px;color:var(--cg-gold);font-family:"Unbounded","Arial Black",system-ui,sans-serif;font-weight:700;font-size:15px;white-space:nowrap;margin-right:auto!important}
+.cgf-logo img{width:34px;height:34px;display:block}
+.cgf-t{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.cgf-hb{display:none}
+.cgf-nav{display:flex;align-items:center;gap:2px;margin:0;padding:0}
+.cgf-grp{position:relative}
+.cgf-gt{display:flex;align-items:center;gap:6px;color:var(--cg-muted)!important;padding:8px 11px;border-radius:999px;font-size:14px;white-space:nowrap}
+.cgf-gt:hover,.cgf-grp:focus-within>.cgf-gt,.cgf-grp:hover>.cgf-gt{color:var(--cg-fg)!important;background:var(--cg-panel2)}
+.cgf-grp.on>.cgf-gt{color:var(--cg-gold)!important}
+.cgf-car{width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.7}
+.cgf-dd{display:none;position:absolute;top:100%;left:0;min-width:230px;padding:6px;margin-top:2px;background:var(--cg-panel);border:1px solid var(--cg-line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.cgf-grp:hover>.cgf-dd,.cgf-grp:focus-within>.cgf-dd{display:block}
+.cgf-dd a{display:block;color:var(--cg-fg)!important;padding:8px 10px;border-radius:8px;font-size:14px}
+.cgf-dd a:hover,.cgf-dd a:focus{background:var(--cg-panel2);color:var(--cg-gold)!important}
+.cgf-tg{display:inline-flex;align-items:center;gap:6px;color:#07100d!important;background:var(--cg-neon);font-weight:600;padding:7px 12px;border-radius:999px;white-space:nowrap;font-size:13px}
+.cgf-tg:hover{filter:brightness(1.1)}
+.cgf-tg-m{display:none}
+.cgf .status{flex:none}
+@media (max-width:900px){
+  .cgf-in{flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+  .cgf-logo span{font-size:13px}
+  .cgf-hb{display:inline-flex;align-items:center;gap:8px;order:2;color:var(--cg-fg);border:1px solid var(--cg-line);background:var(--cg-panel);padding:7px 12px;border-radius:999px;cursor:pointer;font-size:14px;user-select:none}
+  .cgf-hb span,.cgf-hb span::before,.cgf-hb span::after{display:block;width:16px;height:2px;background:currentColor;border-radius:2px;position:relative}
+  .cgf-hb span::before,.cgf-hb span::after{content:"";position:absolute;left:0}
+  .cgf-hb span::before{top:-5px}.cgf-hb span::after{top:5px}
+  .cgf-t:focus-visible+.cgf-hb{outline:2px solid var(--cg-neon);outline-offset:2px}
+  .cgf>.cgf-in>.cgf-tg{order:1}
+  .cgf>.cgf-in>.cgf-tg span{display:none}
+  .cgf .status{order:1}
+  .cgf-nav{display:none;order:3;width:100%;flex-direction:column;align-items:stretch;gap:4px;padding:8px 0 10px;max-height:calc(100vh - 70px);overflow:auto}
+  .cgf-t:checked~.cgf-nav{display:flex}
+  .cgf-grp{border-top:1px solid var(--cg-line);padding-top:6px}
+  .cgf-gt{color:var(--cg-gold)!important;font-weight:600;padding:6px 4px;background:none!important}
+  .cgf-car{display:none}
+  .cgf-dd,.cgf-grp:hover>.cgf-dd,.cgf-grp:focus-within>.cgf-dd{display:grid;grid-template-columns:1fr 1fr;gap:2px;position:static;min-width:0;margin:0;padding:0 0 4px;background:none;border:0;box-shadow:none}
+  .cgf-dd a{padding:7px 4px;font-size:14px;color:var(--cg-muted)!important}
+  .cgf-tg-m{display:inline-flex;align-self:flex-start;margin-top:6px}
+}
+@media (max-width:480px){
+  .cgf-in{gap:8px}
+  .cgf-hb{font-size:0;gap:0;padding:9px 11px}
+  .cgf-hb span{font-size:14px}
+  .cgf .status{padding:4px 8px}
+}
+@media (max-width:360px){.cgf-logo span{display:none}}
+
+/* Közösségi sor a láblécben */
+.cgf-ft{box-sizing:border-box;flex-basis:100%;width:100%;margin:0 0 10px;padding:10px 14px;border:1px solid #1c3a2f;border-radius:12px;background:#0c1814;color:#8fa89d;font-size:13px;line-height:1.6}
+.cgf-ft a{color:#3dffa8!important;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.cgf-ft a:hover{text-decoration:underline}
+.cgf-ft svg{vertical-align:-3px}
+
+/* „Ez az oldal az Akadémia része” sáv */
+.cgf-ak{max-width:1180px;margin:10px auto 0;padding:0 16px;color:#8fa89d;font-size:13px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-family:"IBM Plex Sans",system-ui,sans-serif}
+.cgf-ak a{color:#e2b84b;text-decoration:none}
+.cgf-ak .cgf-ak-r{margin-left:auto;color:#3dffa8}
+
+html{scroll-padding-top:72px}
+
+/* „Mit jelent ez?” link a főoldal blokkjainak fejlécében */
+.cgf-mj{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:#e2b84b!important;text-decoration:none;border:1px solid rgba(226,184,75,.35);padding:3px 10px;border-radius:999px;white-space:nowrap;font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:500;line-height:1.5}
+.cgf-mj:hover{background:rgba(226,184,75,.12)}
+
+/* A kézzel írt oldalakon a tartalom ne tapadjon a fejléchez */
+.cgf+.w,.cgf+.cgf-ak+.w{padding-top:22px}
+.sec-h>.cgf-mj{margin-right:auto;align-self:center}
+.panel-h .cgf-mj{margin-top:8px}

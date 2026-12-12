@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bálnafigyelés: hogyan olvasd a Hyperliquid-adatokat | CRGG Akadémia</title>
+<meta name="description" content="CRGG Akadémia, 3. szint: Piacolvasás a CRGG adataival. Miért látható a bálnák pozíciója a Hyperliquiden, mit mutatnak a Bálnaradar blokkjai, mik a bálnafigyelés korlátai.">
+<meta name="theme-color" content="#07100d">
+<link rel="canonical" href="https://crggradar.hu/akademia/balnafigyeles/">
+<meta property="og:site_name" content="CRGG Radar">
+<meta property="og:locale" content="hu_HU">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Bálnafigyelés: hogyan olvasd a Hyperliquid-adatokat | CRGG Akadémia">
+<meta property="og:description" content="CRGG Akadémia, 3. szint: Piacolvasás a CRGG adataival. Miért látható a bálnák pozíciója a Hyperliquiden, mit mutatnak a Bálnaradar blokkjai, mik a bálnafigyelés korlátai.">
+<meta property="og:url" content="https://crggradar.hu/akademia/balnafigyeles/">
+<meta property="og:image" content="https://crggradar.hu/og-kep.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://crggradar.hu/og-kep.jpg">
+<link rel="icon" type="image/svg+xml" href="/ikon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/ikon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/ikon-180.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/kozos/fejlec.css?v=c9dff152e1">
+<link rel="stylesheet" href="/akademia/akademia.css?v=07cf8512ae">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Bálnafigyelés: hogyan olvasd a Hyperliquid-adatokat", "inLanguage": "hu", "educationalLevel": "haladó", "timeRequired": "PT6M", "isAccessibleForFree": true, "url": "https://crggradar.hu/akademia/balnafigyeles/", "isPartOf": {"@type": "Course", "name": "CRGG Akadémia", "url": "https://crggradar.hu/akademia/"}}</script>
+</head>
+<body>
+<header class="cgf">
+<div class="cgf-in">
+<a class="cgf-logo" href="/" aria-label="CRGG Radar – főoldal"><img src="/ikon.svg" alt="" width="34" height="34"><span>CRGG Radar</span></a>
+<input type="checkbox" id="cgf-t" class="cgf-t" aria-label="Menü megnyitása"><label for="cgf-t" class="cgf-hb" aria-hidden="true"><span></span>Menü</label>
+<nav class="cgf-nav" aria-label="Fő menü"><div class="cgf-grp"><a class="cgf-gt" href="/#piac" aria-haspopup="true">Piac<span class="cgf-car" aria-hidden="true"></span></a><div class="cgf-dd"><a href="/#piac">Áttekintés</a><a href="/#hangulat">Hangulat és forint</a><a href="/#btc">BTC forgatókönyvek</a><a href="/#tokeattetel">Likvidációk</a><a href="/#etf">Bitcoin ETF-ek</a><a href="/#balnak">Bálnaradar</a><a href="/#naptar">Eseménynaptár</a></div></div><div class="cgf-grp"><a class="cgf-gt" href="/napi/" aria-haspopup="true">Elemzések<span class="cgf-car" aria-hidden="true"></span></a><div class="cgf-dd"><a href="/#ai">AI napi összefoglaló</a><a href="/napi/">Napi archívum</a></div></div><div class="cgf-grp on"><a class="cgf-gt" href="/akademia/" aria-haspopup="true">Akadémia<span class="cgf-car" aria-hidden="true"></span></a><div class="cgf-dd"><a href="/akademia/">Tanulási útvonal</a><a href="/tanulj/">Kezdőknek (Tanulj)</a><a href="/utmutato/">Útmutatók</a><a href="/szotar/">Szótár</a><a href="/kviz/">Kvíz</a></div></div><div class="cgf-grp"><a class="cgf-gt" href="/#eszkozok" aria-haspopup="true">Eszközök<span class="cgf-car" aria-hidden="true"></span></a><div class="cgf-dd"><a href="/bitcoin-arfolyam-forint/">BTC forintban</a><a href="/ethereum-arfolyam-forint/">ETH forintban</a><a href="/#portfolio">Saját portfólió</a><a href="/tanulj/#gyerek">Gyerekmegtakarítás-kalkulátor</a><a href="/#eszkozok">Ajánlott tárcák</a></div></div><div class="cgf-grp"><a class="cgf-gt" href="/szabalyozas/">Szabályozás</a></div><a class="cgf-tg cgf-tg-m" href="https://t.me/CRGGRADAR" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21.4 4.1 2.9 11.2c-1.3.5-1.3 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5zM9.6 14.2l-.4 4.1-1.4-4.6 10.4-6.6-8.6 7.1z"/></svg>Telegram-csoport</a></nav>
+<a class="cgf-tg" href="https://t.me/CRGGRADAR" target="_blank" rel="noopener" title="CRGG Radar Telegram-csoport"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21.4 4.1 2.9 11.2c-1.3.5-1.3 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5zM9.6 14.2l-.4 4.1-1.4-4.6 10.4-6.6-8.6 7.1z"/></svg><span>Közösség</span></a>
+</div>
+</header>
+<div class="w">
+<nav class="bc" aria-label="Morzsamenü"><a href="/akademia/">Akadémia</a> › <a href="/akademia/#szint-3">3. szint: Piacolvasás a CRGG adataival</a> › <span>Bálnafigyelés: hogyan olvasd a Hyperliquid-adatokat</span></nav>
+<main class="lecke" data-lecke="balnafigyeles">
+<p class="meta"><span class="szint s3">3. szint</span> 6 perc olvasás · 17/19. lecke <span class="kesz-jel" hidden>✓ Elvégezve</span></p>
+<h1>Bálnafigyelés: hogyan olvasd a Hyperliquid-adatokat</h1>
+<div class="tanulsz"><b>Ebben a leckében megtanulod:</b><ul><li>miért látható a bálnák pozíciója a Hyperliquiden</li><li>mit mutatnak a Bálnaradar blokkjai</li><li>mik a bálnafigyelés korlátai</li></ul></div>
+<p><a href="/szotar/balna/">Bálnának</a> azt hívják, akinek akkora pozíciója van, hogy egy-egy vétele vagy eladása megmozdíthatja az árat. A legtöbb tőzsdén nem látszik, ki mit tart. A <b>Hyperliquid</b> viszont láncon futó határidős tőzsde: minden pozíció és kötés nyilvános a blokkláncon, ezért bárki láthatja, mit csinálnak a nagy tárcák.</p>
+<h2>A CRGG Bálnaradar részei</h2>
+<ul>
+<li><b>Okos pénz vs. tömeg:</b> a tárcákat a Coinversa Pulse sorolja csoportokba a méretük és az eddigi eredményük alapján, a „Csúcsragadozóktól” és az „Élesektől” a „Tömegen” át a „Kiégettekig”. A grafikon azt mutatja, hogy az egyes csoportok pozícióméret szerint nettó longok vagy shortok.</li>
+<li><b>Tömeg hangulata:</b> melyik oldal van most nyerésben, és mennyire zsúfolt.</li>
+<li><b>Friss bálnakötések:</b> az elmúlt hat óra legalább 1 millió dolláros kötései.</li>
+<li><b>Legnagyobb nyitott pozíciók:</b> a legnagyobb tárcák 1 millió dollár feletti pozíciói, nem realizált eredménnyel.</li>
+</ul>
+<h2>Hogyan érdemes olvasni?</h2>
+<p>Akkor érdekes, ha a tartósan nyerő csoportok és a tömeg <b>ellentétes</b> irányba állnak, vagy ha a bálnák pozíciója hirtelen megfordul. Ilyenkor érdemes figyelni, hogyan reagál az ár a fontos szintekre (lásd: <a href="/akademia/btc-forgatokonyvek/">BTC-forgatókönyvek</a>).</p>
+<h2>A korlátai</h2>
+<ul>
+<li>A cím mögött nem tudjuk, ki áll. Lehet egy alap, egy tőzsde vagy egy magánszemély.</li>
+<li>Egy short a Hyperliquiden lehet <b>fedezeti ügylet</b>: a tárca tulajdonosa máshol akár nagy bitcoin-állományt is tarthat.</li>
+<li>A bálnák is tévednek, és a múltbeli eredmény nem garancia.</li>
+<li>Csak egy tőzsdét látunk, a teljes piac ennél jóval nagyobb.</li>
+</ul>
+<p>A bálnaadat kontextus, nem utánozható „jelzés”.</p>
+<div class="elo"><div class="elo-c"><span class="pont" aria-hidden="true"></span>Nézd meg élőben</div><p>A főoldal Bálnaradar blokkjában válthatsz BTC, HYPE, ETH, SOL és arany között.</p><a class="gomb" href="/#balnak">Bálnaradar a főoldalon →</a></div>
+<section class="kviz" aria-labelledby="kviz-c"><h2 id="kviz-c">Mini kvíz</h2><p class="m">Három kérdés, hogy lásd, mi maradt meg. Ha mindre jól válaszolsz, a lecke elvégzettnek számít.</p>
+<div class="kq" data-jo="0"><p class="kk"><b>1.</b> Miért láthatók a bálnák pozíciói a Hyperliquiden?</p><div class="vv"><button type="button" class="v" data-i="0">Mert láncon futó tőzsde, a pozíciók nyilvánosak a blokkláncon</button><button type="button" class="v" data-i="1">Mert a bálnák bejelentik őket</button><button type="button" class="v" data-i="2">Mert a CRGG becsli őket</button></div><p class="vissza" aria-live="polite"></p><details><summary>Megoldás</summary><p><b>Mert láncon futó tőzsde, a pozíciók nyilvánosak a blokkláncon</b>. <span class="mg">A Hyperliquid adatai a blokkláncon bárki számára elérhetők.</span></p></details></div>
+<div class="kq" data-jo="0"><p class="kk"><b>2.</b> Egy bálna nagy short pozíciót tart a Hyperliquiden. Mit jelent ez biztosan?</p><div class="vv"><button type="button" class="v" data-i="0">Semmit biztosan: lehet fedezeti ügylet is</button><button type="button" class="v" data-i="1">Esésre számít, és máshol nincs bitcoinja</button><button type="button" class="v" data-i="2">Az ár biztosan esni fog</button></div><p class="vissza" aria-live="polite"></p><details><summary>Megoldás</summary><p><b>Semmit biztosan: lehet fedezeti ügylet is</b>. <span class="mg">A short lehet fedezet egy máshol tartott állományra.</span></p></details></div>
+<div class="kq" data-jo="0"><p class="kk"><b>3.</b> Mit mutat az „Okos pénz vs. tömeg” grafikon?</p><div class="vv"><button type="button" class="v" data-i="0">A tárcacsoportok nettó long vagy short irányát pozícióméret szerint</button><button type="button" class="v" data-i="1">A bitcoin jövőbeli árát</button><button type="button" class="v" data-i="2">A tőzsdék díjait</button></div><p class="vissza" aria-live="polite"></p><details><summary>Megoldás</summary><p><b>A tárcacsoportok nettó long vagy short irányát pozícióméret szerint</b>. <span class="mg">A csoportok pozícióméret szerinti nettó irányát.</span></p></details></div>
+<p class="kviz-eredmeny" aria-live="polite"></p></section>
+<h2>Kapcsolódó fogalmak a Szótárból</h2><p class="cimkek"><a href="/szotar/balna/">Bálna</a><a href="/szotar/long-short/">Long és short</a><a href="/szotar/likvidacio/">Likvidáció</a></p>
+<div class="kerdezz"><div><b>Kérdésed van a leckéhez?</b><br>Tedd fel a CRGG Radar Telegram-csoportjában, ott mások is segítenek. Az adminok soha nem írnak elsőként privátban, és nem kérnek pénzt vagy helyreállító kódot.</div><a class="gomb tg" href="https://t.me/CRGGRADAR" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21.4 4.1 2.9 11.2c-1.3.5-1.3 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5zM9.6 14.2l-.4 4.1-1.4-4.6 10.4-6.6-8.6 7.1z"/></svg> Kérdezz a csoportban</a></div>
+<div class="lepes"><a class="elozo" href="/akademia/felelem-es-kapzsisag-index/">← Félelem és kapzsiság index: mit mutat, és mit nem</a><button type="button" class="gomb kesz" hidden>Késznek jelölöm</button><a class="kov gomb" href="/akademia/btc-forgatokonyvek/">Következő lecke: A CRGG BTC-forgatókönyvek értelmezése →</a></div>
+<p class="figy">Ez a lecke oktatási célú, nem befektetési tanács. A kriptoeszközök kockázatosak, csak olyan pénzt tegyél beléjük, amelynek az elvesztését is elbírod.</p>
+</main>
+<footer><div class="cgf-ft">Kérdésed van? <a href="https://t.me/CRGGRADAR" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21.4 4.1 2.9 11.2c-1.3.5-1.3 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5zM9.6 14.2l-.4 4.1-1.4-4.6 10.4-6.6-8.6 7.1z"/></svg> Csatlakozz a CRGG Radar Telegram-csoporthoz</a> · <a href="/akademia/">CRGG Akadémia</a></div><p>Tájékoztató és oktatási tartalom, nem befektetési tanács. A kriptoeszközök árfolyama erősen ingadozik, a befektetett összeg el is veszhet. <a href="/#jogi">Jogi nyilatkozat</a> · <a href="mailto:info@crggradar.hu">info@crggradar.hu</a></p></footer>
+</div>
+<script src="/akademia/akademia.js?v=aadd7886ee" defer></script>
+</body>
+</html>
