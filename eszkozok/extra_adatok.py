@@ -37,7 +37,7 @@ def get(url, data=None, timeout=40, raw=False):
 def resz(nev, fn, out):
     try:
         v = fn()
-        if v:
+        if v is not None:
             out[nev] = v
             print('ok', nev)
     except Exception as e:
@@ -55,6 +55,8 @@ def f_huf():
         if c in cg:
             arak[c] = {'usd': cg[c].get('usd'), 'huf': cg[c].get('huf'), 'eur': cg[c].get('eur'),
                        'chg24': round(cg[c].get('usd_24h_change') or 0, 2)}
+    if not arak:
+        raise ValueError('A CoinGecko nem adott vissza használható coinárakat')
     return {'usdhuf': round(usdhuf, 2), 'eurhuf': round(usdhuf / fx['rates']['EUR'], 2), 'fxDatum': fx.get('date'), 'arak': arak}
 
 
@@ -107,15 +109,25 @@ def f_hl():
             piac[u['name']] = {'ar': px, 'oi': round(float(c['openInterest']) * px), 'funding': float(c['funding']),
                                'volumen': round(float(c['dayNtlVlm'])), 'elozo': float(c['prevDayPx'])}
     lb = get('https://stats-data.hyperliquid.xyz/Mainnet/leaderboard', timeout=90)
-    rows = lb.get('leaderboardRows', lb if isinstance(lb, list) else [])
+    if isinstance(lb, list):
+        rows = lb
+    elif isinstance(lb, dict):
+        rows = lb.get('leaderboardRows') or []
+    else:
+        rows = []
+    if not isinstance(rows, list):
+        raise ValueError('A Hyperliquid leaderboard formátuma hibás')
+    rows = [r for r in rows if isinstance(r, dict)]
     rows = sorted(rows, key=lambda r: float(r.get('accountValue') or 0), reverse=True)[:40]
     poz = []
+    lekert_tarcak = 0
     for r in rows:
         a = str(r.get('ethAddress') or '')
         if not CIM_MINTA.match(a):
             continue  # csak érvényes tárcacím kerülhet az oldalra
         try:
             st = get('https://api.hyperliquid.xyz/info', {'type': 'clearinghouseState', 'user': a}, timeout=20)
+            lekert_tarcak += 1
         except Exception:
             continue
         for p in st.get('assetPositions', []):
@@ -135,7 +147,8 @@ def f_hl():
     poz.sort(key=lambda p: p['ertek'], reverse=True)
     osszL = sum(p['ertek'] for p in poz if p['irany'] == 'long')
     osszS = sum(p['ertek'] for p in poz if p['irany'] == 'short')
-    return {'piac': piac, 'poziciok': poz[:12], 'osszLong': osszL, 'osszShort': osszS, 'tarcak': len(rows)}
+    return {'piac': piac, 'poziciok': poz[:12], 'osszLong': osszL, 'osszShort': osszS,
+            'tarcak': len(rows), 'lekertTarca': lekert_tarcak}
 
 
 def f_etf():
@@ -146,11 +159,15 @@ def f_etf():
         cs = [html.unescape(c).replace('\xa0', ' ').strip() for c in cs]
         if len(cs) < 5 or not re.match(r'^\d{1,2} \w{3} \d{4}$', cs[0]):
             continue
-        tot = cs[-1].replace(',', '')
-        neg = tot.startswith('(')
-        tot = tot.strip('()')
+        tot = html.unescape(cs[-1]).replace(',', '').replace('\u00a0', ' ').strip()
+        if not tot or tot in ('-', '—', '–'):
+            continue
+        neg = tot.startswith('(') and tot.endswith(')')
+        tot = re.sub(r"[$£€]", "", tot.strip().strip("()")).strip()
         try:
-            v = float(tot) * (-1 if neg else 1)
+            v = float(tot)
+            if neg:
+                v = -abs(v)
         except ValueError:
             continue
         sorok.append({'nap': time.strftime('%Y-%m-%d', time.strptime(cs[0], '%d %b %Y')), 'millio': v})
@@ -247,7 +264,7 @@ def main():
             # Régi érték csak addig marad kint, amíg nem túl régi; utána inkább eltűnik a doboz,
             # mint hogy elavult adat látsszon friss időbélyeggel. (Régi fájlnál, ahol nincs mező, a fájl ts-e számít.)
             ido = regi_ido.get(k) or regi.get('ts') or 0
-            if most - ido <= MAX_KOR[k]:
+            if 0 <= most - ido <= MAX_KOR[k]:
                 out[k] = regi[k]
                 frissitve[k] = ido
                 out.setdefault('regi', []).append(k)
