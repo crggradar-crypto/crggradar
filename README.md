@@ -35,6 +35,17 @@ Ha a sablon szerkezete megváltozik, és egy minta nem illeszkedik, az adott cse
 
 Kézzel szerkeszthető, nem írja felül a reggeli frissítés. A leckék szövege az `eszkozok/akademia_leckek.py` fájlban van (szint, cím, törzsszöveg, élő blokk, mini kvíz). Módosítás után futtasd a tároló gyökeréből: `python3 eszkozok/akademia.py`, és commitold az `akademia/` mappát. A haladás és a kvíz eredménye csak a látogató böngészőjében (localStorage) tárolódik. A sitemapbe az utófeldolgozás teszi be az Akadémia oldalait.
 
+- **Szintzáró kvízek:** `/akademia/szintzaro-1/` … `-3/`, 8 véletlen kérdés a szint leckéiből, legalább 6 jó kell a jelvényhez. A kérdéseket az `akademia.py` a leckékből veszi.
+- **Jelvények:** a képeket (`akademia/jelveny/szint-N.png`) a `node eszkozok/jelvenyek.js` készíti Playwright-tal; a megosztható oldalak `/akademia/jelveny/N/`.
+
+## Szótár
+
+A 14 régi fogalom oldala kézzel írt. Az újak az `eszkozok/szotar_fogalmak.py`-ban vannak; `python3 eszkozok/szotar.py` megírja az oldalaikat, és ábécérendben, keresővel újraírja a `/szotar/` listát.
+
+## Heti Telegram-poszt
+
+`.github/workflows/telegram-heti.yml` → `eszkozok/telegram_heti.py`: hétfőnként a hét leckéje és fogalma, utána egy kvízkérdés Telegram-szavazásként (quiz típus). Ugyanazokat a titkokat használja, mint a napi poszt. Kézzel is indítható (Actions → Run workflow); helyben `HET=12 python3 eszkozok/telegram_heti.py` csak kiírja, mit küldene.
+
 ## Ha egy forrás kiesik
 
 Az `extra_adatok.py` egy ideig a legutóbbi jó értéket tartja meg (forint, bálnák, hálózat: 12 óra; hangulatindex: 2 nap; naptár: 3 nap; ETF: 4 nap). Ennél régebbi adatot inkább elhagy, ilyenkor az oldalon a doboz egyszerűen nem jelenik meg. Az `extra.json` mezői:
