@@ -80,3 +80,6 @@ html{scroll-padding-top:72px}
   white-space:normal;box-shadow:0 10px 24px rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:opacity .15s;pointer-events:none}
 .cgf-sz:hover::after,.cgf-sz:focus-visible::after{opacity:1;visibility:visible}
 @media (max-width:600px){.cgf-sz::after{left:0;transform:none;width:min(260px,72vw)}}
+/* Oktatási központ link a főoldal hero feletti sorában */
+.eyebrow a.cgf-ok{color:inherit;white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.eyebrow a.cgf-ok:hover,.eyebrow a.cgf-ok:focus-visible{color:#f2c94c}
