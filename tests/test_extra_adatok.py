@@ -61,6 +61,24 @@ class ExtraAdatokTests(unittest.TestCase):
                 self.assertEqual(len(result["poziciok"]), 1)
                 self.assertEqual(result["osszLong"], 2000000)
 
+
+    def test_naptar_kihagyja_a_multbeli_es_nem_kivant_esemenyeket(self):
+        from datetime import datetime, timedelta, timezone
+        most = datetime.now(timezone.utc)
+        jovo = (most + timedelta(days=2)).isoformat()
+        mult = (most - timedelta(days=2)).isoformat()
+        esemenyek = [
+            {"date": mult, "country": "USD", "impact": "High", "title": "CPI y/y"},
+            {"date": jovo, "country": "USD", "impact": "High", "title": "Federal Funds Rate"},
+            {"date": jovo, "country": "USD", "impact": "Low", "title": "CPI y/y"},
+            {"date": jovo, "country": "EUR", "impact": "High", "title": "Main Refinancing Rate"},
+            {"date": jovo, "country": "EUR", "impact": "High", "title": "CPI y/y"},
+        ]
+        with patch.object(radar, "get", side_effect=[esemenyek, []]):
+            result = radar.f_naptar()
+        self.assertEqual([x["cim"] for x in result], ["Fed kamatdöntés", "EKB kamatdöntés"])
+        self.assertTrue(all(datetime.fromisoformat(x["ido"]) > most for x in result))
+
     def test_regi_idobelyeg_jovobeli_erteket_nem_tarthat_meg(self):
         # A main() kor-ellenőrzése külön futásban, izolált fájllal ellenőrizhető;
         # itt a határértékek és a jövőbeli időbélyeg szabályát dokumentáljuk.

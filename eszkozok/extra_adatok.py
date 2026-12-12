@@ -7,6 +7,7 @@
 # A 'frissitve' mező részenként mutatja, mikor jött utoljára friss adat; a 'regi' lista a most régiből
 # megtartott, a 'lejart' lista a túl régi és ezért elhagyott részeket sorolja fel.
 import json, os, re, sys, time, html, urllib.request, urllib.error
+from datetime import datetime, timezone
 
 KI = sys.argv[1] if len(sys.argv) > 1 else 'adat/extra.json'
 UA = {'User-Agent': 'Mozilla/5.0 (compatible; CRGGRadar/1.0; +https://crggradar.hu)', 'Accept': 'application/json,text/html'}
@@ -227,6 +228,15 @@ def f_naptar():
     out = []
     for x in ev:
         if x.get('impact') != 'High' or x.get('country') not in ('USD', 'EUR'):
+            continue
+        ido = x.get('date')
+        try:
+            esemeny_ido = datetime.fromisoformat(str(ido).replace('Z', '+00:00'))
+        except (TypeError, ValueError):
+            continue
+        if esemeny_ido.tzinfo is None:
+            esemeny_ido = esemeny_ido.replace(tzinfo=timezone.utc)
+        if esemeny_ido <= datetime.now(timezone.utc):
             continue
         cim = x.get('title') or ''
         hit = next((h for h in NAPTAR_HU if h[0] in cim), None)
