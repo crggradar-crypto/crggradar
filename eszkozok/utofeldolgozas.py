@@ -5,6 +5,10 @@
 # ezért a reggeli újragenerálás után is működik. Csak a Python standard könyvtárát használja.
 import base64, hashlib, json, os, re, sys
 
+# A python3 -I kapcsoló miatt a szkript mappája nincs az import-útvonalon, ezért kézzel tesszük hozzá.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fejlec  # noqa: E402  (közös menü, eszkozok/fejlec.py)
+
 GYOKER = sys.argv[1] if len(sys.argv) > 1 else '_site'
 MIN_HOSSZ = 4000  # ennél kisebb beágyazott képet nem érdemes kiemelni
 MINTA = re.compile(r'data:image/svg\+xml;base64,([A-Za-z0-9+/=]{%d,})' % MIN_HOSSZ)
@@ -147,6 +151,161 @@ def elo_arfolyam(h):
     return h.replace('</body>', ELO_SCRIPT.replace('elo.js"', 'elo.js?v=' + verzio + '"') + '\n</body>', 1), True
 
 
+# ---------- Egységes fejléc minden oldalon ----------
+# A főoldal és a /tanulj/ 17–20 pontos menüt, a többi oldal egy egyszerű 5 pontosat használ. Itt mindet
+# a közös, 5 csoportos fejlécre cseréljük (eszkozok/fejlec.py), és betöltjük a /kozos/fejlec.css-t.
+# A főoldal élő/pillanatkép jelzőjét (id="status") átvisszük az új fejlécbe, mert a szkript írja.
+STATUS_MINTA = re.compile(r'<span class="status"[^>]*>(?:\s*<span[^>]*>[^<]*</span>)*\s*</span>')
+AKTIV = [('akademia/', 'Akadémia'), ('tanulj/', 'Akadémia'), ('utmutato/', 'Akadémia'), ('szotar/', 'Akadémia'),
+         ('kviz/', 'Akadémia'), ('napi/', 'Elemzések'), ('intelligence/', 'Elemzések'), ('szabalyozas/', 'Szabályozás'), ('-arfolyam-forint/', 'Eszközök')]
+AKADEMIA_CSIK = [('tanulj/', 'Kezdőknek'), ('utmutato/', 'Útmutatók'), ('szotar/', 'Szótár'), ('kviz/', 'Kvíz')]
+
+
+def _css_verzio():
+    try:
+        with open(os.path.join(GYOKER, 'kozos', 'fejlec.css'), 'rb') as f:
+            return hashlib.sha256(f.read()).hexdigest()[:10]
+    except OSError:
+        return None
+
+
+def egyseges_fejlec(h, rel):
+    if 'class="cgf"' in h:  # már az új fejléc van rajta (pl. az Akadémia oldalai)
+        return h, False
+    if h.count('<header') != 1 or h.count('</header>') != 1 or '</head>' not in h or not re.search(r'<body[^>]*>', h):
+        return h, False
+    verzio = _css_verzio()
+    if not verzio:
+        return h, False
+    url = '/' + rel.replace(os.sep, '/')
+    aktiv = next((nev for minta, nev in AKTIV if minta in url), '')
+    regi = re.search(r'<header\b.*?</header>', h, re.S)
+    st = STATUS_MINTA.search(regi.group(0))
+    uj = fejlec.fejlec_html(aktiv, st.group(0) if st else '')
+    csik = next((fejlec.akademia_csik_html(nev) for minta, nev in AKADEMIA_CSIK if url.startswith('/' + minta)), '')
+    h = h[:regi.start()] + h[regi.end():]
+    h = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n' + uj + csik, h, count=1)
+    h = h.replace('</head>', f'<link rel="stylesheet" href="{fejlec.FEJLEC_CSS}?v={verzio}">\n</head>', 1)
+    # lábléc: Telegram-csoport és Akadémia
+    if h.count('<footer') >= 1 and 'class="cgf-ft"' not in h:
+        h = re.sub(r'(<footer\b[^>]*>)', lambda m: m.group(1) + fejlec.lablec_html(), h, count=1)
+    # mobilon a menü bezárása, ha a főoldalon belüli horgonyra kattintanak (csak ahol a CSP engedi a beágyazott szkriptet)
+    if "script-src 'self' 'unsafe-inline'" in h and h.count('</body>') == 1:
+        h = h.replace('</body>', '<script>document.querySelectorAll(".cgf-nav a").forEach(a=>a.addEventListener("click",()=>{const t=document.getElementById("cgf-t");if(t)t.checked=false}))</script>\n</body>', 1)
+    return h, True
+
+
+# ---------- „Mit jelent ez?” linkek a főoldal blokkjaiból az Akadémia leckéihez ----------
+MIT_JELENT = {
+    'hangulat': '/akademia/felelem-es-kapzsisag-index/',
+    'tokeattetel': '/akademia/long-short-tokeattetel/',
+    'etf': '/akademia/etf-intezmenyi-penz/',
+    'balnak': '/akademia/balnafigyeles/',
+    'naptar': '/akademia/makronaptar/',
+    'btc': '/akademia/btc-forgatokonyvek/',
+}
+
+
+def _mj(href):
+    return f'<a class="cgf-mj" href="{href}">Mit jelent ez? →</a>'
+
+
+def mit_jelent(h):
+    if 'class="cgf-mj"' in h:
+        return h
+    for azon, href in MIT_JELENT.items():
+        i = h.find(f'id="{azon}"')
+        if i < 0:
+            continue
+        if azon == 'btc':  # a BTC-panelnek nincs sec-h fejléce: a „pair” sor mögé tesszük
+            m = re.compile(r'(<div class="pair">.*?</div>)', re.S).search(h, i, i + 600)
+        else:
+            m = re.compile(r'(<div class="sec-h"><h2>(?:(?!</div>).)*?</h2>)', re.S).search(h, i, i + 800)
+        if not m:
+            continue
+        h = h[:m.end()] + _mj(href) + h[m.end():]
+    # az „Új vagy itt?” blokk első gombja az Akadémiára vigyen
+    h = h.replace('<a class="btn" href="tanulj/#kezdo">Kezdjük az alapokkal</a>',
+                  '<a class="btn" href="akademia/">Kezdjük az alapokkal</a>', 1)
+    return h
+
+
+# ---------- Eseménynaptár: ne legyen üres horgony ----------
+# A „Naptár” blokk rejtve marad, ha nincs közelgő esemény, így a menüpont a semmibe mutatott.
+# Mostantól mindig látszik; ha nincs esemény, ezt írja ki.
+NAPTAR_URES = ('<p class="note" style="margin:0">A következő napokra most nincs kiemelt gazdasági esemény a listán. '
+               'Az ütemezett adatfrissítés után itt jelennek meg a fontos kamatdöntések és makroadatok.</p>')
+
+
+def naptar_javitas(h):
+    regi = '<section class="section" id="naptar" hidden>'
+    if regi not in h or '<div class="ev" id="ev-list"></div>' not in h:
+        return h
+    h = h.replace(regi, '<section class="section" id="naptar">', 1)
+    return h.replace('<div class="ev" id="ev-list"></div>', '<div class="ev" id="ev-list">' + NAPTAR_URES + '</div>', 1)
+
+
+# ---------- Bitcoin-ártörténet: a „Ma” érték legyen a mai ár ----------
+# A BTCMAX hosszú idősor a sablonba van égetve, utolsó pontja hetekkel lemaradhat (pl. 76 892 $ a mai
+# 47 ezer helyett). A napi SNAP mai BTC-árát és időbélyegét fűzzük a végére, hogy a „Ma” és a
+# gyerek-kalkulátor is a friss árral számoljon. A pontok közti lépésköz nem változik.
+def btcmax_frissites(h):
+    mb = re.search(r'const BTCMAX = (\{.*?\});', h)
+    ms = re.search(r'const SNAP = (\{.*?\});\n', h)
+    if not mb or not ms:
+        return h, False
+    try:
+        b = json.loads(mb.group(1))
+        snap = json.loads(ms.group(1))
+        px = next(float(c['currentPrice']) for c in snap['markets'] if c.get('id') == 'bitcoin')
+        ts = int(snap['ts'])
+        P = [float(x) for x in b['prices']]
+        n = len(P)
+        dt = (b['endTs'] - b['startTs']) / (n - 1)
+    except Exception:
+        return h, False
+    if px <= 0 or ts <= b['endTs'] + dt / 2:
+        return h, False
+    lepes = round((ts - b['endTs']) / dt)
+    sor = snap.get('btc') or {}
+    for j in range(1, lepes):  # ha több lépés is kimaradt, a köztes pontok a 30 napos sorból jönnek
+        T = b['endTs'] + j * dt
+        try:
+            sp = [float(x) for x in sor['prices']]
+            sdt = (sor['endTs'] - sor['startTs']) / (len(sp) - 1)
+            k = round((T - sor['startTs']) / sdt)
+            if not 0 <= k < len(sp):
+                return h, False
+            P.append(sp[k])
+        except Exception:
+            return h, False
+    P.append(round(px, 2))
+    b['prices'] = P
+    b['endTs'] = int(b['endTs'] + lepes * dt)
+    uj = 'const BTCMAX = ' + json.dumps(b, separators=(',', ':')) + ';'
+    return h[:mb.start()] + uj + h[mb.end():], True
+
+
+# ---------- sitemap: az Akadémia oldalai ----------
+def sitemap_akademia():
+    ut = os.path.join(GYOKER, 'sitemap.xml')
+    ak = os.path.join(GYOKER, 'akademia')
+    if not os.path.isfile(ut) or not os.path.isdir(ak):
+        return
+    with open(ut, encoding='utf-8') as f:
+        s = f.read()
+    if '</urlset>' not in s:
+        return
+    urls = ['https://crggradar.hu/akademia/'] + sorted(
+        f'https://crggradar.hu/akademia/{d}/' for d in os.listdir(ak)
+        if os.path.isfile(os.path.join(ak, d, 'index.html')))
+    plusz = ''.join(f'<url><loc>{u}</loc></url>\n' for u in urls if f'<loc>{u}</loc>' not in s)
+    if plusz:
+        with open(ut, 'w', encoding='utf-8') as f:
+            f.write(s.replace('</urlset>', plusz + '</urlset>', 1))
+        print('sitemap: Akadémia oldalak hozzáadva')
+
+
 INTELLIGENCE_NAV = '<a href="intelligence/">Intelligence Center</a>'
 NAPI_NAV = '<a href="napi/">Napi archívum</a>'
 
@@ -190,6 +349,9 @@ def main():
             uj_h, valtozott = btc_forgatokonyv(uj_h)
             if valtozott:
                 print('BTC-szintek frissítve:', os.path.relpath(ut, GYOKER))
+            uj_h, bm = btcmax_frissites(uj_h)
+            if bm:
+                print('BTC-ártörténet mai árral kiegészítve:', os.path.relpath(ut, GYOKER))
             if os.path.relpath(ut, GYOKER) == 'index.html':
                 uj_h, intel = intelligence_link(uj_h)
                 if intel:
@@ -197,10 +359,14 @@ def main():
                 uj_h, elo = elo_arfolyam(uj_h)
                 if elo:
                     print('élő árfolyam beillesztve: index.html')
+                uj_h = mit_jelent(uj_h)
+                uj_h = naptar_javitas(uj_h)
+            uj_h, _ = egyseges_fejlec(uj_h, os.path.relpath(ut, GYOKER))
             if uj_h != h:
                 with open(ut, 'w', encoding='utf-8') as f:
                     f.write(uj_h)
                 print('átírva:', os.path.relpath(ut, GYOKER))
+    sitemap_akademia()
     print(f'kiemelt képek: {len(kiirt)}, megtakarítás: {megtakaritas // 1024} KB')
 
 

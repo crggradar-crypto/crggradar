@@ -23,9 +23,17 @@ A `pages.yml` a kiküldés előtt lefuttatja az `eszkozok/utofeldolgozas.py` szk
 - **Logó:** a sablon által base64-ként többször beágyazott logót egyetlen `/kepek/<hash>.svg` fájlra cseréli. Így a főoldal mérete kb. 394 KB-ról 130 KB-ra csökken.
 - **BTC-forgatókönyvek:** a sablonba beégetett, elavult szintek helyett a napi 30 napos árfolyamból számol szinteket. Esés: a 7 napos mélypont és a 30 napos mélypont, vagy ha a kettő egybeesik, kb. 5%-kal lejjebb. Alap: a 7 napos átlag sávja. Pattanás: a 7 napos csúcs. Fordulat: a 30 napos csúcs, vagy ha egybeesik a 7 napossal, kb. 4–5%-kal felette. Ezekre cseréli a kártyákat, a grafikon vonalait és az „ár mutatót”.
 - **Élő árfolyam és TOP 20:** a főoldalba beilleszti a kézzel írt `/elo/elo.js`-t, és a CSP `connect-src` részében engedi a `https://api.coingecko.com` címet. A szkript a látogató böngészőjében 90 másodpercenként frissíti a figyelt tokeneket, és a „Figyelt tokenek” alá egy TOP 20 táblát tesz. Ha a CoinGecko nem érhető el, a reggeli pillanatkép marad.
+- **Egységes fejléc és menü:** minden oldal régi fejlécét a közös, 5 csoportos menüre cseréli (Piac, Elemzések, Akadémia, Eszközök, Szabályozás), Telegram-gombbal. A menü egy helyen van: `eszkozok/fejlec.py`, a stílusa `kozos/fejlec.css`. JavaScript nélkül is működik, mobilon „Menü” gombbal nyílik. A láblécbe Telegram-csoport és Akadémia sor kerül, a Tanulj/Útmutatók/Szótár/Kvíz oldalak tetejére „CRGG Akadémia ›” sáv.
+- **„Mit jelent ez?” linkek:** a főoldal Hangulat, BTC, Likvidációk, ETF, Bálnaradar és Naptár blokkjából a megfelelő Akadémia-leckére.
+- **Eseménynaptár:** a blokk akkor is látszik, ha nincs közelgő esemény (ilyenkor ezt írja ki), így a menüpont nem mutat a semmibe.
+- **Bitcoin-ártörténet:** a sablonba égetett hosszú BTC-idősor végére a napi pillanatkép mai árát fűzi, így a Tanulj oldal „Ma” értéke és a gyerek-kalkulátor friss árral számol.
 - **Escapelés:** a bálnaradar néhány külső mezőjét (tárcacím, irány, csoport) a sablon szűretlenül tette az oldalba, ezeket szűri.
 
 Ha a sablon szerkezete megváltozik, és egy minta nem illeszkedik, az adott csere egyszerűen elmarad, az oldal az eredeti formájában megy ki.
+
+## CRGG Akadémia (`/akademia/`)
+
+Kézzel szerkeszthető, nem írja felül a reggeli frissítés. A leckék szövege az `eszkozok/akademia_leckek.py` fájlban van (szint, cím, törzsszöveg, élő blokk, mini kvíz). Módosítás után futtasd a tároló gyökeréből: `python3 eszkozok/akademia.py`, és commitold az `akademia/` mappát. A haladás és a kvíz eredménye csak a látogató böngészőjében (localStorage) tárolódik. A sitemapbe az utófeldolgozás teszi be az Akadémia oldalait.
 
 ## Ha egy forrás kiesik
 
@@ -48,4 +56,6 @@ Az `extra_adatok.py` egy ideig a legutóbbi jó értéket tartja meg (forint, b�
 - `fonts/` – saját tárolású betűtípusok
 - `napi/` – napi elemzések és archívum (`napi/adat/` a nyers napi adatok)
 - `szotar/`, `utmutato/`, `tanulj/`, `kviz/`, `szabalyozas/` – tartalmi oldalak
+- `akademia/` – CRGG Akadémia (az `eszkozok/akademia.py` generálja)
+- `kozos/` – minden oldal közös stílusa (fejléc, menü)
 - `*-arfolyam-forint/` – forintos árfolyamoldalak

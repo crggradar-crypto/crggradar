@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A blokklánc egyszerűen | CRGG Akadémia</title>
+<meta name="description" content="CRGG Akadémia, 1. szint: Alapok. Mi az a blokklánc, miért nehéz meghamisítani, mi a bányászat és a tranzakciós díj.">
+<meta name="theme-color" content="#07100d">
+<link rel="canonical" href="https://crggradar.hu/akademia/blokklanc/">
+<meta property="og:site_name" content="CRGG Radar">
+<meta property="og:locale" content="hu_HU">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A blokklánc egyszerűen | CRGG Akadémia">
+<meta property="og:description" content="CRGG Akadémia, 1. szint: Alapok. Mi az a blokklánc, miért nehéz meghamisítani, mi a bányászat és a tranzakciós díj.">
+<meta property="og:url" content="https://crggradar.hu/akademia/blokklanc/">
+<meta property="og:image" content="https://crggradar.hu/og-kep.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://crggradar.hu/og-kep.jpg">
+<link rel="icon" type="image/svg+xml" href="/ikon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/ikon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/ikon-180.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/kozos/fejlec.css?v=c9dff152e1">
+<link rel="stylesheet" href="/akademia/akademia.css?v=07cf8512ae">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "A blokklánc egyszerűen", "inLanguage": "hu", "educationalLevel": "kezdő", "timeRequired": "PT5M", "isAccessibleForFree": true, "url": "https://crggradar.hu/akademia/blokklanc/", "isPartOf": {"@type": "Course", "name": "CRGG Akadémia", "url": "https://crggradar.hu/akademia/"}}</script>
+</head>
+<body>
+<header class="cgf">
+<div class="cgf-in">
+<a class="cgf-logo" href="/" aria-label="CRGG Radar – főoldal"><img src="/ikon.svg" alt="" width="34" height="34"><span>CRGG Radar</span></a>
+<input type="checkbox" id="cgf-t" class="cgf-t" aria-label="Menü megnyitása"><label for="cgf-t" class="cgf-hb" aria-hidden="true"><span></span>Menü</label>
+<nav class="cgf-nav" aria-label="Fő menü"><div class="cgf-grp"><a class="cgf-gt" href="/#piac" aria-haspopup="true">Piac<span class="cgf-car" aria-hidden="true"></span></a><div class="cgf-dd"><a href="/#piac">Áttekintés</a><a href="/#hangulat">Hangulat és forint</a><a href="/#btc">BTC forgatókönyvek</a><a href="/#tokeattetel">Likvidációk</a><a href="/#etf">Bitcoin ETF-ek</a><a href="/#balnak">Bálnaradar</a><a href="/#naptar">Eseménynaptár</a></div></div><div class="cgf-grp"><a class="cgf-gt" href="/napi/" aria-haspopup="true">Elemzések<span class="cgf-car" aria-hidden="true"></span></a><div class="cgf-dd"><a href="/#ai">AI napi összefoglaló</a><a href="/intelligence/">Intelligence Center</a><a href="/napi/">Napi archívum</a></div></div><div class="cgf-grp on"><a class="cgf-gt" href="/akademia/" aria-haspopup="true">Akadémia<span class="cgf-car" aria-hidden="true"></span></a><div class="cgf-dd"><a href="/akademia/">Tanulási útvonal</a><a href="/tanulj/">Kezdőknek (Tanulj)</a><a href="/utmutato/">Útmutatók</a><a href="/szotar/">Szótár</a><a href="/kviz/">Kvíz</a></div></div><div class="cgf-grp"><a class="cgf-gt" href="/#eszkozok" aria-haspopup="true">Eszközök<span class="cgf-car" aria-hidden="true"></span></a><div class="cgf-dd"><a href="/bitcoin-arfolyam-forint/">BTC forintban</a><a href="/ethereum-arfolyam-forint/">ETH forintban</a><a href="/#portfolio">Saját portfólió</a><a href="/tanulj/#gyerek">Gyerekmegtakarítás-kalkulátor</a><a href="/#eszkozok">Ajánlott tárcák</a></div></div><div class="cgf-grp"><a class="cgf-gt" href="/szabalyozas/">Szabályozás</a></div><a class="cgf-tg cgf-tg-m" href="https://t.me/CRGGRADAR" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21.4 4.1 2.9 11.2c-1.3.5-1.3 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5zM9.6 14.2l-.4 4.1-1.4-4.6 10.4-6.6-8.6 7.1z"/></svg>Telegram-csoport</a></nav>
+<a class="cgf-tg" href="https://t.me/CRGGRADAR" target="_blank" rel="noopener" title="CRGG Radar Telegram-csoport"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21.4 4.1 2.9 11.2c-1.3.5-1.3 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5zM9.6 14.2l-.4 4.1-1.4-4.6 10.4-6.6-8.6 7.1z"/></svg><span>Közösség</span></a>
+</div>
+</header>
+<div class="w">
+<nav class="bc" aria-label="Morzsamenü"><a href="/akademia/">Akadémia</a> › <a href="/akademia/#szint-1">1. szint: Alapok</a> › <span>A blokklánc egyszerűen</span></nav>
+<main class="lecke" data-lecke="blokklanc">
+<p class="meta"><span class="szint s1">1. szint</span> 5 perc olvasás · 2/19. lecke <span class="kesz-jel" hidden>✓ Elvégezve</span></p>
+<h1>A blokklánc egyszerűen</h1>
+<div class="tanulsz"><b>Ebben a leckében megtanulod:</b><ul><li>mi az a blokklánc</li><li>miért nehéz meghamisítani</li><li>mi a bányászat és a tranzakciós díj</li></ul></div>
+<p>Képzelj el egy füzetet, amelybe minden utalást beírnak, és ebből a füzetből több tízezer pontos másolat van szerte a világon. Ha valaki a saját példányában átírna egy sort, a többi példány azonnal elárulná. Nagyjából ez a <b>blokklánc</b>: nyilvános, közösen vezetett főkönyv.</p>
+<h2>Miért „lánc”?</h2>
+<p>Az utalásokat csomagokba, úgynevezett <b>blokkokba</b> gyűjtik. Minden blokk tartalmazza az előző blokk digitális ujjlenyomatát (hash). Ha egy régi blokkban egyetlen számjegy megváltozna, megváltozna az ujjlenyomata is, és ezzel minden utána következő blokk érvénytelenné válna. A hamisítónak az összes későbbi blokkot újra kellene számolnia, gyorsabban, mint a hálózat többi része együttvéve. A bitcoinnál ez gyakorlatilag lehetetlen.</p>
+<h2>Ki írja a következő blokkot?</h2>
+<ul>
+<li><b>Bányászat (proof of work):</b> a bitcoinnál a bányászok számítási versenyt futnak. Aki elsőként talál érvényes megoldást, az írhatja a következő blokkot, és jutalmat kap: új bitcoint és az utalások díjait. A hálózat összes számítási teljesítménye a <i>hashrate</i>.</li>
+<li><b>Letét (proof of stake):</b> az ethereum és sok más lánc ehhez a módszerhez tartozik. Itt nem számítási teljesítménnyel, hanem lekötött coinokkal (letéttel) lehet részt venni, és a csalót a letétje elvesztésével büntetik.</li>
+</ul>
+<h2>Nyilvános, de nem név szerinti</h2>
+<p>A bitcoin-blokkláncon bárki láthatja a címeket és az összegeket, a neveket viszont nem. Ez <b>álnév</b>, nem teljes névtelenség: ha egy címet egyszer összekötnek a személyeddel (például egy azonosított tőzsdei kiutalásnál), a mozgásai visszakövethetők.</p>
+<h2>Tranzakciós díj</h2>
+<p>Egy blokkba korlátozott számú utalás fér. Ha sokan akarnak egyszerre utalni, a magasabb díjat ajánlók kerülnek be előbb, ezért torlódáskor nő a díj. Az ethereumnál ezt <a href="/szotar/gas-dij/">gas díjnak</a> hívják.</p>
+<div class="elo"><div class="elo-c"><span class="pont" aria-hidden="true"></span>Nézd meg élőben</div><p>A főoldal Bitcoin-hálózat doboza mutatja a mostani díjakat, a hashrate-et és a felezésig hátralévő időt.</p><a class="gomb" href="/#hangulat">Bitcoin-hálózat a főoldalon →</a></div>
+<h2>Olvass tovább</h2><ul class="tovabb"><li><a href="/tanulj/#kezdo">Tanulj: kezdőknek</a></li></ul>
+<section class="kviz" aria-labelledby="kviz-c"><h2 id="kviz-c">Mini kvíz</h2><p class="m">Három kérdés, hogy lásd, mi maradt meg. Ha mindre jól válaszolsz, a lecke elvégzettnek számít.</p>
+<div class="kq" data-jo="0"><p class="kk"><b>1.</b> Miért nehéz meghamisítani egy régi bitcoin-utalást?</p><div class="vv"><button type="button" class="v" data-i="0">Mert minden blokk az előzőre hivatkozik, és sok ezer gép őrzi a másolatot</button><button type="button" class="v" data-i="1">Mert egy bank ellenőrzi</button><button type="button" class="v" data-i="2">Mert jelszó védi</button></div><p class="vissza" aria-live="polite"></p><details><summary>Megoldás</summary><p><b>Mert minden blokk az előzőre hivatkozik, és sok ezer gép őrzi a másolatot</b>. <span class="mg">A blokkok láncba fűzése és a sok független másolat teszi szinte lehetetlenné a hamisítást.</span></p></details></div>
+<div class="kq" data-jo="0"><p class="kk"><b>2.</b> Mit lát bárki a bitcoin-blokkláncon?</p><div class="vv"><button type="button" class="v" data-i="0">A címeket és az összegeket, nevek nélkül</button><button type="button" class="v" data-i="1">A tulajdonosok nevét és lakcímét</button><button type="button" class="v" data-i="2">Semmit, minden titkos</button></div><p class="vissza" aria-live="polite"></p><details><summary>Megoldás</summary><p><b>A címeket és az összegeket, nevek nélkül</b>. <span class="mg">A blokklánc nyilvános, de álneves: címeket látsz, neveket nem.</span></p></details></div>
+<div class="kq" data-jo="2"><p class="kk"><b>3.</b> Mi a bitcoin-bányászat?</p><div class="vv"><button type="button" class="v" data-i="0">Egy bitcoin-tőzsde neve</button><button type="button" class="v" data-i="1">Az utalások visszavonása</button><button type="button" class="v" data-i="2">Számítási verseny, amelynek győztese a következő blokkot írja, és jutalmat kap</button></div><p class="vissza" aria-live="polite"></p><details><summary>Megoldás</summary><p><b>Számítási verseny, amelynek győztese a következő blokkot írja, és jutalmat kap</b>. <span class="mg">A bányászok számítási teljesítménnyel versenyeznek a következő blokk jogáért.</span></p></details></div>
+<p class="kviz-eredmeny" aria-live="polite"></p></section>
+<h2>Kapcsolódó fogalmak a Szótárból</h2><p class="cimkek"><a href="/szotar/gas-dij/">Gas díj</a><a href="/szotar/halving/">Felezés (halving)</a></p>
+<div class="kerdezz"><div><b>Kérdésed van a leckéhez?</b><br>Tedd fel a CRGG Radar Telegram-csoportjában, ott mások is segítenek. Az adminok soha nem írnak elsőként privátban, és nem kérnek pénzt vagy helyreállító kódot.</div><a class="gomb tg" href="https://t.me/CRGGRADAR" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21.4 4.1 2.9 11.2c-1.3.5-1.3 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5zM9.6 14.2l-.4 4.1-1.4-4.6 10.4-6.6-8.6 7.1z"/></svg> Kérdezz a csoportban</a></div>
+<div class="lepes"><a class="elozo" href="/akademia/mi-a-bitcoin/">← Mi a pénz, és mi a bitcoin?</a><button type="button" class="gomb kesz" hidden>Késznek jelölöm</button><a class="kov gomb" href="/akademia/tarcak-es-seed-phrase/">Következő lecke: Tárcák és a helyreállító kód (seed phrase) →</a></div>
+<p class="figy">Ez a lecke oktatási célú, nem befektetési tanács. A kriptoeszközök kockázatosak, csak olyan pénzt tegyél beléjük, amelynek az elvesztését is elbírod.</p>
+</main>
+<footer><div class="cgf-ft">Kérdésed van? <a href="https://t.me/CRGGRADAR" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21.4 4.1 2.9 11.2c-1.3.5-1.3 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5zM9.6 14.2l-.4 4.1-1.4-4.6 10.4-6.6-8.6 7.1z"/></svg> Csatlakozz a CRGG Radar Telegram-csoporthoz</a> · <a href="/akademia/">CRGG Akadémia</a></div><p>Tájékoztató és oktatási tartalom, nem befektetési tanács. A kriptoeszközök árfolyama erősen ingadozik, a befektetett összeg el is veszhet. <a href="/#jogi">Jogi nyilatkozat</a> · <a href="mailto:info@crggradar.hu">info@crggradar.hu</a></p></footer>
+</div>
+<script src="/akademia/akademia.js?v=aadd7886ee" defer></script>
+</body>
+</html>
