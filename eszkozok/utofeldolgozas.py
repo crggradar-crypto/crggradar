@@ -157,7 +157,7 @@ def elo_arfolyam(h):
 # A főoldal élő/pillanatkép jelzőjét (id="status") átvisszük az új fejlécbe, mert a szkript írja.
 STATUS_MINTA = re.compile(r'<span class="status"[^>]*>(?:\s*<span[^>]*>[^<]*</span>)*\s*</span>')
 AKTIV = [('akademia/', 'Akadémia'), ('tanulj/', 'Akadémia'), ('utmutato/', 'Akadémia'), ('szotar/', 'Akadémia'),
-         ('kviz/', 'Akadémia'), ('napi/', 'Elemzések'), ('szabalyozas/', 'Szabályozás'), ('-arfolyam-forint/', 'Eszközök')]
+         ('kviz/', 'Akadémia'), ('napi/', 'Elemzések'), ('intelligence/', 'Elemzések'), ('szabalyozas/', 'Szabályozás'), ('-arfolyam-forint/', 'Eszközök')]
 AKADEMIA_CSIK = [('tanulj/', 'Kezdőknek'), ('utmutato/', 'Útmutatók'), ('szotar/', 'Szótár'), ('kviz/', 'Kvíz')]
 
 
@@ -347,6 +347,16 @@ def sitemap_akademia():
         print('sitemap: Akadémia oldalak hozzáadva')
 
 
+INTELLIGENCE_NAV = '<a href="intelligence/">Intelligence Center</a>'
+NAPI_NAV = '<a href="napi/">Napi archívum</a>'
+
+
+def intelligence_link(h):
+    if INTELLIGENCE_NAV in h or NAPI_NAV not in h:
+        return h, False
+    return h.replace(NAPI_NAV, INTELLIGENCE_NAV + NAPI_NAV, 1), True
+
+
 def main():
     os.makedirs(os.path.join(GYOKER, 'kepek'), exist_ok=True)
     kiirt = {}
@@ -384,6 +394,9 @@ def main():
             if bm:
                 print('BTC-ártörténet mai árral kiegészítve:', os.path.relpath(ut, GYOKER))
             if os.path.relpath(ut, GYOKER) == 'index.html':
+                uj_h, intel = intelligence_link(uj_h)
+                if intel:
+                    print('Intelligence Center link beillesztve: index.html')
                 uj_h, elo = elo_arfolyam(uj_h)
                 if elo:
                     print('élő árfolyam beillesztve: index.html')

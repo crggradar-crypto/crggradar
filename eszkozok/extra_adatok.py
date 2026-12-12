@@ -7,6 +7,7 @@
 # A 'frissitve' mező részenként mutatja, mikor jött utoljára friss adat; a 'regi' lista a most régiből
 # megtartott, a 'lejart' lista a túl régi és ezért elhagyott részeket sorolja fel.
 import json, os, re, sys, time, html, urllib.request, urllib.error
+from datetime import datetime, timezone
 
 KI = sys.argv[1] if len(sys.argv) > 1 else 'adat/extra.json'
 UA = {'User-Agent': 'Mozilla/5.0 (compatible; CRGGRadar/1.0; +https://crggradar.hu)', 'Accept': 'application/json,text/html'}
@@ -37,7 +38,7 @@ def get(url, data=None, timeout=40, raw=False):
 def resz(nev, fn, out):
     try:
         v = fn()
-        if v:
+        if v is not None:
             out[nev] = v
             print('ok', nev)
     except Exception as e:
@@ -55,6 +56,8 @@ def f_huf():
         if c in cg:
             arak[c] = {'usd': cg[c].get('usd'), 'huf': cg[c].get('huf'), 'eur': cg[c].get('eur'),
                        'chg24': round(cg[c].get('usd_24h_change') or 0, 2)}
+    if not arak:
+        raise ValueError('A CoinGecko nem adott vissza használható coinárakat')
     return {'usdhuf': round(usdhuf, 2), 'eurhuf': round(usdhuf / fx['rates']['EUR'], 2), 'fxDatum': fx.get('date'), 'arak': arak}
 
 
@@ -107,15 +110,25 @@ def f_hl():
             piac[u['name']] = {'ar': px, 'oi': round(float(c['openInterest']) * px), 'funding': float(c['funding']),
                                'volumen': round(float(c['dayNtlVlm'])), 'elozo': float(c['prevDayPx'])}
     lb = get('https://stats-data.hyperliquid.xyz/Mainnet/leaderboard', timeout=90)
-    rows = lb.get('leaderboardRows', lb if isinstance(lb, list) else [])
+    if isinstance(lb, list):
+        rows = lb
+    elif isinstance(lb, dict):
+        rows = lb.get('leaderboardRows') or []
+    else:
+        rows = []
+    if not isinstance(rows, list):
+        raise ValueError('A Hyperliquid leaderboard formátuma hibás')
+    rows = [r for r in rows if isinstance(r, dict)]
     rows = sorted(rows, key=lambda r: float(r.get('accountValue') or 0), reverse=True)[:40]
     poz = []
+    lekert_tarcak = 0
     for r in rows:
         a = str(r.get('ethAddress') or '')
         if not CIM_MINTA.match(a):
             continue  # csak érvényes tárcacím kerülhet az oldalra
         try:
             st = get('https://api.hyperliquid.xyz/info', {'type': 'clearinghouseState', 'user': a}, timeout=20)
+            lekert_tarcak += 1
         except Exception:
             continue
         for p in st.get('assetPositions', []):
@@ -135,7 +148,8 @@ def f_hl():
     poz.sort(key=lambda p: p['ertek'], reverse=True)
     osszL = sum(p['ertek'] for p in poz if p['irany'] == 'long')
     osszS = sum(p['ertek'] for p in poz if p['irany'] == 'short')
-    return {'piac': piac, 'poziciok': poz[:12], 'osszLong': osszL, 'osszShort': osszS, 'tarcak': len(rows)}
+    return {'piac': piac, 'poziciok': poz[:12], 'osszLong': osszL, 'osszShort': osszS,
+            'tarcak': len(rows), 'lekertTarca': lekert_tarcak}
 
 
 def f_etf():
@@ -146,11 +160,15 @@ def f_etf():
         cs = [html.unescape(c).replace('\xa0', ' ').strip() for c in cs]
         if len(cs) < 5 or not re.match(r'^\d{1,2} \w{3} \d{4}$', cs[0]):
             continue
-        tot = cs[-1].replace(',', '')
-        neg = tot.startswith('(')
-        tot = tot.strip('()')
+        tot = html.unescape(cs[-1]).replace(',', '').replace('\u00a0', ' ').strip()
+        if not tot or tot in ('-', '—', '–'):
+            continue
+        neg = tot.startswith('(') and tot.endswith(')')
+        tot = re.sub(r"[$£€]", "", tot.strip().strip("()")).strip()
         try:
-            v = float(tot) * (-1 if neg else 1)
+            v = float(tot)
+            if neg:
+                v = -abs(v)
         except ValueError:
             continue
         sorok.append({'nap': time.strftime('%Y-%m-%d', time.strptime(cs[0], '%d %b %Y')), 'millio': v})
@@ -211,6 +229,15 @@ def f_naptar():
     for x in ev:
         if x.get('impact') != 'High' or x.get('country') not in ('USD', 'EUR'):
             continue
+        ido = x.get('date')
+        try:
+            esemeny_ido = datetime.fromisoformat(str(ido).replace('Z', '+00:00'))
+        except (TypeError, ValueError):
+            continue
+        if esemeny_ido.tzinfo is None:
+            esemeny_ido = esemeny_ido.replace(tzinfo=timezone.utc)
+        if esemeny_ido <= datetime.now(timezone.utc):
+            continue
         cim = x.get('title') or ''
         hit = next((h for h in NAPTAR_HU if h[0] in cim), None)
         if x.get('country') == 'EUR' and not (hit and hit[0] == 'Main Refinancing Rate'):
@@ -223,6 +250,105 @@ def f_naptar():
                     'varhato': hu_ertek(x.get('forecast')), 'elozo': hu_ertek(x.get('previous'))})
     out.sort(key=lambda e: e['ido'] or '')
     return out[:14]
+
+
+def frissit_intelligence_history(adatok, most_ms=None):
+    """Visszakereshető, deduplikált eseménynapló az adatgyűjtő eredményeiből."""
+    most_ms = int(most_ms if most_ms is not None else time.time() * 1000)
+    history_path = os.path.join(os.path.dirname(KI) or '.', 'intelligence_history.json')
+    try:
+        with open(history_path, encoding='utf-8') as f:
+            regi = json.load(f)
+    except (OSError, ValueError):
+        regi = {}
+    if not isinstance(regi, dict):
+        regi = {}
+    esemenyek = regi.get('events') if isinstance(regi.get('events'), list) else []
+    azonositok = {str(e.get('id')) for e in esemenyek if isinstance(e, dict) and e.get('id')}
+    uj = []
+
+    def hozzaad(azon, ts, tipus, cim, reszlet, forras):
+        if azon in azonositok:
+            return
+        azonositok.add(azon)
+        uj.append({'id': azon, 'ts': int(ts), 'type': tipus, 'title': str(cim)[:120],
+                   'summary': str(reszlet)[:400], 'source': str(forras)[:80]})
+
+    for x in adatok.get('naptar', []):
+        try:
+            dt = datetime.fromisoformat(str(x.get('ido')).replace('Z', '+00:00'))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            ts = int(dt.timestamp() * 1000)
+        except (TypeError, ValueError, OverflowError):
+            continue
+        reszlet = x.get('miert') or ''
+        if x.get('varhato') is not None:
+            reszlet += ' Várható: ' + str(x['varhato']) + '.'
+        if x.get('elozo') is not None:
+            reszlet += ' Előző: ' + str(x['elozo']) + '.'
+        hozzaad('macro:' + str(x.get('ido')) + ':' + str(x.get('cim')), ts, 'macro',
+                x.get('cim') or 'Makrogazdasági esemény', reszlet, 'ForexFactory')
+
+    for x in (adatok.get('etf') or {}).get('napok', []):
+        try:
+            dt = datetime.strptime(str(x.get('nap')), '%Y-%m-%d').replace(tzinfo=timezone.utc)
+            ts = int(dt.timestamp() * 1000)
+            ertek = float(x.get('millio') or 0)
+        except (TypeError, ValueError, OverflowError):
+            continue
+        irany = 'nettó beáramlás' if ertek > 0 else 'nettó kiáramlás' if ertek < 0 else 'nullás nettó forgalom'
+        hozzaad('etf:' + str(x.get('nap')), ts, 'etf',
+                'Bitcoin ETF – ' + irany, f'{ertek:+,.1f} millió USD nettó áramlás.', 'Farside Investors')
+
+    fng = (adatok.get('fng') or {}).get('most') or {}
+    if fng.get('t') is not None:
+        try:
+            ts = int(fng['t']) * 1000
+            hozzaad('fng:' + str(fng['t']), ts, 'sentiment',
+                    'Félelem és kapzsiság index',
+                    f"{fng.get('v', '–')}/100 – {fng.get('c', 'ismeretlen hangulat')}.",
+                    'Alternative.me')
+        except (TypeError, ValueError):
+            pass
+
+    huf = adatok.get('huf') or {}
+    for coin, ar in (huf.get('arak') or {}).items():
+        try:
+            valtozas = float(ar.get('chg24') or 0)
+            ar_usd = float(ar.get('usd') or 0)
+            if abs(valtozas) < 5:
+                continue
+            nap = str(huf.get('fxDatum') or time.strftime('%Y-%m-%d', time.gmtime(most_ms / 1000)))
+            dt = datetime.strptime(nap, '%Y-%m-%d').replace(tzinfo=timezone.utc)
+            hozzaad(f'market:{nap}:{coin}', int(dt.timestamp() * 1000), 'market',
+                    f'{coin.upper()} – rendkívüli 24 órás elmozdulás',
+                    f'Ár: {ar_usd:,.4f} USD; 24 órás változás: {valtozas:+.2f}%.',
+                    'CoinGecko')
+        except (TypeError, ValueError, OverflowError):
+            continue
+
+    hl = adatok.get('hl') or {}
+    if hl:
+        bucket = most_ms // (6 * 60 * 60 * 1000)
+        long_usd = float(hl.get('osszLong') or 0)
+        short_usd = float(hl.get('osszShort') or 0)
+        hozzaad(f'whale:{bucket}', most_ms, 'whales', 'Hyperliquid bálnapozíciók – 6 órás pillanatkép',
+                f"{hl.get('lekertTarca', 0)}/{hl.get('tarcak', 0)} tárca lekérdezve; "
+                f"long: {long_usd:,.0f} USD; short: {short_usd:,.0f} USD; "
+                f"{len(hl.get('poziciok') or [])} nagy pozíció a listában.",
+                'Hyperliquid nyilvános API')
+
+    esemenyek.extend(uj)
+    esemenyek = sorted(
+        [e for e in esemenyek if isinstance(e, dict) and e.get('id')],
+        key=lambda e: int(e.get('ts') or 0), reverse=True
+    )[:500]
+    os.makedirs(os.path.dirname(history_path) or '.', exist_ok=True)
+    with open(history_path, 'w', encoding='utf-8') as f:
+        json.dump({'updated': most_ms, 'count': len(esemenyek), 'events': esemenyek},
+                  f, ensure_ascii=False, separators=(',', ':'))
+    return len(uj)
 
 
 def main():
@@ -247,7 +373,7 @@ def main():
             # Régi érték csak addig marad kint, amíg nem túl régi; utána inkább eltűnik a doboz,
             # mint hogy elavult adat látsszon friss időbélyeggel. (Régi fájlnál, ahol nincs mező, a fájl ts-e számít.)
             ido = regi_ido.get(k) or regi.get('ts') or 0
-            if most - ido <= MAX_KOR[k]:
+            if 0 <= most - ido <= MAX_KOR[k]:
                 out[k] = regi[k]
                 frissitve[k] = ido
                 out.setdefault('regi', []).append(k)
@@ -255,6 +381,10 @@ def main():
                 out.setdefault('lejart', []).append(k)
     out['frissitve'] = frissitve
     out['ts'] = most
+    try:
+        print('Intelligence események mentve:', frissit_intelligence_history(out, most))
+    except Exception as e:
+        hibak.append(f'intelligence_history: {type(e).__name__}: {e}'[:200])
     out['hibak'] = hibak
     os.makedirs(os.path.dirname(KI) or '.', exist_ok=True)
     with open(KI, 'w') as f:
