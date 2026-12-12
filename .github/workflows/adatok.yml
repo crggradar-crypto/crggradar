@@ -7,7 +7,7 @@ on:
     - cron: '17 5,11,17,23 * * *'
   push:
     branches: [main]
-    paths: ['napi/adat/*.json']
+    paths: ['napi/adat/*.json', 'eszkozok/extra_adatok.py', '.github/workflows/adatok.yml']
   workflow_dispatch:
 permissions:
   contents: write
