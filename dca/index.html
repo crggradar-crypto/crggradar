@@ -1,0 +1,230 @@
+<!doctype html>
+<!-- Kézzel írt oldal, a reggeli frissítés nem írja felül. Árak: /adat/dca.json (eszkozok/dca_adatok.py), élő ár: CoinGecko. -->
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.coingecko.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DCA figyelő: kripto vásárlási kalkulátor és grafikon | CRGG Radar</title>
+<meta name="description" content="DCA figyelő 12 kriptóhoz: hol áll az ár a 200 napos átlaghoz képest, mekkora heti adagot ad a szabály, és mit ért a múltban. Grafikon, kalkulátor, magyarul.">
+<meta name="theme-color" content="#07100d">
+<link rel="canonical" href="https://crggradar.hu/dca/">
+<meta property="og:site_name" content="CRGG Radar">
+<meta property="og:locale" content="hu_HU">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DCA figyelő | CRGG Radar">
+<meta property="og:description" content="DCA figyelő 12 kriptóhoz: hol áll az ár a 200 napos átlaghoz képest, mekkora heti adagot ad a szabály, és mit ért a múltban. Grafikon, kalkulátor, magyarul.">
+<meta property="og:url" content="https://crggradar.hu/dca/">
+<meta property="og:image" content="https://crggradar.hu/og-kep.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://crggradar.hu/og-kep.jpg">
+<link rel="icon" type="image/svg+xml" href="/ikon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/ikon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/ikon-180.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#07100d;--ink:#e8f3ee;--mut:#8fa89d;--line:#1c3a2f;--pr:#3dffa8;--av:#e2b84b;--deep:#10211b;--soft:#0c1814;--down:#ff6b6b}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.w{max-width:1120px;margin:auto;padding:0 16px}section{padding:44px 0}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.25;margin:0;text-wrap:balance}h2{font-size:clamp(20px,4.6vw,28px)}h3{font-size:16px}a{color:var(--pr)}
+p{margin:10px 0 0;max-width:68ch}.mut{color:var(--mut);font-size:14px}
+button,input{font:inherit;font-size:16px;min-height:44px;border-radius:8px}button{cursor:pointer}
+:focus-visible{outline:3px solid #e2b84b;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><a href="/">CRGG Radar</a></header>
+<style>
+.hero{padding:26px 0 32px}.hero h1{font-size:clamp(22px,5.4vw,34px);color:var(--av)}.hero h2{margin-top:22px}
+.top{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;font-size:14px;color:#8fa89d}
+#board{margin-top:22px;border-top:1px solid #1c3a2f}
+.r{display:grid;grid-template-columns:92px minmax(0,1fr) 58px 60px;gap:10px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid #1c3a2f;border-radius:0;color:var(--ink);text-align:left;padding:7px 0;min-height:50px}
+.r:hover{background:#10211b}.r b{display:block;font-size:16px;line-height:1.2}.r small{font-size:13px;color:#8fa89d}
+.tr{position:relative;height:16px}.tr::after{content:"";position:absolute;left:60%;top:-9px;bottom:-9px;border-left:1px solid #e2b84b}
+.tr i{position:absolute;top:0;bottom:0;background:#3dffa8}.tr i.up{background:var(--down)}
+.r .d{text-align:right;font-size:15px}.r .m{text-align:right;font:700 24px/1 "JetBrains Mono",ui-monospace,monospace}
+.hd{font-size:13px;color:#8fa89d;min-height:0}.hd:hover{background:none}.r.hd .m,.r.hd .d{font:inherit;font-size:13px}.hd .x{padding-left:calc(60% - 62px);white-space:nowrap}
+.gh{font:600 17px Unbounded,system-ui,sans-serif;padding:20px 0 8px;border-bottom:1px solid #1c3a2f;color:#ff6b6b}
+@media(min-width:800px){.r{grid-template-columns:150px minmax(0,1fr) 80px 90px;gap:20px}.r b,.r small{display:inline;margin-right:10px}.r:not(.hd) .m{font-size:28px}}
+</style>
+<main><div class="hero"><div class="w">
+<h1>DCA figyelő</h1>
+<p>Azt mutatja, milyen messze van 12 kripto ára a saját 200 napos átlagától, és ehhez mekkora heti adagot rendel egy egyszerű szabály. <b>Oktatási célú számítás, nem befektetési tanács.</b></p>
+<p class="mut" id="st" role="status">Adatok betöltése…</p>
+<h2 id="find">Hol jár most az ár?</h2>
+<p id="sub"></p>
+<div id="board"><noscript>Az oldal számításaihoz JavaScript kell.</noscript></div>
+<p style="font-size:14px">A szorzó azt mondja meg, hogy a heti alapadag hányszorosát adja a szabály. Koppints egy tokenre a grafikonjához.</p>
+</div></div>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}.chips button{border:1px solid var(--line);background:none;color:var(--ink);padding:0 13px}.chips button[aria-pressed=true]{background:var(--deep);color:var(--av);border-color:var(--av)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:12px 0 4px}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.cw{position:relative}#ch{display:block;width:100%;height:400px;touch-action:pan-y}#ch text{font:13px "IBM Plex Sans",sans-serif;fill:var(--mut)}
+#tip{position:absolute;top:4px;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:8px;font-size:13px;line-height:1.45;white-space:nowrap}#tip[hidden]{display:none}
+.lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:20px;border:1px solid var(--line)}.lv div{padding:12px;border-left:1px solid var(--line)}.lv div:first-child{border:0}.lv b{display:block;font:700 24px/1.1 "JetBrains Mono",ui-monospace,monospace}.lv span{font-size:14px}.lv .now{background:var(--deep);color:var(--av)}
+@media(max-width:700px){.lv{grid-template-columns:1fr}.lv div{display:flex;align-items:center;gap:14px;border-left:0;border-top:1px solid var(--line);padding:9px 12px}.lv b{width:62px}#ch{height:350px}}
+</style>
+<section id="grafikon"><div class="w">
+<h2 id="ct">Bitcoin</h2><p id="cs"></p>
+<div class="chips" id="tk"></div>
+<div class="key"><span><i style="color:var(--pr)"></i>Ár (USD)</span><span><i style="color:var(--av);border-top-style:dashed"></i>200 napos átlag</span><span>Alsó sáv: a szabály szorzója</span></div>
+<div class="cw"><svg id="ch" role="img" aria-label="Árfolyam és 200 napos átlag"></svg><div id="tip" hidden></div></div>
+<div class="chips" id="rg" style="margin-top:4px"></div>
+<h3 style="margin-top:26px">Milyen árnál mekkora adag jár?</h3>
+<div class="lv" id="lv"></div>
+</div></section>
+
+<style>
+#terv{background:var(--soft)}.in{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0}.in label{font-size:14px;flex:1 1 150px;max-width:240px}input{width:100%;border:1px solid var(--mut);background:var(--bg);color:var(--ink);padding:0 10px}
+table{border-collapse:collapse;width:100%}th{font-size:14px;font-weight:500;color:var(--mut);text-align:right;padding:6px}td{padding:5px 6px;text-align:right;border-top:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:last-child{padding-right:0}td input{width:64px;text-align:right}tfoot td{font-weight:600;border-top:2px solid var(--ink);padding-block:12px}
+.big{font:700 clamp(32px,7vw,48px)/1.05 "JetBrains Mono",ui-monospace,monospace;margin-top:22px}.pb{background:var(--pr);color:#07100d;border:0;padding:0 18px;font-weight:600;margin-top:16px}
+</style>
+<section id="terv"><div class="w">
+<h2>Heti kalkulátor</h2>
+<p>A százalékok csak példák, írd át a sajátodra. Amit beírsz, a te böngésződben marad, hozzánk nem jut el.</p>
+<div class="in"><label>Teljes keret (USDT)<input id="kb" inputmode="numeric"></label><label>Hány hétre osztod el?<input id="kw" inputmode="numeric"></label></div>
+<table><thead><tr><th>Token</th><th>Arány %</th><th>Szorzó</th><th>E heti adag</th></tr></thead><tbody id="pt"></tbody><tfoot id="pf"></tfoot></table>
+<div class="big" id="pw"></div><p id="pn"></p>
+<button class="pb" id="cp">E heti lista másolása</button>
+</div></section>
+
+<style>
+.two{display:grid;gap:36px}@media(min-width:860px){.two{grid-template-columns:1fr 1fr}}
+.b{display:grid;grid-template-columns:64px minmax(0,1fr) 62px;gap:10px;align-items:center;margin-top:9px;font-size:15px}.b div{height:18px}.b i{display:block;height:100%;background:var(--pr);border-radius:0 4px 4px 0}.b i.n{background:var(--down)}.b span{text-align:right}
+ul{padding-left:20px;margin:12px 0 0;max-width:70ch}li{margin:7px 0}
+</style>
+<section id="bizonyitek"><div class="w">
+<h2 id="eh"></h2><p id="ep"></p>
+<div class="two" style="margin-top:26px">
+<div><h3>Elmúlt 5 hónap: ennyivel lett olcsóbb az átlagár</h3><div id="e1"></div><p class="mut" id="e1n"></p></div>
+<div><h3>Teljes múlt: hány 2 éves időszakban nyert</h3><div id="e2"></div><p class="mut">Hosszú árfolyamadat alapján, a fix heti összeghez képest. Az időszakok átfedik egymást, ezért a százalék szebb képet ad a valóságnál.</p></div>
+</div>
+<h3 style="margin-top:36px">Ami nem vált be, és ahol a szabály vak</h3>
+<ul><li id="l0"></li><li id="l1"></li><li id="l2"></li><li id="l3"></li>
+<li>A hírt sem látja. A BTC 2026. december 4-én <a href="https://www.ig.com/uk/learn/crypto/bitcoin-crash-two-year-low-encryption-warning" target="_blank" rel="noopener">egy amerikai titkosítási figyelmeztetés után</a> esett kétéves mélypontra. A szabály ebből csak annyit lát, hogy olcsó lett.</li>
+<li>Az olcsó altcoin lehet még sokkal olcsóbb is, vagy nem jön vissza soha. A szabály csak az árat látja, a projektet nem.</li>
+</ul>
+<p>Bővebben: <a href="/akademia/kockazatkezeles-dca/">Kockázatkezelés és DCA lecke</a> · <a href="/szotar/dca/">Mi az a DCA?</a></p>
+</div></section></main>
+<footer class="w" style="padding-bottom:40px;font-size:13px;color:var(--mut)"><p>Árak forrása: CoinGecko. Díj, adó és csúszás nincs a számításban, a múltbeli eredmény nem garancia a jövőre. A tokenek felsorolása nem ajánlás. Tájékoztató jellegű, nem befektetési tanács; a kriptoeszközök árfolyama erősen ingadozik, a befektetett összeg el is veszhet. <a href="/#jogi">Jogi nyilatkozat</a> · <a href="mailto:info@crggradar.hu">info@crggradar.hu</a></p></footer>
+<script>{
+const LONG={"btc":{"s":1367107200000,"e":1797285290000,"p":[135.3,108.4,89.28,138.17,135.35,819.31,849.14,644.1,502.3,452.51,590.06,593.87,473.69,354.32,376.38,205.82,236.17,243.2,235.42,254.65,263.66,233.93,404.36,453.91,394.49,412.32,441.92,539.17,658.15,582,609.24,712.16,929.12,1051.5,1112.7,1408.4,2701.3,2751.3,4317.2,5728.9,9831.4,17040,11048,6983.8,8476.5,6172.7,7010.7,6468.7,6471.2,3407.7,3602.3,3820.3,5082.2,7981.2,11170,10310,8084.6,9220.2,7156.4,9505.3,7939.2,7105.7,9645.2,9199.3,11458,10672,17655,27438,46511,54487,53329,40188,39209,52725,62013,57760,41891,37162,46610,31319,21055,23205,19441,20624,17030,22768,22381,30330,26851,30298,26089,26907,37319,43989,43173,69441,63752,69339,63976,59374,60278,98455,96898,96655,86914,97036,104820,117828,114000,107591,91320,95429,64074,71662,76759,58566,63916,86597,76709,46389]},"eth":{"s":1438905600000,"e":1797287480000,"p":[2.8316,1.0382,0.54903,0.97357,0.87072,2.4862,10.038,9.7589,10.586,15.397,12.606,11.339,13.097,10.812,8.3026,9.6672,12.836,41.263,54.878,231.37,265.94,297.07,277.33,314.46,361.06,774.11,1161.9,831.46,399.69,727.38,490.72,455.08,274.87,233.27,205.89,93.467,114.87,122.83,137.09,158.26,264.79,289.36,206.46,181.42,172.98,149.92,126.31,179.26,244.37,157.74,204.23,231.38,275.31,382.85,352.85,416.74,559.4,1136.3,1852.6,1581.6,2749.9,2712.9,2317.9,3147.9,3437.1,3884.4,4350.2,3806.1,2796.6,2576.7,2987,2025.9,1129.4,1443.7,1555.3,1323.3,1569,1260.6,1553.9,1679.3,1776.6,1878,1891.2,1865.9,1848.6,1634.1,1629.3,2084.6,2292.4,2295.7,3894,3242.6,3095.4,3517.5,3276.3,2525.4,2349.1,2894.3,3881.4,3306.8,2739.7,2002.2,1838.9,2610,2770.5,4750.8,4594,3805.9,3026.4,2970,2226.4,2035.2,2326.4,2109.3,1665.7,1920.5,2466.6,2710.4,2132.1,1420.6]},"sol":{"s":1586476800000,"e":1797285470000,"p":[0.74375,0.69375,0.5787,0.64695,0.8583,0.97877,3.1371,4.6577,2.8661,2.42,1.5425,2.38,1.4443,1.8427,2.9919,9.1935,14.07,13.604,27.534,42.582,31.16,39.698,34.384,28.331,44.121,139.31,139.49,162.63,248.71,210.07,178.38,155.26,94.67,104.84,82.115,106.2,100.33,75.401,44.414,31.899,38.277,42.075,39.612,33.603,33.318,28.874,24.363,13.364,11.952,16.469,26.076,24.952,18.06,21.101,21.266,20.909,20.497,16.651,21.973,23.135,20.549,17.92,23.367,31.945,56.165,63.032,107.95,95.67,100.48,99.818,176.39,184.08,147.64,158.31,171.68,136.59,159.62,129.67,158.97,131.48,142.63,170.62,218.76,237.09,188.24,211.14,196.13,135.19,125.14,105.5,147.84,166.78,152.48,153.32,176.94,180.23,205.08,238.56,220.95,184.5,136.72,136.37,124.83,126.11,86.803,86.751,86.51,81.487,84.263,85.671,66.777,82.291,75.851,76.202,100.39,114.99,106.75,92.782,71.994,56.541]}};
+const T={btc:['BTC','Bitcoin','bitcoin',40],eth:['ETH','Ethereum','ethereum',20],sol:['SOL','Solana','solana',10],hype:['HYPE','Hyperliquid','hyperliquid',5],link:['LINK','Chainlink','chainlink',5],tao:['TAO','Bittensor','bittensor',5],ondo:['ONDO','Ondo','ondo-finance',5],sui:['SUI','Sui','sui',5],render:['RENDER','Render','render-token',5],vvv:['VVV','Venice','venice-token',0],zec:['ZEC','Zcash','zcash',0],near:['NEAR','NEAR Protocol','near',0]};
+const K=Object.keys(T),X=['vvv','zec','near'],C=K.filter(k=>!X.includes(k)),$=i=>document.getElementById(i),DAY=864e5;
+const nf=(v,d=0)=>v.toLocaleString('hu-HU',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const pr=v=>'$'+nf(v,v>=1000?0:v>=1?2:4),pc=(v,d=0)=>(v>0?'+':'')+nf(v*100,d)+'%',mx=m=>nf(m,m%1?1:0)+'×';
+const dt=(t,y)=>new Date(t).toLocaleDateString('hu-HU',y?{year:'numeric',month:'short',day:'numeric'}:{month:'short'});
+const D={};let live=false,stamp=0;
+const avg=(p,i,n)=>{let s=0;for(let j=i-n+1;j<=i;j++)s+=p[j];return s/n};
+const mul=x=>x<-.3?2:x<-.1?1.5:x<=.1?1:x<=.4?.5:0;
+const wnd=d=>Math.max(2,Math.round(200/((d.e-d.s)/(d.p.length-1)/DAY)));
+const info=k=>{const d=D[k],n=wnd(d),i=d.p.length-1,a=avg(d.p,i,n),x=d.p[i]/a-1;return{p:d.p[i],a,x,m:mul(x)}};
+const sim=(p,a,n,f)=>{let m=0,q=0;for(let i=a;i<p.length;i++){const w=f(p,i,n);m+=w;q+=w/p[i]}return m/q};
+const deep=(p,i,n)=>mul(p[i]/avg(p,i,n)-1),fix=()=>1;
+let S={b:1000,w:26,r:Object.fromEntries(K.map(k=>[k,T[k][3]]))},cur='btc',days=365;
+try{const s=JSON.parse(localStorage.getItem('crgg-dca'));if(s&&s.r)S={...S,...s,r:{...S.r,...s.r}}}catch(e){}
+const save=()=>{try{localStorage.setItem('crgg-dca',JSON.stringify(S))}catch(e){}};
+const num=s=>{const v=parseFloat(String(s).replace(/\s/g,'').replace(',','.'));return v>0?v:0};
+
+function board(){
+ const J=K.map(k=>[k,info(k)]),I=J.filter(a=>!X.includes(a[0])),Z=J.filter(a=>X.includes(a[0])),un=I.filter(a=>a[1].x<0).length,g=m=>I.filter(a=>a[1].m===m).map(a=>T[a[0]][0]);
+ $('find').textContent=un===9?'Mind a 9 alaptoken a 200 napos átlaga alatt jár':un+' alaptoken van a 200 napos átlaga alatt a 9-ből';
+ const z=[[2,'dupla'],[1.5,'másfélszeres'],[1,'normál'],[.5,'fél']].map(([m,n])=>g(m).length?n+' adag: '+g(m).join(', '):'').filter(Boolean);if(g(0).length)z.push('kivárás: '+g(0).join(', '));
+ const s=z.join(' · ');$('sub').textContent='A szabály szerint most '+s+'. Kockázatos csoport: '+Z.map(([k,o])=>T[k][0]+' '+mx(o.m)).join(', ')+'.';const row=([k,o])=>{const c=Math.max(-.6,Math.min(.4,o.x));return`<button class="r" data-k="${k}"><span><b>${T[k][0]}</b><small>${pr(o.p)}</small></span><span class="tr"><i class="${c>0?'up':''}" style="left:${c<0?60+c*100:60}%;width:${Math.abs(c)*100}%"></i></span><span class="d">${pc(o.x)}</span><span class="m">${mx(o.m)}</span></button>`},by=(a,b)=>a[1].x-b[1].x;
+ $('board').innerHTML='<div class="r hd"><span>Token</span><span class="x">200 napos átlag</span><span class="d">Eltérés</span><span class="m">Szorzó</span></div>'+I.sort(by).map(row).join('')+'<div class="gh">Kockázatos csoport</div>'+Z.sort(by).map(row).join('');
+}
+function chips(){
+ $('tk').innerHTML=K.map(k=>`<button data-k="${k}" aria-pressed="${k===cur}">${T[k][0]}</button>`).join('');
+ $('rg').innerHTML=[[90,'3 hónap'],[180,'6 hónap'],[365,'1 év']].map(([d,t])=>`<button data-d="${d}" aria-pressed="${d===days}">${t}</button>`).join('');
+}
+let G=null;
+function chart(){
+ const d=D[cur],n=wnd(d),o=info(cur),N=d.p.length,st=(d.e-d.s)/(N-1),W=$('ch').clientWidth||340,H=$('ch').clientHeight||380;
+ $('ct').textContent=T[cur][1]+': '+pr(o.p);
+ let t='A 200 napos átlaga '+pr(o.a)+', ettől most '+pc(o.x,1)+' az eltérés. ';
+ const up=o.m===2?.7:o.m===1.5?.9:o.m===1?1.1:1.4,dn=o.m===1.5?.7:o.m===1?.9:o.m===.5?1.1:1.4;
+ t+=o.m===2?'Amíg '+pr(o.a*.7)+' alatt marad, dupla adag jár.':'A következő, nagyobb adag '+pr(o.a*dn)+' alatt indul.';
+ $('cs').textContent=t;
+ const a0=Math.max(0,N-1-Math.round(days*DAY/st)),ix=[];for(let i=a0;i<N;i++)ix.push(i);
+ const A=i=>i>=n-1?avg(d.p,i,n):null,v=ix.flatMap(i=>A(i)?[d.p[i],A(i)]:[d.p[i]]);
+ let lo=Math.min(...v),hi=Math.max(...v);const pad=(hi-lo)*.06;lo=Math.max(0,lo-pad);hi+=pad;
+ const L=6,R=W-62,B=H-96,X=i=>L+(i-a0)/(N-1-a0)*(R-L),Y=q=>B-(q-lo)/(hi-lo)*(B-12);
+ const raw=(hi-lo)/4,e=10**Math.floor(Math.log10(raw)),stp=[1,2,2.5,5,10].map(f=>f*e).find(f=>f>=raw);
+ let s='';for(let q=Math.ceil(lo/stp)*stp;q<=hi;q+=stp)s+=`<line x1="${L}" x2="${R}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)"/><text x="${R+6}" y="${Y(q)+4}">${nf(q,q>=100?0:stp<.1?2:stp<1?1:0)}</text>`;
+ const P=f=>ix.filter(i=>f(i)!=null).map((i,j)=>(j?'L':'M')+X(i).toFixed(1)+' '+Y(f(i)).toFixed(1)).join('');
+ s+=`<path d="${P(A)}" fill="none" stroke="var(--av)" stroke-width="2" stroke-dasharray="6 4"/><path d="${P(i=>d.p[i])}" fill="none" stroke="var(--pr)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${X(N-1)}" cy="${Y(o.p)}" r="4.5" fill="var(--pr)" stroke="var(--bg)" stroke-width="2"/>`;
+ const b0=H-28,bw=Math.max(1,(R-L)/ix.length-1);
+ for(const i of ix){if(i<n-1)continue;const m=mul(d.p[i]/A(i)-1);s+=m?`<rect x="${Math.min(X(i)-bw/2,R-bw)}" y="${b0-m*22}" width="${bw}" height="${m*22}" fill="var(--pr)"/>`:''}
+ s+=`<line x1="${L}" x2="${R}" y1="${b0}" y2="${b0}" stroke="var(--mut)"/><text x="${R+6}" y="${b0-40}">2×</text><text x="${R+6}" y="${b0-18}">1×</text>`;
+ if(a0<n-1)s+=`<text x="${L}" y="${b0-8}">${W<600?'Még nincs 200 nap adat':'Itt még nincs 200 napnyi adat az átlaghoz'}</text>`;
+ const tk=W<600?3:6;for(let j=0;j<=tk;j++){const i=a0+(N-1-a0)*j/tk;s+=`<text x="${X(i)}" y="${H-8}" text-anchor="${j?j===tk?'end':'middle':'start'}">${dt(d.s+i*st)}</text>`}
+ s+=`<line id="cr" y1="8" y2="${b0}" stroke="var(--ink)" visibility="hidden"/>`;
+ $('ch').innerHTML=s;G={a0,N,X,L,R,A,d,st,W};$('tip').hidden=true;
+ const lev=[[2,'alatt',.7],[1.5,'–',.7,.9],[1,'–',.9,1.1],[.5,'–',1.1,1.4],[0,'felett',1.4]];
+ $('lv').innerHTML=lev.map(([m,w,a,b])=>`<div class="${m===o.m?'now':''}"><b>${m?mx(m):'0'}</b><span>${b?pr(o.a*a)+' – '+pr(o.a*b):pr(o.a*a)+' '+w}${m===o.m?'<br>Most itt jár':''}</span></div>`).join('');
+}
+function plan(first){
+ if(first){$('kb').value=nf(S.b);$('kw').value=S.w;$('pt').innerHTML=K.map(k=>(k===X[0]?'<tr><th colspan="4" style="color:var(--down);padding-top:18px">Kockázatos csoport, 0%-ról indul</th></tr>':'')+`<tr><td><b>${T[k][0]}</b></td><td><input data-r="${k}" aria-label="${T[k][0]} aránya" inputmode="decimal" value="${String(S.r[k]).replace('.',',')}"></td><td id="m_${k}"></td><td id="a_${k}"></td></tr>`).join('')}
+ const sum=K.reduce((a,k)=>a+S.r[k],0),base=S.w?S.b/S.w:0;let tot=0;
+ for(const k of K){const m=info(k).m,a=sum?base*S.r[k]/sum*m:0;tot+=a;$('m_'+k).textContent=mx(m);$('a_'+k).textContent='$'+nf(a,0)}
+ const c=tot>S.b;$('pf').innerHTML=`<tr><td>Össz.</td><td>${nf(sum,sum%1?1:0)}%</td><td></td><td>$${nf(tot)}</td></tr>`;
+ $('pw').textContent=nf(Math.min(tot,S.b))+' USDT ezen a héten';
+ $('pn').textContent=(tot?'Az alapadag heti '+nf(base)+' USDT lenne. Ha a szorzók így maradnak, a keret '+nf(Math.max(1,Math.floor(S.b/tot)))+' hét alatt fogy el a tervezett '+nf(S.w)+' helyett. ':'Most minden token kiváráson van, vagy nincs megadva keret. ')+(Math.abs(sum-100)>.05?'Az arányok összege nem 100%, ezért arányosan átszámoltam.':'');
+ return tot;
+}
+function proof(){
+ const r=C.map(k=>{const d=D[k],n=wnd(d);return[k,sim(d.p,n-1,n,deep)/sim(d.p,n-1,n,fix)-1]}).filter(a=>isFinite(a[1])).sort((a,b)=>a[1]-b[1]),M=Math.max(...r.map(a=>Math.abs(a[1])));
+ const ok=r.filter(a=>a[1]<-.0005).length;
+ $('e1').innerHTML=r.map(([k,v])=>`<div class="b"><b>${T[k][0]}</b><div><i class="${v>0?'n':''}" style="width:${Math.abs(v)/M*100}%"></i></div><span>${pc(v,1)}</span></div>`).join('');
+ const f=C.map(k=>{const d=D[k],n=wnd(d);return d.p.at(-1)/sim(d.p,n-1,n,deep)-1});
+ $('e1n').textContent=`A ${r.length} tokenből ${ok} esetben lett jobb. A vételek viszont így is ${pc(Math.min(...f))} és ${pc(Math.max(...f))} között állnak, mert közben esett a piac.`;
+ const zx=X.map(k=>{const d=D[k],n=wnd(d),z=sim(d.p,n-1,n,deep),x=sim(d.p,n-1,n,fix);return T[k][0]+' '+pc(z/x-1,1)});$('l0').textContent='A kockázatos csoportnál ugyanez az 5 hónap: '+zx.join(', ')+' átlagár a fix heti vételhez képest. A nagy kilövések közben a szabály kiszállt a vételből, és csak az esésben tért vissza.';
+ const tr=(p,i)=>p[i]>avg(p,i,3)?1:0;
+ const q=Object.keys(LONG).map(k=>{const d=LONG[k],n=wnd(d),y=Math.round(730/((d.e-d.s)/119/DAY));let w=0,t=0,wt=0;const df=[];for(let a=n;a+y<=d.p.length;a++){const p=d.p.slice(0,a+y),x=sim(p,a,n,fix),z=sim(p,a,n,deep),u=sim(p,a,n,tr);if(!isFinite(z))continue;t++;z<x&&w++;u<x&&wt++;df.push(z/x-1)}df.sort((a,b)=>a-b);return{k,w,t,wt,md:df[df.length>>1],y:new Date(d.s).getFullYear()}});
+ $('e2').innerHTML=q.map(o=>`<div class="b"><b>${T[o.k][0]}</b><div><i style="width:${o.w/o.t*100}%"></i></div><span>${nf(o.w/o.t*100)}%</span></div><p class="mut" style="margin:0 0 0 74px">${o.y} óta ${o.w} / ${o.t} időszak, az átlagár jellemzően ${pc(o.md)}</p>`).join('');
+ $('eh').textContent='Miért az olcsóságot figyeli, és nem a fordulatot?';
+ $('ep').textContent='Azért, mert visszamérve ez működött: ha mélyen az átlag alatt többet vettél, fölötte kevesebbet, alacsonyabb lett a beszerzési átlagár, mint fix heti összeggel.';
+ $('l1').textContent='Megvárni, hogy az ár újra emelkedni kezdjen: drágább vételt adott. '+q.map(o=>T[o.k][0]+'-nél csak '+nf(o.wt/o.t*100)+'%').join(', ')+' volt a nyerő időszak.';
+ const df=C.map(k=>{const p=D[k].p.slice(wnd(D[k])-1),s=(z,o)=>{let m=0,q=0;for(let i=o;i<p.length;i+=z){m++;q+=1/p[i]}return m/q},av=z=>{let t=0;for(let o=0;o<z;o++)t+=s(z,o);return t/z};return av(Math.max(2,Math.round(30/((D[k].e-D[k].s)/(D[k].p.length-1)/DAY))))/av(1)-1});
+ $('l2').textContent='A vétel gyakorisága alig számít: havi vétellel az átlagár '+pc(Math.min(...df),1)+' és '+pc(Math.max(...df),1)+' között tért el a sűrű, néhány naponkénti vételtől. A rendszeresség fontosabb, mint a nap.';
+ $('l3').textContent='Tartós esésben a dupla adag hamar elviszi a keretet, és a legmélyebb árra nem marad pénz. Ezért figyeld a tervnél, hány hétre elég.';
+}
+const all=()=>{board();chips();chart();plan();proof()};
+const pick=k=>{cur=k;chips();chart()};
+$('board').onclick=e=>{const b=e.target.closest('[data-k]');if(b){pick(b.dataset.k);$('grafikon').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
+$('tk').onclick=e=>{const b=e.target.closest('[data-k]');if(b)pick(b.dataset.k)};
+$('rg').onclick=e=>{const b=e.target.closest('[data-d]');if(b){days=+b.dataset.d;chips();chart()}};
+$('kb').oninput=e=>{S.b=num(e.target.value);save();plan()};$('kw').oninput=e=>{S.w=Math.round(num(e.target.value));save();plan()};
+$('pt').oninput=e=>{const k=e.target.dataset.r;if(k){S.r[k]=num(e.target.value);save();plan()}};
+$('cp').onclick=async e=>{const b=e.currentTarget,x='DCA, '+dt(Date.now(),1)+'\n'+K.map(k=>T[k][0]+': '+$('a_'+k).textContent+' ('+mx(info(k).m)+', ár '+pr(info(k).p)+')').join('\n');try{await navigator.clipboard.writeText(x);b.textContent='Másolva'}catch(_){b.textContent='A másolás nem engedélyezett'}setTimeout(()=>b.textContent='E heti lista másolása',2000)};
+const mv=e=>{if(!G)return;const r=$('ch').getBoundingClientRect(),i=Math.max(G.a0,Math.min(G.N-1,Math.round(G.a0+(e.clientX-r.left-G.L)/(G.R-G.L)*(G.N-1-G.a0)))),a=G.A(i),c=$('cr'),t=$('tip');c.setAttribute('x1',G.X(i));c.setAttribute('x2',G.X(i));c.setAttribute('visibility','visible');t.hidden=false;t.innerHTML=dt(G.d.s+i*G.st,1)+'<br><b>'+pr(G.d.p[i])+'</b>'+(a?'<br>Átlag: '+pr(a)+'<br>Szorzó: '+mx(mul(G.d.p[i]/a-1)):'');t.style.left=Math.max(0,Math.min(G.W-t.offsetWidth,G.X(i)+(G.X(i)>G.W/2?-t.offsetWidth-10:10)))+'px'};
+$('ch').onpointermove=mv;$('ch').onpointerdown=mv;$('ch').onpointerleave=()=>{$('tip').hidden=true;$('cr')?.setAttribute('visibility','hidden')};
+const hm=t=>new Date(t).toLocaleString('hu-HU',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+const say=m=>{$('st').textContent=(live?'● Élő árak, ':'Mentett árak, ')+hm(stamp)+(m?' · '+m:'')};
+let lw=0;const ro=new ResizeObserver(()=>{if(!D.btc)return;const w=$('ch').clientWidth;if(w!==lw){lw=w;chart()}});ro.observe($('ch'));
+
+/* Árak: először a saját napi fájlunk, aztán az élő utolsó ár a CoinGeckóról. */
+const jsn=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+const API='https://api.coingecko.com/api/v3/simple/price?vs_currencies=usd&ids='+K.map(k=>T[k][2]).join(',');
+async function elo(){
+ if(document.hidden)return;
+ try{const j=await jsn(API);let n=0;for(const k of K){const v=j[T[k][2]]&&j[T[k][2]].usd;if(typeof v==='number'&&v>0&&isFinite(v)){D[k].p[D[k].p.length-1]=v;n++}}
+  if(!n)throw new Error('üres válasz');live=n===K.length;stamp=Date.now();say(live?'2 percenként frissül':'néhány token ára mentett');all()}
+ catch(e){live=false;say('a CoinGecko most nem elérhető')}
+}
+(async()=>{
+ try{const j=await jsn('/adat/dca.json');
+  for(const k of K){const d=j.tokenek[T[k][2]];if(!d||!Array.isArray(d.p)||d.p.length<80||!d.p.every(v=>v>0)||!(d.e>d.s))throw new Error('hiányos adat');D[k]=d}
+ }catch(e){$('st').textContent='Az árfolyamadatok most nem tölthetők be. Próbáld újra néhány perc múlva.';return}
+ stamp=Math.min(...K.map(k=>D[k].e));
+ plan(true);all();
+ say(Date.now()-stamp>3*DAY?'a mentett adat régi':'');
+ elo();setInterval(elo,12e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-stamp>12e4)elo()});
+})();
+}</script>
+</body>
+</html>

@@ -157,7 +157,7 @@ def elo_arfolyam(h):
 # A főoldal élő/pillanatkép jelzőjét (id="status") átvisszük az új fejlécbe, mert a szkript írja.
 STATUS_MINTA = re.compile(r'<span class="status"[^>]*>(?:\s*<span[^>]*>[^<]*</span>)*\s*</span>')
 AKTIV = [('akademia/', 'Akadémia'), ('tanulj/', 'Akadémia'), ('utmutato/', 'Akadémia'), ('szotar/', 'Akadémia'),
-         ('kviz/', 'Akadémia'), ('napi/', 'Elemzések'), ('intelligence/', 'Elemzések'), ('szabalyozas/', 'Szabályozás'), ('-arfolyam-forint/', 'Eszközök')]
+         ('kviz/', 'Akadémia'), ('napi/', 'Elemzések'), ('intelligence/', 'Elemzések'), ('szabalyozas/', 'Szabályozás'), ('-arfolyam-forint/', 'Eszközök'), ('/dca/', 'Eszközök')]
 AKADEMIA_CSIK = [('tanulj/', 'Kezdőknek'), ('utmutato/', 'Útmutatók'), ('szotar/', 'Szótár'), ('kviz/', 'Kvíz')]
 
 
@@ -327,7 +327,7 @@ def btcmax_frissites(h):
     return h[:mb.start()] + uj + h[mb.end():], True
 
 
-# ---------- sitemap: az Akadémia oldalai ----------
+# ---------- sitemap: az Akadémia oldalai és a DCA figyelő ----------
 def sitemap_akademia():
     ut = os.path.join(GYOKER, 'sitemap.xml')
     ak = os.path.join(GYOKER, 'akademia')
@@ -340,11 +340,13 @@ def sitemap_akademia():
     urls = ['https://crggradar.hu/akademia/'] + sorted(
         f'https://crggradar.hu/akademia/{d}/' for d in os.listdir(ak)
         if os.path.isfile(os.path.join(ak, d, 'index.html')))
+    if os.path.isfile(os.path.join(GYOKER, 'dca', 'index.html')):
+        urls.append('https://crggradar.hu/dca/')
     plusz = ''.join(f'<url><loc>{u}</loc></url>\n' for u in urls if f'<loc>{u}</loc>' not in s)
     if plusz:
         with open(ut, 'w', encoding='utf-8') as f:
             f.write(s.replace('</urlset>', plusz + '</urlset>', 1))
-        print('sitemap: Akadémia oldalak hozzáadva')
+        print('sitemap: Akadémia és DCA oldalak hozzáadva')
 
 
 INTELLIGENCE_NAV = '<a href="intelligence/">Intelligence Center</a>'
