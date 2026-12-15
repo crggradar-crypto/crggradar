@@ -157,7 +157,7 @@ def elo_arfolyam(h):
 # A főoldal élő/pillanatkép jelzőjét (id="status") átvisszük az új fejlécbe, mert a szkript írja.
 STATUS_MINTA = re.compile(r'<span class="status"[^>]*>(?:\s*<span[^>]*>[^<]*</span>)*\s*</span>')
 AKTIV = [('akademia/', 'Akadémia'), ('tanulj/', 'Akadémia'), ('utmutato/', 'Akadémia'), ('szotar/', 'Akadémia'),
-         ('kviz/', 'Akadémia'), ('napi/', 'Elemzések'), ('intelligence/', 'Elemzések'), ('szabalyozas/', 'Szabályozás'), ('-arfolyam-forint/', 'Eszközök'), ('/ado/', 'Eszközök')]
+         ('kviz/', 'Akadémia'), ('napi/', 'Elemzések'), ('intelligence/', 'Elemzések'), ('szabalyozas/', 'Szabályozás'), ('-arfolyam-forint/', 'Eszközök'), ('/ado/', 'Eszközök'), ('/dca/', 'Eszközök')]
 AKADEMIA_CSIK = [('tanulj/', 'Kezdőknek'), ('utmutato/', 'Útmutatók'), ('szotar/', 'Szótár'), ('kviz/', 'Kvíz')]
 
 
@@ -327,7 +327,7 @@ def btcmax_frissites(h):
     return h[:mb.start()] + uj + h[mb.end():], True
 
 
-# ---------- sitemap: az Akadémia oldalai ----------
+# ---------- sitemap: az Akadémia oldalai és a DCA figyelő ----------
 def sitemap_akademia():
     ut = os.path.join(GYOKER, 'sitemap.xml')
     ak = os.path.join(GYOKER, 'akademia')
@@ -341,11 +341,13 @@ def sitemap_akademia():
     urls = ['https://crggradar.hu/ado/', 'https://crggradar.hu/akademia/'] + sorted(
         f'https://crggradar.hu/akademia/{d}/' for d in os.listdir(ak)
         if os.path.isfile(os.path.join(ak, d, 'index.html')))
+    if os.path.isfile(os.path.join(GYOKER, 'dca', 'index.html')):
+        urls.append('https://crggradar.hu/dca/')
     plusz = ''.join(f'<url><loc>{u}</loc></url>\n' for u in urls if f'<loc>{u}</loc>' not in s)
     if plusz:
         with open(ut, 'w', encoding='utf-8') as f:
             f.write(s.replace('</urlset>', plusz + '</urlset>', 1))
-        print('sitemap: adókalkulátor és Akadémia oldalak hozzáadva')
+        print('sitemap: adókalkulátor, Akadémia és DCA oldalak hozzáadva')
 
 
 INTELLIGENCE_NAV = '<a href="intelligence/">Intelligence Center</a>'
@@ -407,6 +409,25 @@ def goatcounter(h):
     return h.replace('</body>', GC_SZKRIPT + '\n</body>', 1), True
 
 
+# ---------- Oktatási központ a főoldal címében ----------
+# A hero feletti sorba és a lap címébe (title, leírások) bekerül az oktatási központ, linkkel az Akadémiára.
+def oktatasi_kozpont(h):
+    if 'class="cgf-ok"' in h:
+        return h
+    h = h.replace('<div class="eyebrow">Kripto elemzés · bálnafigyelés</div>',
+                  '<div class="eyebrow">Kripto elemzés · bálnafigyelés · '
+                  '<a class="cgf-ok" href="akademia/">oktatási központ</a></div>', 1)
+    h = h.replace('<title>CRGG Radar – kripto elemzés, bitcoin árfolyam és bálnafigyelő magyarul</title>',
+                  '<title>CRGG Radar – kripto elemzés, bálnafigyelő és oktatási központ magyarul</title>', 1)
+    h = h.replace('"name":"CRGG Radar – kripto elemzés, bitcoin árfolyam és bálnafigyelő magyarul"',
+                  '"name":"CRGG Radar – kripto elemzés, bálnafigyelő és oktatási központ magyarul"', 1)
+    h = h.replace('content="Magyar kripto elemzés és bálnafigyelés, naponta frissülő adatokkal."',
+                  'content="Magyar kripto elemzés, bálnafigyelés és oktatási központ, naponta frissülő adatokkal."')
+    h = h.replace('<meta name="description" content="CRGG Radar – magyar kripto elemzés és bálnafigyelés:',
+                  '<meta name="description" content="CRGG Radar – magyar kripto elemzés, bálnafigyelés és oktatási központ:', 1)
+    return h
+
+
 def main():
     os.makedirs(os.path.join(GYOKER, 'kepek'), exist_ok=True)
     kiirt = {}
@@ -453,6 +474,7 @@ def main():
                 uj_h = mit_jelent(uj_h)
                 uj_h = naptar_javitas(uj_h)
                 uj_h = szakszavak(uj_h)
+                uj_h = oktatasi_kozpont(uj_h)
             uj_h, _ = egyseges_fejlec(uj_h, os.path.relpath(ut, GYOKER))
             uj_h, _ = goatcounter(uj_h)
             if uj_h != h:

@@ -34,6 +34,7 @@ MENU = [
     ]),
     ('Eszközök', '/#eszkozok', [
         ('Kripto-adókalkulátor', '/ado/'),
+        ('DCA figyelő', '/dca/'),
         ('BTC forintban', '/bitcoin-arfolyam-forint/'),
         ('ETH forintban', '/ethereum-arfolyam-forint/'),
         ('Saját portfólió', '/#portfolio'),

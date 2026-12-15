@@ -10,6 +10,7 @@ Magyar nyelvű kriptopiaci elemző és oktató oldal: árfolyamok, BTC-szintek, 
 |---|---|---|
 | Főoldal, `/tanulj/`, napi elemzés (`/napi/ÉÉÉÉ-HH-NN/`), forintos aloldalak, `sitemap.xml` | A „CRGG Radar adatfrissítés” ütemezett Claude-feladat. A projekt `tpl.html` sablonjából és `build_site.py` szkriptjéből generálja őket, majd „Automatikus adatfrissítés” üzenettel commitolja. | Naponta 07:43 (budapesti idő) |
 | `adat/extra.json` – forintárak, félelem-kapzsiság index, bitcoin-hálózat, Hyperliquid-bálnák, ETF-áramlás, gazdasági naptár | `.github/workflows/adatok.yml` → `eszkozok/extra_adatok.py` | Naponta négyszer, és minden napi frissítés után |
+| `adat/dca.json` – a `/dca/` oldal 12 tokenjének egyéves napi árai | `.github/workflows/adatok.yml` → `eszkozok/dca_adatok.py` | Naponta négyszer |
 | Telegram-riasztás kiugró mozgásnál | `.github/workflows/riasztas.yml` → `eszkozok/riasztas.py` (állapot: `adat/riasztas.json`) | Óránként ellenőriz |
 | Napi Telegram-poszt | `.github/workflows/telegram.yml` | Új napi elemzés feltöltésekor |
 | Közzététel | `.github/workflows/pages.yml` | Minden push és minden sikeres adatfrissítés után |
@@ -38,6 +39,10 @@ Kézzel szerkeszthető, nem írja felül a reggeli frissítés. A leckék szöve
 
 - **Szintzáró kvízek:** `/akademia/szintzaro-1/` … `-3/`, 8 véletlen kérdés a szint leckéiből, legalább 6 jó kell a jelvényhez. A kérdéseket az `akademia.py` a leckékből veszi.
 - **Jelvények:** a képeket (`akademia/jelveny/szint-N.png`) a `node eszkozok/jelvenyek.js` készíti Playwright-tal; a megosztható oldalak `/akademia/jelveny/N/`.
+
+## DCA figyelő (`/dca/`)
+
+Kézzel írt oldal (`dca/index.html`), a reggeli frissítés nem írja felül. A 200 napos átlagtól mért eltérés alapján mutatja, mekkora szorzót ad a szabály (−30% alatt 2×, −10%-ig 1,5×, ±10% 1×, +40%-ig 0,5×, felette 0). Az árakat az `adat/dca.json`-ból veszi, az utolsó árat a látogató böngészője 2 percenként frissíti a CoinGeckóról. A látogató kerete és arányai csak a saját böngészőjében tárolódnak. Új token: a `dca/index.html` `T` listájába és az `eszkozok/dca_adatok.py` `COINOK` listájába is be kell írni.
 
 ## Szótár
 
