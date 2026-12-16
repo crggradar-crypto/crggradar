@@ -82,7 +82,8 @@ def fejlec_html(aktiv_csoport='', status_html=''):
 def lablec_html():
     """A láblécbe tett közösségi sor (Telegram + Akadémia)."""
     return (f'<div class="cgf-ft">Kérdésed van? <a href="{TELEGRAM}" target="_blank" rel="noopener">{TG_IKON} '
-            'Csatlakozz a CRGG Radar Telegram-csoporthoz</a> · <a href="/akademia/">CRGG Akadémia</a></div>')
+            'Csatlakozz a CRGG Radar Telegram-csoporthoz</a> · <a href="/akademia/">CRGG Akadémia</a> · '
+            '<a href="/adatvedelem/">Adatvédelem</a></div>')
 
 
 def akademia_csik_html(hol):
