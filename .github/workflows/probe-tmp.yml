@@ -1,0 +1,27 @@
+name: probe-tmp
+on:
+  push:
+    branches: [claude/project-thread-z5iaep]
+    paths: ['.github/workflows/probe-tmp.yml']
+permissions:
+  contents: read
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA='Mozilla/5.0 (compatible; CRGGRadar/1.0; +https://crggradar.hu)'
+          for u in \
+            https://api.llama.fi/emissions \
+            https://defillama-datasets.llama.fi/emissionsProtocolsList \
+            https://api.llama.fi/emission/arbitrum \
+            https://defillama-datasets.llama.fi/emissions/arbitrum \
+            https://farside.co.uk/ethereum-etf-flow-all-data/ \
+            'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&per_page=100&price_change_percentage=7d' \
+            https://nfs.faireconomy.media/ff_calendar_thisweek.json \
+            https://api.cryptorank.io/v0/token-unlock-dashboard \
+            https://token.unlocks.app/api/v2/token-unlocks \
+            https://dropstab.com/vesting \
+            ; do
+            echo "=== $u"; curl -sS -m 40 -A "$UA" -w '\nHTTP %{http_code} %{size_download}B\n' "$u" -o out.bin; head -c 600 out.bin; echo
+          done
