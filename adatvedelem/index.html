@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<title>Adatvédelmi tájékoztató | CRGG Radar</title>
+<meta name="description" content="A CRGG Radar adatkezelési tájékoztatója: helyi böngészőtárolás, látogatottságmérés, külső szolgáltatók és érintetti jogok.">
+<link rel="canonical" href="https://crggradar.hu/adatvedelem/">
+<meta name="theme-color" content="#07100d">
+<link rel="icon" href="/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#07100d;--panel:#0c1814;--line:#1c3a2f;--fg:#e8f3ee;--muted:#a9bcb2;--gold:#e2b84b;--neon:#3dffa8}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif}
+.w{max-width:900px;margin:auto;padding:20px 18px 56px}
+header,footer{border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+header a,footer a,a{color:var(--neon)}header a{color:var(--gold);text-decoration:none;font-weight:700}
+h1,h2{font-family:Unbounded,system-ui,sans-serif;color:var(--gold);line-height:1.3}
+h1{font-size:clamp(24px,5vw,36px)}h2{font-size:20px;margin-top:30px}
+p,li{color:var(--fg)}.muted{color:var(--muted);font-size:14px}
+.notice{padding:14px 16px;border:1px solid #8a6b27;background:#211b0d;border-radius:12px;margin:18px 0}
+.panel{padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:14px 0}
+</style>
+</head>
+<body><div class="w">
+<header><a href="/">CRGG Radar</a> · <a href="/#jogi">Jogi nyilatkozat</a></header>
+<main>
+<h1>Adatvédelmi tájékoztató</h1>
+<p class="muted">Hatályos: 2026. december 17. · Verzió: 1.0</p>
+<div class="notice"><strong>Üzemeltetői adat hiányzik:</strong> a projekt jelenlegi nyilvános adatai nem tartalmazzák az adatkezelő teljes polgári nevét és postai címét. Ezeket az üzemeltetőnek a tájékoztató véglegesítése előtt meg kell adnia. A CRGG Radar megnevezés és az e-mail-cím önmagában nem feltétlenül elegendő az adatkezelő GDPR szerinti azonosításához.</div>
+<p>Ez a tájékoztató a CRGG Radar weboldal (crggradar.hu) használata során felmerülő adatkezeléseket ismerteti. A weboldal információs és oktatási célú; nem kér felhasználói regisztrációt, és nem kér bankszámla-, tárcabelépési vagy seed phrase-adatot.</p>
+<h2>1. Adatkezelő és kapcsolat</h2>
+<div class="panel">
+<p><strong>Megnevezés:</strong> CRGG Radar (a projektben magánszemély üzemeltetőként feltüntetve).</p>
+<p><strong>Teljes név és postai cím:</strong> az üzemeltető által kitöltendő, jelenleg nem szerepel a projektben.</p>
+<p><strong>Kapcsolat:</strong> <a href="mailto:info@crggradar.hu">info@crggradar.hu</a></p>
+</div>
+<h2>2. Milyen adatokat kezelhetünk?</h2>
+<ul>
+<li><strong>Helyi böngészőadatok:</strong> a kalkulátorokba beírt értékek, kedvencnek jelölt tokenek, portfóliómennyiségek és az Akadémia leckéinek teljesítési állapota a böngésző localStorage tárhelyén maradnak. A weboldal saját kódja ezeket a helyi értékeket nem továbbítja a CRGG Radar szerverére. A böngésző tárhelye a böngésző beállításaiban törölhető.</li>
+<li><strong>Látogatottsági statisztika:</strong> a weboldal GoatCounter szolgáltatást használ. A szolgáltató dokumentációja szerint a meglátogatott oldal címét, a hivatkozó oldalt, a böngésző és az operációs rendszer típusát, a képernyőméretet és az IP-címből becsült országot kezeli; az IP-címet nem tárolja tartósan, és nem használ webhelyek közötti követést. A mérés sütimentes.</li>
+<li><strong>E-mailes megkeresés:</strong> ha e-mailt küldesz, a feladó címe, az üzenet tartalma és a válaszadáshoz szükséges levelezési adatok a megkeresés kezeléséhez kerülnek felhasználásra.</li>
+<li><strong>Technikai naplók:</strong> a GitHub Pages tárhelyszolgáltató a szolgáltatás működtetése és biztonsága érdekében technikai naplókat kezelhet, például IP-címet és időpontot. Ezek pontos körét és megőrzési idejét a tárhelyszolgáltató mindenkori dokumentációja határozza meg.</li>
+</ul>
+<h2>3. Külső szolgáltatók és adatáramlás</h2>
+<ul>
+<li><strong>GitHub Pages (GitHub):</strong> a weboldal kiszolgálása és a biztonsági naplózás.</li>
+<li><strong>GoatCounter:</strong> sütimentes látogatottsági statisztika; a böngésző a statisztikai kérést a GoatCounter szolgáltatásához küldi.</li>
+<li><strong>CoinGecko:</strong> az élő árfolyammodul a látogató böngészőjéből közvetlenül kérhet nyilvános piaci adatokat a CoinGecko API-járól. Ilyenkor a CoinGecko a hálózati kérés technikai adatait, például az IP-címet megkaphatja.</li>
+<li><strong>Zoho Mail:</strong> a CRGG Radar e-mailes megkereséseinek levelezési szolgáltatója.</li>
+<li><strong>Telegram:</strong> a Telegram-csoport használata a Telegram saját szolgáltatásán történik; a Telegram adatkezelésére annak saját tájékoztatója vonatkozik.</li>
+</ul>
+<p>A weboldal külső hivatkozásokat is tartalmazhat (például kriptotárcák, adatforrások és blokklánc-felfedezők). A hivatkozás megnyitásakor az adott szolgáltató önálló adatkezelőként járhat el. A külső szolgáltatók adatkezelési feltételei és az esetleges nemzetközi adattovábbítások részletei az adott szolgáltatók tájékoztatóiban találhatók; ezeket az üzemeltetőnek rendszeresen ellenőriznie kell.</p>
+<h2>4. Sütik és helyi tárolás</h2>
+<p>A CRGG Radar saját kódja nem használ hirdetési vagy munkamenet-sütiket. A GoatCounter látogatottságmérés sütimentes. A localStorage nem süti: az adat a látogató böngészőjében tárolódik. Ha a jövőben új, nem szükséges sütit vagy hasonló technológiát vezetünk be, a tájékoztatót frissítjük, és ahol szükséges, előzetes hozzájárulást kérünk.</p>
+<h2>5. Az adatkezelés célja és jogalapja</h2>
+<p>A helyi tárolás célja a kalkulátorok, kedvencek és tanulási folyamat kényelmes használata; az adatok a böngészőben maradnak. Az e-mailes megkeresések célja a válaszadás és a kapcsolattartás. A látogatottsági statisztika célja a weboldal használatának összesített megértése és fejlesztése. A statisztika és a technikai naplózás pontos GDPR-jogalapját, érdekmérlegelését, valamint a szolgáltatói szerepeket az adatkezelőnek a szolgáltatói szerződések és beállítások ellenőrzése után kell véglegesítenie; ezt a tájékoztató jelen változata nem állítja bizonyítottan rendezettnek.</p>
+<h2>6. Megőrzési idők</h2>
+<ul>
+<li>A localStorage-adatok a böngészőben maradnak, amíg a látogató nem törli őket, vagy a böngésző automatikusan el nem távolítja azokat.</li>
+<li>Az e-mailes levelezést az üzemeltetőnek a megkeresés céljához és az esetleges jogi igényekhez szükséges ideig kell megőriznie, majd törölnie vagy anonimizálnia kell.</li>
+<li>A GoatCounter és a GitHub technikai adatainak megőrzési idejét a szolgáltatók aktuális feltételei és fiókbeállításai határozzák meg; ezeket az üzemeltetőnek ellenőriznie és szükség esetén pontosítania kell.</li>
+</ul>
+<h2>7. Érintetti jogok</h2>
+<p>A GDPR feltételei szerint kérheted a személyes adataidhoz való hozzáférést, azok helyesbítését, törlését, kezelésük korlátozását, valamint tiltakozhatsz az érdekmérlegelésen alapuló adatkezelés ellen. A joggyakorlási kérelmet az <a href="mailto:info@crggradar.hu">info@crggradar.hu</a> címre küldheted. Az üzemeltetőnek a kérelmet a GDPR szerinti határidőben kell megválaszolnia. A helyi böngészőtárhely tartalmát közvetlenül a saját böngésződben is törölheted.</p>
+<h2>8. Panasz és jogorvoslat</h2>
+<p>Ha úgy ítéled meg, hogy az adatkezelés sérti a jogaidat, panaszt tehetsz a Nemzeti Adatvédelmi és Információszabadság Hatóságnál (NAIH): <a href="https://www.naih.hu/" target="_blank" rel="noopener noreferrer">naih.hu</a>. Bírósági jogorvoslatra is jogosult lehetsz a GDPR és a vonatkozó magyar jogszabályok szerint.</p>
+<h2>9. A tájékoztató módosítása</h2>
+<p>Az üzemeltető a tájékoztatót az adatkezelések vagy a szolgáltatók változásakor frissíti. A mindenkor hatályos változat ezen az oldalon érhető el.</p>
+</main>
+<footer><p>Kapcsolat: <a href="mailto:info@crggradar.hu">info@crggradar.hu</a> · <a href="/">CRGG Radar főoldal</a> · <a href="/#jogi">Jogi nyilatkozat</a></p><p class="muted">Ez a tájékoztató technikai kiinduló változat, nem jogi szakvélemény. Az adatkezelő azonosító adatait, jogalapokat, szolgáltatói megállapodásokat, adattovábbításokat és megőrzési időket közzététel előtt ellenőrizni és véglegesíteni kell.</p></footer>
+</div></body></html>
