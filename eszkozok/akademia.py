@@ -57,11 +57,12 @@ def fej(cim, leiras, url, extra=''):
 '''
 
 
-def lab():
+def lab(szkript=None):
+    plusz = f'<script src="{_v(szkript)}" defer></script>\n' if szkript else ''
     return f'''<footer>{fejlec.lablec_html()}<p>Tájékoztató és oktatási tartalom, nem befektetési tanács. A kriptoeszközök árfolyama erősen ingadozik, a befektetett összeg el is veszhet. <a href="/#jogi">Jogi nyilatkozat</a> · <a href="mailto:info@crggradar.hu">info@crggradar.hu</a></p></footer>
 </div>
 <script src="{_v("/akademia/akademia.js")}" defer></script>
-</body>
+{plusz}</body>
 </html>
 '''
 
@@ -92,7 +93,7 @@ def lecke_oldal(i, L):
     o.append(f'<nav class="bc" aria-label="Morzsamenü"><a href="/akademia/">Akadémia</a> › '
              f'<a href="/akademia/#szint-{L["szint"]}">{e(szint_nev(L["szint"]))}</a> › <span>{e(L["cim"])}</span></nav>\n')
     o.append(f'<main class="lecke" data-lecke="{L["slug"]}">\n<p class="meta"><span class="szint s{L["szint"]}">{L["szint"]}. szint</span> '
-             f'{L["perc"]} perc olvasás · {i + 1}/{n}. lecke <span class="kesz-jel" hidden>✓ Elvégezve</span></p>\n'
+             f'{L["perc"]} perc kvízzel együtt · {i + 1}/{n}. lecke <span class="kesz-jel" hidden>✓ Elvégezve</span></p>\n'
              f'<h1>{e(L["cim"])}</h1>\n')
     o.append('<div class="tanulsz"><b>Ebben a leckében megtanulod:</b><ul>' + ''.join(f'<li>{e(t)}</li>' for t in L['tanulsz']) + '</ul></div>\n')
     o.append(L['torzs'].strip() + '\n')
@@ -130,7 +131,7 @@ def lecke_oldal(i, L):
         o.append(f'<a class="kov gomb" href="/akademia/{kov["slug"]}/">Következő lecke: {e(kov["cim"])} →</a>')
     o.append('</div>\n')
     o.append('<p class="figy">Ez a lecke oktatási célú, nem befektetési tanács. A kriptoeszközök kockázatosak, csak olyan pénzt tegyél beléjük, amelynek az elvesztését is elbírod.</p>\n</main>\n')
-    o.append(lab())
+    o.append(lab(L.get('szkript')))
     return ''.join(o)
 
 
@@ -147,7 +148,7 @@ def kozpont():
     o.append(f'''<main class="kp">
 <p class="eyebrow">CRGG Akadémia</p>
 <h1>Tanulj az élő piacból</h1>
-<p class="lead">Ingyenes, magyar nyelvű kriptós tananyag három szinten. Minden lecke 4–6 perc, a végén egy rövid kvízzel, és ahol lehet, a CRGG Radar főoldalának élő adataival. Nem kell regisztrálnod: a haladásodat csak a saját böngésződ jegyzi meg.</p>
+<p class="lead">Ingyenes, magyar nyelvű kriptós tananyag három szinten. Minden lecke 2–4 perc, a végén egy rövid kvízzel, és ahol lehet, a CRGG Radar főoldalának élő adataival. Nem kell regisztrálnod: a haladásodat csak a saját böngésződ jegyzi meg.</p>
 <div class="halad" hidden><div class="halad-s"><span class="halad-t">0/{n} lecke elvégezve</span><a class="halad-tov gomb" href="/akademia/{LECKEK[0]["slug"]}/">Kezdés →</a></div><div class="sav" role="progressbar" aria-label="Haladás az Akadémián" aria-valuemin="0" aria-valuemax="{n}" aria-valuenow="0"><i></i></div></div>
 <div class="jelvenyek" aria-label="Jelvényeid">{''.join(f'<a class="jv" data-szint="{sz}" href="/akademia/szintzaro-{sz}/"><img src="/akademia/jelveny/szint-{sz}.png" alt="" width="120" height="63" loading="lazy"><span>{sz}. szint: {e(SZINTEK[sz][0])}</span><em>Még nincs meg</em></a>' for sz in (1, 2, 3))}</div>
 <section class="honnan" aria-labelledby="honnan-c">

@@ -12,7 +12,7 @@ SZINTEK = {
 LECKEK = [
     # ---------------- 1. szint ----------------
     dict(
-        slug='mi-a-bitcoin', szint=1, cim='Mi a pénz, és mi a bitcoin?', perc=5,
+        slug='mi-a-bitcoin', szint=1, cim='Mi a pénz, és mi a bitcoin?', perc=3,
         tanulsz=['mire való a pénz, és ki bocsátja ki a forintot', 'mi a bitcoin, és miért nincs mögötte központi kibocsátó', 'miért ingadozik ennyire az ára'],
         torzs='''
 <p>A pénznek három fő feladata van: <b>csereeszköz</b> (fizetsz vele), <b>értékmérő</b> (forintban mondjuk meg, mennyibe kerül valami) és <b>értéktároló</b> (félre lehet tenni). A forintot a Magyar Nemzeti Bank bocsátja ki, a számládat a bankod vezeti, és ha utalsz, a bankok rendszere tartja nyilván, kinek mennyi pénze van.</p>
@@ -35,7 +35,7 @@ LECKEK = [
             ('Kell egy egész bitcoint venni, ha bitcoinod akarsz?', ['Igen, csak egészben lehet venni', 'Nem, a bitcoin 100 millió satoshira osztható'], 1, 'A bitcoin osztható, kis összegért is lehet a töredékét venni.'),
         ]),
     dict(
-        slug='blokklanc', szint=1, cim='A blokklánc egyszerűen', perc=5,
+        slug='blokklanc', szint=1, cim='A blokklánc egyszerűen', perc=3,
         tanulsz=['mi az a blokklánc', 'miért nehéz meghamisítani', 'mi a bányászat és a tranzakciós díj'],
         torzs='''
 <p>Képzelj el egy füzetet, amelybe minden utalást beírnak, és ebből a füzetből több tízezer pontos másolat van szerte a világon. Ha valaki a saját példányában átírna egy sort, a többi példány azonnal elárulná. Nagyjából ez a <b>blokklánc</b>: nyilvános, közösen vezetett főkönyv.</p>
@@ -59,7 +59,7 @@ LECKEK = [
             ('Mi a bitcoin-bányászat?', ['Számítási verseny, amelynek győztese a következő blokkot írja, és jutalmat kap', 'Egy bitcoin-tőzsde neve', 'Az utalások visszavonása'], 0, 'A bányászok számítási teljesítménnyel versenyeznek a következő blokk jogáért.'),
         ]),
     dict(
-        slug='tarcak-es-seed-phrase', szint=1, cim='Tárcák és a helyreállító kód (seed phrase)', perc=6,
+        slug='tarcak-es-seed-phrase', szint=1, cim='Tárcák és a helyreállító kód (seed phrase)', perc=3,
         tanulsz=['mit tárol valójában egy kriptotárca', 'mi a különbség a tőzsdei és a saját tárca között', 'hogyan őrizd a helyreállító kódot'],
         torzs='''
 <p>A kriptotárca nem a coinokat tárolja, hiszen azok a blokkláncon „vannak”. A tárca a <b>privát kulcsot</b> őrzi, amellyel igazolod, hogy egy cím a tiéd, és aláírod az utalásokat. Aki a kulcsot ismeri, az rendelkezik a pénz felett.</p>
@@ -87,7 +87,7 @@ LECKEK = [
             ('Mi a fő különbség a tőzsdei és a saját tárca között?', ['Az, hogy ki kezeli a privát kulcsot', 'A tárca színe', 'Nincs különbség'], 0, 'Tőzsdei tárcánál a szolgáltató, saját tárcánál csak te ismered a kulcsot.'),
         ]),
     dict(
-        slug='elso-vasarlas', szint=1, cim='Tőzsdék, MiCA-engedély és az első vásárlás lépései', perc=6,
+        slug='elso-vasarlas', szint=1, cim='Tőzsdék, MiCA-engedély és az első vásárlás lépései', perc=3,
         tanulsz=['milyen szolgáltatóknál lehet kriptót venni', 'miért számít a MiCA-engedély', 'mik az első vásárlás lépései'],
         torzs='''
 <p>Kriptót jellemzően egy <b>kriptoszolgáltatónál</b> veszel: ez lehet kriptotőzsde, bróker vagy egy pénzügyi alkalmazás kriptós funkciója. Léteznek <b>decentralizált tőzsdék</b> (DEX) is, ezeket viszont saját tárcával használod, és kezdőként több a hibalehetőség.</p>
@@ -114,7 +114,7 @@ LECKEK = [
             ('Miért érdemes feljegyezni minden vételt?', ['Mert az adóbevalláshoz kell a beszerzési költség', 'Nem kell, felesleges', 'Mert a tőzsde máskülönben letiltja a fiókot'], 0, 'Az adó a nyereség után jár, ehhez igazolni kell, mennyiért vettél.'),
         ]),
     dict(
-        slug='biztonsag-es-csalasok', szint=1, cim='Biztonság, csalások felismerése, tévhitek', perc=6,
+        slug='biztonsag-es-csalasok', szint=1, cim='Biztonság, csalások felismerése, tévhitek', perc=3,
         tanulsz=['a leggyakoribb kriptós csalásokat', 'a figyelmeztető jeleket', 'mit tegyél, ha baj történt'],
         torzs='''
 <p>A kriptós veszteségek nagy része nem az árfolyam miatt, hanem csalás miatt keletkezik. A csalók a sürgetésre, a mohóságra és a segítőkészségre építenek.</p>
@@ -146,7 +146,7 @@ LECKEK = [
             ('Már átvertek. Mi a helyes lépés?', ['Utalok még egy „díjat”, hogy visszakapjam', 'Leállok, szólok a banknak és feljelentést teszek', 'Egy pénzvisszaszerző cégnek fizetek előre'], 1, 'A további utalás csak növeli a kárt. A „pénzvisszaszerzők” között is sok a csaló.'),
         ]),
     dict(
-        slug='szabalyozas-es-adozas', szint=1, cim='Szabályozás és adózás Magyarországon', perc=5,
+        slug='szabalyozas-es-adozas', szint=1, cim='Szabályozás és adózás Magyarországon', perc=3,
         tanulsz=['legális-e ma a kripto Magyarországon', 'mikor és mennyi adót kell fizetni', 'mit érdemes nyilvántartani'],
         torzs='''
 <p>Röviden: <b>Magyarországon ma legális kriptót venni, tartani és eladni.</b> A 2025-ben bevezetett külön magyar „validálási” kötelezettséget az Országgyűlés eltörölte, a változás 2026. augusztus 7-én lépett hatályba. Uniós szinten a MiCA rendelet szabályozza a szolgáltatókat. Az aktuális helyzetet, a dátumokat és a forrásokat a <a href="/szabalyozas/">Szabályozás</a> oldalon frissen tartjuk.</p>
@@ -171,7 +171,7 @@ LECKEK = [
         ]),
     # ---------------- 2. szint ----------------
     dict(
-        slug='ethereum', szint=2, cim='Ethereum és az okosszerződések', perc=5,
+        slug='ethereum', szint=2, cim='Ethereum és az okosszerződések', perc=3,
         tanulsz=['miben más az ethereum, mint a bitcoin', 'mi az okosszerződés', 'mire használják az ethert (ETH)'],
         torzs='''
 <p>Az ethereum 2015-ben indult. Ha a bitcoin elsősorban digitális pénz, akkor az ethereum inkább egy <b>közös, nyilvános számítógép</b>: a blokkláncán programokat lehet futtatni.</p>
@@ -192,7 +192,7 @@ LECKEK = [
             ('Mikor váltott az ethereum letétes (proof of stake) működésre?', ['2022-ben (The Merge)', '2009-ben', 'Soha'], 0, '2022 szeptemberében, a The Merge nevű frissítéssel.'),
         ]),
     dict(
-        slug='altcoinok-stablecoinok-rwa', szint=2, cim='Altcoinok, stablecoinok, RWA és tokenizáció', perc=6,
+        slug='altcoinok-stablecoinok-rwa', szint=2, cim='Altcoinok, stablecoinok, RWA és tokenizáció', perc=3,
         tanulsz=['mit érdemes megnézni egy altcoinnál', 'hogyan működik egy stablecoin, és mi a kockázata', 'mi a valós eszközök tokenizálása (RWA)'],
         torzs='''
 <h2>Altcoinok</h2>
@@ -211,7 +211,7 @@ LECKEK = [
             ('Mit jelent az RWA?', ['Valós eszközök (pl. állampapír, arany) tokenizálását', 'Egy bitcoin-tárcatípust', 'Egy tőkeáttételes terméket'], 0, 'Real-world assets: hagyományos eszközök blokkláncon.'),
         ]),
     dict(
-        slug='defi', szint=2, cim='DeFi: mit tud, és mik a kockázatai', perc=5,
+        slug='defi', szint=2, cim='DeFi: mit tud, és mik a kockázatai', perc=2,
         tanulsz=['mi a decentralizált pénzügy', 'hogyan működik a DEX és a kriptós kölcsön', 'milyen kockázatai vannak'],
         torzs='''
 <p>A <a href="/szotar/defi/">DeFi</a> (decentralizált pénzügyek) olyan pénzügyi szolgáltatásokat jelent, amelyeket nem bank vagy cég, hanem <a href="/akademia/ethereum/">okosszerződések</a> működtetnek. Saját tárcával csatlakozol, regisztráció nélkül.</p>
@@ -238,7 +238,7 @@ LECKEK = [
             ('Melyik valódi DeFi-kockázat?', ['Hiba az okosszerződés kódjában', 'Az állami betétbiztosítás', 'A túl alacsony díjak'], 0, 'Programhiba vagy feltörés miatt a pénz elveszhet, és nincs betétbiztosítás.'),
         ]),
     dict(
-        slug='piaci-ciklusok', szint=2, cim='Piaci ciklusok, felezés, bitcoin-dominancia', perc=5,
+        slug='piaci-ciklusok', szint=2, cim='Piaci ciklusok, felezés, bitcoin-dominancia', perc=2,
         tanulsz=['mi a bika- és a medvepiac', 'hogyan kapcsolódik a felezés a ciklusokhoz', 'mit mutat a bitcoin-dominancia'],
         torzs='''
 <h2>Bika és medve</h2>
@@ -258,7 +258,7 @@ LECKEK = [
             ('Mit jelent, ha nő a bitcoin-dominancia?', ['A bitcoin aránya nő a teljes kriptopiacon belül', 'Biztosan emelkedni fog a bitcoin ára', 'Csökken a bitcoin kínálata'], 0, 'A dominancia arány, nem árirány: esés közben is nőhet.'),
         ]),
     dict(
-        slug='etf-intezmenyi-penz', szint=2, cim='ETF-ek és az intézményi pénz', perc=5,
+        slug='etf-intezmenyi-penz', szint=2, cim='ETF-ek és az intézményi pénz', perc=2,
         tanulsz=['mi a bitcoin ETF', 'mit jelent a napi be- és kiáramlás', 'hogyan olvasd a főoldal ETF-grafikonját'],
         torzs='''
 <p>Az ETF (tőzsdén kereskedett alap) olyan befektetési alap, amelynek jegyeit a részvényekhez hasonlóan lehet venni a tőzsdén. Az Egyesült Államokban 2024 januárjában indultak a <b>spot bitcoin ETF-ek</b>, amelyek valódi bitcoint tartanak a befektetők pénzéért. Így nyugdíjalapok, vagyonkezelők és magánbefektetők is egyszerűen, brókerszámláról kerülhetnek bitcoin-kitettségbe. 2024 júliusától ethereum ETF-ek is vannak.</p>
@@ -283,7 +283,7 @@ LECKEK = [
             ('Egy nagy beáramlási nap után biztosan emelkedik az ár?', ['Igen, mindig', 'Nem, az árra sok más is hat'], 1, 'Egy nap nem trend, és az árat sok más tényező is mozgatja.'),
         ]),
     dict(
-        slug='grafikonolvasas', szint=2, cim='Grafikonolvasás: támasz, ellenállás, mozgóátlagok', perc=6,
+        slug='grafikonolvasas', szint=2, cim='Grafikonolvasás: támasz, ellenállás, mozgóátlagok', perc=3,
         tanulsz=['mi a támasz és az ellenállás', 'mit mutat a mozgóátlag', 'mi a különbség a lineáris és a logaritmikus skála között'],
         torzs='''
 <h2>Támasz és ellenállás</h2>
@@ -305,7 +305,7 @@ LECKEK = [
             ('Mit jelent a logaritmikus skála?', ['Az azonos százalékos változás ugyanakkora távolság', 'Csak az emelkedéseket mutatja', 'Az árat forintban mutatja'], 0, 'Log skálán a tízszeres növekedés mindig ugyanakkora lépés.'),
         ]),
     dict(
-        slug='kockazatkezeles-dca', szint=2, cim='Kockázatkezelés és rendszeres vásárlás (DCA)', perc=6,
+        slug='kockazatkezeles-dca', szint=2, cim='Kockázatkezelés és rendszeres vásárlás (DCA)', perc=3,
         tanulsz=['mekkora összeget érdemes kockáztatni', 'hogyan működik a rendszeres vásárlás (DCA)', 'mi ellen véd, és mi ellen nem'],
         torzs='''
 <p>Ez a lecke oktatási célú: bemutatja a módszereket, de nem mondja meg, mit vegyél. A saját döntésed a saját helyzetedtől függ.</p>
@@ -334,7 +334,7 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
         ]),
     # ---------------- 3. szint ----------------
     dict(
-        slug='long-short-tokeattetel', szint=3, cim='Long, short, tőkeáttétel, likvidáció', perc=6,
+        slug='long-short-tokeattetel', szint=3, szkript='/akademia/tokeattetel.js', cim='Long, short, tőkeáttétel, likvidáció', perc=4,
         tanulsz=['mi a long és a short pozíció', 'hogyan sokszorozza a tőkeáttétel a nyereséget és a veszteséget', 'hogyan olvasd a főoldal Likvidációk blokkját'],
         torzs='''
 <p>A határidős (derivatív) piacon nemcsak emelkedésre, hanem esésre is lehet pozíciót nyitni. Itt zajlik a kriptós kereskedés jelentős része, és innen jönnek a hirtelen, nagy mozgások is.</p>
@@ -344,6 +344,20 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
 <p>A <a href="/szotar/tokeattetel/">tőkeáttétel</a> azt jelenti, hogy a letétednél nagyobb pozíciót nyitsz. 10-szeres áttételnél 100 000 Ft letéttel 1 millió Ft-os pozíciód van, így <b>az ár 1%-os mozgása 10%-ot jelent a letéteden</b>, mindkét irányban.</p>
 <h2>Likvidáció</h2>
 <p>Ha az ár ellened mozdul, és a veszteséged megközelíti a letétedet, a tőzsde kényszerrel lezárja a pozíciót: ez a <a href="/szotar/likvidacio/">likvidáció</a>. 10-szeres áttételnél ehhez nagyjából 10%-os ellenmozgás is elég, a díjak és a fenntartási letét miatt valamivel kevesebb is. A letét ilyenkor elvész.</p>
+<div class="ta" id="ta" hidden>
+<h3>Próbáld ki: mekkora mozgás viszi el a pénzed?</h3>
+<p class="m">Képzeld el, hogy 100 000 Ft letéttel nyitsz pozíciót. Húzd a csúszkákat!</p>
+<div class="ta-ir" role="group" aria-label="A pozíció iránya"><button type="button" data-irany="1" aria-pressed="true">Long<small>emelkedésre</small></button><button type="button" data-irany="-1" aria-pressed="false">Short<small>esésre</small></button></div>
+<svg id="ta-rajz" viewBox="0 0 320 200" role="img" aria-label="Az ár útja és a likvidációs szint"></svg>
+<div class="ta-cs"><label for="ta-att">Tőkeáttétel</label><output id="ta-att-ki" for="ta-att">10x</output></div>
+<input type="range" id="ta-att" min="0" max="11" step="1" value="6">
+<div class="ta-cs"><label for="ta-mozg">Ennyit mozdul az ár</label><output id="ta-mozg-ki" for="ta-mozg">−5%</output></div>
+<input type="range" id="ta-mozg" min="-50" max="50" step="0.5" value="-5">
+<dl class="ta-er"><div><dt>A pozíciód mérete</dt><dd id="ta-poz"></dd></div><div><dt>Ennyi viszi el az egészet</dt><dd id="ta-hatar"></dd></div><div><dt>Ennyi marad a letétedből</dt><dd id="ta-marad"></dd></div></dl>
+<p id="ta-uzenet" aria-live="polite"></p>
+<p class="m">Egyszerűsített számítás. A valóságban a díjak és a fenntartási letét miatt a likvidáció még hamarabb jön.</p>
+</div>
+<noscript><p class="p">Ennyi ellenirányú mozgás viszi el a letétet: 2x: kb. 50%, 5x: 20%, 10x: 10%, 20x: 5%, 50x: 2%, 100x: 1%.</p></noscript>
 <h2>Likvidációs láncreakció</h2>
 <p>A kényszerzárás piaci eladás (long esetén) vagy vétel (short esetén). Ha sok pozíció likvidálódik egyszerre, ez tovább löki az árat, ami újabb likvidációkat vált ki. Ezért eshet vagy emelkedhet a kripto percek alatt meglepően nagyot.</p>
 <h2>Így olvasd a CRGG Likvidációk blokkját</h2>
@@ -361,7 +375,7 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
             ('Egy órán belül nagyon sok long likvidálódott. Mire utal ez?', ['Az esést kényszereladások gyorsították', 'Az árfolyam biztosan emelkedni fog', 'A shortosok veszítettek'], 0, 'A kiütött longok kényszereladásai tovább lökik lefelé az árat.'),
         ]),
     dict(
-        slug='open-interest-es-funding', szint=3, cim='Open interest és finanszírozási ráta (funding)', perc=5,
+        slug='open-interest-es-funding', szint=3, cim='Open interest és finanszírozási ráta (funding)', perc=3,
         tanulsz=['mit mér az open interest (OI)', 'mi a funding, és ki fizet kinek', 'mit jelez, ha valamelyik szélsőséges'],
         torzs='''
 <h2>Open interest (nyitott pozíciók)</h2>
@@ -389,7 +403,7 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
             ('Mit mér az open interest?', ['A nyitott határidős pozíciók összértékét', 'A bitcoin kínálatát', 'Az ETF-ek beáramlását'], 0, 'Az OI a piacon lévő nyitott pozíciók összértéke.'),
         ]),
     dict(
-        slug='felelem-es-kapzsisag-index', szint=3, cim='Félelem és kapzsiság index: mit mutat, és mit nem', perc=4,
+        slug='felelem-es-kapzsisag-index', szint=3, cim='Félelem és kapzsiság index: mit mutat, és mit nem', perc=2,
         tanulsz=['miből áll össze a hangulatindex', 'hogyan olvasd a 0–100-as skálát', 'miért nem időzítő eszköz'],
         torzs='''
 <p>A félelem és kapzsiság index egyetlen számba sűríti a kriptopiac hangulatát egy 0-tól 100-ig terjedő skálán. A CRGG főoldala az alternative.me naponta frissülő indexét mutatja.</p>
@@ -413,7 +427,7 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
             ('Melyik szerepel az index összetevői között?', ['Az árfolyam-ingadozás', 'A forint–euró árfolyam', 'A bányászok száma'], 0, 'Az ingadozás, a forgalom, a közösségi média, a dominancia és a keresések adják.'),
         ]),
     dict(
-        slug='balnafigyeles', szint=3, cim='Bálnafigyelés: hogyan olvasd a Hyperliquid-adatokat', perc=6,
+        slug='balnafigyeles', szint=3, cim='Bálnafigyelés: hogyan olvasd a Hyperliquid-adatokat', perc=3,
         tanulsz=['miért látható a bálnák pozíciója a Hyperliquiden', 'mit mutatnak a Bálnaradar blokkjai', 'mik a bálnafigyelés korlátai'],
         torzs='''
 <p><a href="/szotar/balna/">Bálnának</a> azt hívják, akinek akkora pozíciója van, hogy egy-egy vétele vagy eladása megmozdíthatja az árat. A legtöbb tőzsdén nem látszik, ki mit tart. A <b>Hyperliquid</b> viszont láncon futó határidős tőzsde: minden pozíció és kötés nyilvános a blokkláncon, ezért bárki láthatja, mit csinálnak a nagy tárcák.</p>
@@ -443,7 +457,7 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
             ('Mit mutat az „Okos pénz vs. tömeg” grafikon?', ['A tárcacsoportok nettó long vagy short irányát pozícióméret szerint', 'A bitcoin jövőbeli árát', 'A tőzsdék díjait'], 0, 'A csoportok pozícióméret szerinti nettó irányát.'),
         ]),
     dict(
-        slug='btc-forgatokonyvek', szint=3, cim='A CRGG BTC-forgatókönyvek értelmezése', perc=5,
+        slug='btc-forgatokonyvek', szint=3, cim='A CRGG BTC-forgatókönyvek értelmezése', perc=3,
         tanulsz=['hogyan számoljuk a forgatókönyvek szintjeit', 'mit mutat a „Hol tart most az ár?” sáv', 'hogyan ne használd'],
         torzs='''
 <p>A főoldal BTC-blokkja három forgatókönyvet mutat: <b>esés</b>, <b>alap</b> és <b>pattanás</b>. Ezek nem jóslatok, hanem a közelmúlt árából számolt <b>ellenőrzőpontok</b>: olyan szintek, ahol érdemes figyelni, mi történik.</p>
@@ -472,7 +486,7 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
             ('Vételi jelzés-e, ha az ár a „Pattanás” tartományba ér?', ['Igen', 'Nem, a szintek ellenőrzőpontok, nem jelzések'], 1, 'A forgatókönyvek figyelési pontok, nem kereskedési jelek.'),
         ]),
     dict(
-        slug='makronaptar', szint=3, cim='Makronaptár: miért mozgatják a piacot a kamatdöntések', perc=5,
+        slug='makronaptar', szint=3, cim='Makronaptár: miért mozgatják a piacot a kamatdöntések', perc=3,
         tanulsz=['mely gazdasági események mozgatják a kriptót', 'miért számít a dollár kamata', 'hogyan olvasd a „várható” és „előző” értéket'],
         torzs='''
 <p>Mióta a kriptopiacon nagy intézmények és ETF-ek is jelen vannak, a bitcoin sokszor a hagyományos tőzsdékkel együtt reagál a nagy gazdasági hírekre. Ezért figyeljük a főoldalon az eseménynaptárt.</p>

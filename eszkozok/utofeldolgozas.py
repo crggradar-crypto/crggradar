@@ -333,7 +333,10 @@ def btcmax_frissites(h):
 BTC_CSUCS = 126080  # a bitcoin napon belüli csúcsa dollárban (2025. október 6., CoinGecko); a BTCMAX ritkább mintavétele ezt kihagyja
 TANULJ_CSERE = [
     ('Soha nem késő beszállni, de aki korán érti meg, előnyben van. Először tanulj, csak utána fektess be, és csak annyit, amennyit nyugodtan elveszíthetsz.',
-     'Nem kell sietned. Először tanulj, csak utána dönts, és csak annyit kockáztass, amennyit nyugodtan elveszíthetsz.'),
+     'Hidd el: ha először tanulsz, és csak utána cselekszel, rengeteg energiát és pénzt spórolsz meg magadnak. '
+     'Csak annyit kockáztass, amennyit nyugodtan elveszíthetsz.'),
+    ('A kriptopiac 17 éve él, többször esett 70–80%-ot, és minden alkalommal új csúcsra jött vissza.',
+     'A kriptopiac 17 éve él. Többször esett 70–80%-ot, és a korábbi nagy eséseket eddig új csúcs követte, de ez nem garancia a jövőre.'),
     ('megjelenik a nagy intézményi pénz.</span>',
      'megjelenik a nagy intézményi pénz. Az év végétől teljes körűen érvényes az EU kriptoszabályozása, a MiCA.</span>'),
     ('A BTC 100 000 dollár fölött, az EU-ban életbe lép a MiCA kriptoszabályozás.',
@@ -364,6 +367,22 @@ def tanulj_javitas(h):
     if not n and szoveg not in h:
         hiany.append('teljes piac értéke')
     return h, hiany
+
+
+# ---------- Kvíz: az eredmény után a megfelelő leckékhez küldjön ----------
+def kviz_akademia(h, rel):
+    """A /kviz/ oldalak az útmutatók helyett az Akadémia pontszámhoz illő szintjére mutatnak."""
+    rel = rel.replace(os.sep, '/')
+    if rel == 'kviz/index.html':
+        return h.replace('<a href="../utmutato/">Olvasd el az útmutatóinkat →</a>', '<a href="/akademia/">Nézd meg az Akadémia rövid leckéit →</a>', 1)
+    m = re.fullmatch(r'kviz/eredmeny/(\d+)/index\.html', rel)
+    if not m:
+        return h
+    pont = int(m.group(1))
+    sz = 1 if pont < 7 else 2 if pont < 9 else 3  # 7 alatt az 1. szint: ugyanaz a határ, mint az Akadémia nyitóoldalán
+    h = h.replace('<a class="btn ghost" href="../../../utmutato/">Útmutatók</a>', f'<a class="btn ghost" href="/akademia/#szint-{sz}">Neked való leckék: {sz}. szint</a>', 1)
+    h = h.replace('Olvasd el az útmutatóinkat, és próbáld újra.', 'Nézd át az Akadémia 1. szintjének rövid leckéit, és próbáld újra.', 1)
+    return h.replace('Az útmutatóinkkal hamar profi leszel.', f'Az Akadémia {sz}. szintjével hamar profi leszel.', 1)
 
 
 # ---------- sitemap: az Akadémia és a szótár oldalai, a DCA figyelő ----------
@@ -527,6 +546,7 @@ def main():
                 uj_h, hiany = tanulj_javitas(uj_h)
                 for x in hiany:
                     print('::warning::tanulj: nem található a javítandó szöveg:', x)
+            uj_h = kviz_akademia(uj_h, os.path.relpath(ut, GYOKER))
             uj_h, _ = egyseges_fejlec(uj_h, os.path.relpath(ut, GYOKER))
             uj_h, _ = goatcounter(uj_h)
             if uj_h != h:

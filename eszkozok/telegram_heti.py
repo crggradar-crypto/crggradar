@@ -33,7 +33,7 @@ def tartalom(het):
     e = html.escape
     lecke_url = f'{ALAP}/akademia/{L["slug"]}/'
     szoveg = (f'<b>CRGG Akadémia – a hét leckéje</b>\n\n'
-              f'<a href="{lecke_url}">{e(L["cim"])}</a>\n{L["szint"]}. szint ({e(SZINTEK[L["szint"]][0])}) · {L["perc"]} perc olvasás\n\n'
+              f'<a href="{lecke_url}">{e(L["cim"])}</a>\n{L["szint"]}. szint ({e(SZINTEK[L["szint"]][0])}) · {L["perc"]} perc kvízzel együtt\n\n'
               f'<b>A hét fogalma: {e(nev)}</b>\n{e(rovid)}\n<a href="{ALAP}/szotar/{slug}/">Bővebben a szótárban</a>\n\n'
               f'Alatta a heti kvízkérdés. Kérdésed van a leckéhez? Írd meg itt a csoportban!\n\n'
               f'<i>Oktatási tartalom, nem befektetési tanács.</i>')

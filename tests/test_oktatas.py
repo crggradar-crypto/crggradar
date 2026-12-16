@@ -48,5 +48,15 @@ class Tanulj(unittest.TestCase):
         self.assertTrue(u.tanulj_javitas('mas')[1])
 
 
+class Kviz(unittest.TestCase):
+    def test_eredmeny_a_megfelelo_szintre_mutat(self):
+        for pont, sz in ((0, 1), (6, 1), (7, 2), (8, 2), (9, 3), (10, 3)):
+            rel = f'kviz/eredmeny/{pont}/index.html'
+            with open(os.path.join(REPO, rel), encoding='utf-8') as f:
+                h = u.kviz_akademia(f.read(), rel)
+            self.assertIn(f'/akademia/#szint-{sz}"', h)
+            self.assertNotIn('útmutatóin', h)
+
+
 if __name__ == '__main__':
     unittest.main()

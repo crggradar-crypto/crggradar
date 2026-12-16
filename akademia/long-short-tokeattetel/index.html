@@ -23,8 +23,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/ikon-180.png">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/kozos/fejlec.css?v=b337f62e0d">
-<link rel="stylesheet" href="/akademia/akademia.css?v=fb80c7a583">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Long, short, tőkeáttétel, likvidáció", "inLanguage": "hu", "educationalLevel": "haladó", "timeRequired": "PT6M", "isAccessibleForFree": true, "url": "https://crggradar.hu/akademia/long-short-tokeattetel/", "isPartOf": {"@type": "Course", "name": "CRGG Akadémia", "url": "https://crggradar.hu/akademia/"}}</script>
+<link rel="stylesheet" href="/akademia/akademia.css?v=92357e610f">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Long, short, tőkeáttétel, likvidáció", "inLanguage": "hu", "educationalLevel": "haladó", "timeRequired": "PT4M", "isAccessibleForFree": true, "url": "https://crggradar.hu/akademia/long-short-tokeattetel/", "isPartOf": {"@type": "Course", "name": "CRGG Akadémia", "url": "https://crggradar.hu/akademia/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "CRGG Akadémia", "item": "https://crggradar.hu/akademia/"}, {"@type": "ListItem", "position": 2, "name": "3. szint: Piacolvasás a CRGG adataival", "item": "https://crggradar.hu/akademia/#szint-3"}, {"@type": "ListItem", "position": 3, "name": "Long, short, tőkeáttétel, likvidáció", "item": "https://crggradar.hu/akademia/long-short-tokeattetel/"}]}</script>
 </head>
 <body>
@@ -39,7 +39,7 @@
 <div class="w">
 <nav class="bc" aria-label="Morzsamenü"><a href="/akademia/">Akadémia</a> › <a href="/akademia/#szint-3">3. szint: Piacolvasás a CRGG adataival</a> › <span>Long, short, tőkeáttétel, likvidáció</span></nav>
 <main class="lecke" data-lecke="long-short-tokeattetel">
-<p class="meta"><span class="szint s3">3. szint</span> 6 perc olvasás · 14/19. lecke <span class="kesz-jel" hidden>✓ Elvégezve</span></p>
+<p class="meta"><span class="szint s3">3. szint</span> 4 perc kvízzel együtt · 14/19. lecke <span class="kesz-jel" hidden>✓ Elvégezve</span></p>
 <h1>Long, short, tőkeáttétel, likvidáció</h1>
 <div class="tanulsz"><b>Ebben a leckében megtanulod:</b><ul><li>mi a long és a short pozíció</li><li>hogyan sokszorozza a tőkeáttétel a nyereséget és a veszteséget</li><li>hogyan olvasd a főoldal Likvidációk blokkját</li></ul></div>
 <p>A határidős (derivatív) piacon nemcsak emelkedésre, hanem esésre is lehet pozíciót nyitni. Itt zajlik a kriptós kereskedés jelentős része, és innen jönnek a hirtelen, nagy mozgások is.</p>
@@ -49,6 +49,20 @@
 <p>A <a href="/szotar/tokeattetel/">tőkeáttétel</a> azt jelenti, hogy a letétednél nagyobb pozíciót nyitsz. 10-szeres áttételnél 100 000 Ft letéttel 1 millió Ft-os pozíciód van, így <b>az ár 1%-os mozgása 10%-ot jelent a letéteden</b>, mindkét irányban.</p>
 <h2>Likvidáció</h2>
 <p>Ha az ár ellened mozdul, és a veszteséged megközelíti a letétedet, a tőzsde kényszerrel lezárja a pozíciót: ez a <a href="/szotar/likvidacio/">likvidáció</a>. 10-szeres áttételnél ehhez nagyjából 10%-os ellenmozgás is elég, a díjak és a fenntartási letét miatt valamivel kevesebb is. A letét ilyenkor elvész.</p>
+<div class="ta" id="ta" hidden>
+<h3>Próbáld ki: mekkora mozgás viszi el a pénzed?</h3>
+<p class="m">Képzeld el, hogy 100 000 Ft letéttel nyitsz pozíciót. Húzd a csúszkákat!</p>
+<div class="ta-ir" role="group" aria-label="A pozíció iránya"><button type="button" data-irany="1" aria-pressed="true">Long<small>emelkedésre</small></button><button type="button" data-irany="-1" aria-pressed="false">Short<small>esésre</small></button></div>
+<svg id="ta-rajz" viewBox="0 0 320 200" role="img" aria-label="Az ár útja és a likvidációs szint"></svg>
+<div class="ta-cs"><label for="ta-att">Tőkeáttétel</label><output id="ta-att-ki" for="ta-att">10x</output></div>
+<input type="range" id="ta-att" min="0" max="11" step="1" value="6">
+<div class="ta-cs"><label for="ta-mozg">Ennyit mozdul az ár</label><output id="ta-mozg-ki" for="ta-mozg">−5%</output></div>
+<input type="range" id="ta-mozg" min="-50" max="50" step="0.5" value="-5">
+<dl class="ta-er"><div><dt>A pozíciód mérete</dt><dd id="ta-poz"></dd></div><div><dt>Ennyi viszi el az egészet</dt><dd id="ta-hatar"></dd></div><div><dt>Ennyi marad a letétedből</dt><dd id="ta-marad"></dd></div></dl>
+<p id="ta-uzenet" aria-live="polite"></p>
+<p class="m">Egyszerűsített számítás. A valóságban a díjak és a fenntartási letét miatt a likvidáció még hamarabb jön.</p>
+</div>
+<noscript><p class="p">Ennyi ellenirányú mozgás viszi el a letétet: 2x: kb. 50%, 5x: 20%, 10x: 10%, 20x: 5%, 50x: 2%, 100x: 1%.</p></noscript>
 <h2>Likvidációs láncreakció</h2>
 <p>A kényszerzárás piaci eladás (long esetén) vagy vétel (short esetén). Ha sok pozíció likvidálódik egyszerre, ez tovább löki az árat, ami újabb likvidációkat vált ki. Ezért eshet vagy emelkedhet a kripto percek alatt meglepően nagyot.</p>
 <h2>Így olvasd a CRGG Likvidációk blokkját</h2>
@@ -72,5 +86,6 @@
 <footer><div class="cgf-ft">Kérdésed van? <a href="https://t.me/CRGGRADAR" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21.4 4.1 2.9 11.2c-1.3.5-1.3 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5zM9.6 14.2l-.4 4.1-1.4-4.6 10.4-6.6-8.6 7.1z"/></svg> Csatlakozz a CRGG Radar Telegram-csoporthoz</a> · <a href="/akademia/">CRGG Akadémia</a></div><p>Tájékoztató és oktatási tartalom, nem befektetési tanács. A kriptoeszközök árfolyama erősen ingadozik, a befektetett összeg el is veszhet. <a href="/#jogi">Jogi nyilatkozat</a> · <a href="mailto:info@crggradar.hu">info@crggradar.hu</a></p></footer>
 </div>
 <script src="/akademia/akademia.js?v=a64fc8fba4" defer></script>
+<script src="/akademia/tokeattetel.js?v=4b82c28348" defer></script>
 </body>
 </html>
