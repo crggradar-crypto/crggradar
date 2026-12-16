@@ -200,8 +200,8 @@ UNLOCK_COINOK = {
     'official-trump': ('TRUMP', 'official-trump'), 'movement': ('MOVE', 'movement'), 'immutablex': ('IMX', 'immutable-x'),
     'dydx': ('DYDX', 'dydx-chain'), 'aethir': ('ATH', 'aethir'), 'grass': ('GRASS', 'grass'), 'plasma': ('XPL', 'plasma'),
     'sui': ('SUI', 'sui'), 'sei': ('SEI', 'sei-network'), 'starknet': ('STRK', 'starknet'), 'worldcoin': ('WLD', 'worldcoin-wld'),
-    'wormhole': ('W', 'wormhole'), 'zksync': ('ZK', 'zksync'), 'pyth-network': ('PYTH', 'pyth-network'),
-    'polkadot': ('DOT', 'polkadot'), 'chainlink': ('LINK', 'chainlink'), 'injective-orderbook': ('INJ', 'injective-protocol'),
+    'pyth-network': ('PYTH', 'pyth-network'),
+    'chainlink': ('LINK', 'chainlink'), 'injective-orderbook': ('INJ', 'injective-protocol'),
     'jito': ('JTO', 'jito-governance-token'), 'axie-infinity': ('AXS', 'axie-infinity'), 'apecoin': ('APE', 'apecoin'),
     'filecoin': ('FIL', 'filecoin'), 'internet-computer': ('ICP', 'internet-computer'), 'lighter': ('LIT', 'lighter'),
     'aster': ('ASTER', 'aster-2'), 'mantra-dao': ('OM', 'mantra-dao'), 'manta-pacific': ('MANTA', 'manta-network'),
@@ -360,7 +360,7 @@ def etf_sor(nev, sorok, nap):
     n = sorozat(sorok[:idx + 1])
     sor = f'{"🟢" if v > 0 else "🔴" if v < 0 else "⚪"} <b>{nev}:</b> {elojel(v)} millió dollár ({irany})'
     if n >= 3:
-        sor += f', {n}. napja egymás után {"be" if v > 0 else "ki"}'
+        sor += f', már {n}. napja egymás után {"beáramlás" if v > 0 else "kiáramlás"}'
     return sor + f'\nAz utolsó 5 kereskedési nap összesen: {elojel(het)} millió dollár.'
 
 
