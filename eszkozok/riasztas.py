@@ -1,5 +1,6 @@
 # CRGG Radar – Telegram-riasztás kiugró piaci eseménynél (GitHub Actions futtatja óránként).
-# Csak akkor posztol, ha valami tényleg kiugró: nagy 24 órás ármozgás, vagy szélsőséges hangulat.
+# Csak akkor posztol, ha valami tényleg kiugró: nagy 24 órás ármozgás.
+# A szélsőséges hangulatot (félelem és kapzsiság index) a telegram_extra.py fng módja figyeli.
 # Ugyanarra az eseményre 12 órán belül nem küld újra (állapot: adat/riasztas.json).
 # Ha a TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID nincs beállítva, csak kiírja, mit küldene.
 import json, os, sys, time, html, urllib.request, urllib.parse
@@ -40,18 +41,6 @@ def main():
         irany = 'emelkedett' if ch > 0 else 'esett'
         uzenetek.append(f'<b>{"🟢" if ch > 0 else "🔴"} {tic}: {"+" if ch > 0 else ""}{szam(ch, 1)}% 24 óra alatt</b>\n'
                         f'A {tic} ára {szam(abs(ch), 1)} százalékot {irany} az elmúlt egy napban, most ${szam(c["usd"], 2 if c["usd"] < 100 else 0)}.')
-    try:
-        f = get('https://api.alternative.me/fng/?limit=1')['data'][0]
-        v = int(f['value'])
-        if v <= 15 or v >= 85:
-            kulcs = 'FNG:' + ('felelem' if v <= 15 else 'kapzsisag')
-            if most - all_.get(kulcs, 0) >= 24 * 3600:
-                all_[kulcs] = most
-                nev = 'rendkívüli félelem' if v <= 15 else 'rendkívüli kapzsiság'
-                uzenetek.append(f'<b>{"😱" if v <= 15 else "🤑"} Félelem és kapzsiság index: {v}</b>\nA piaci hangulat most: {nev}. '
-                                'Ilyenkor a legnagyobb a kísértés a kapkodó döntésekre.')
-    except Exception as e:
-        print('fng hiba', e, file=sys.stderr)
     if not uzenetek:
         print('Nincs kiugró esemény.')
         return

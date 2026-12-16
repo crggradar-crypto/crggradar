@@ -1,4 +1,4 @@
-# Telegram-riasztás kiugró piaci eseménynél (pl. BTC 24 órás mozgása 5% felett, szélsőséges hangulat).
+# Telegram-riasztás kiugró piaci eseménynél (pl. BTC 24 órás mozgása 5% felett).
 # Óránként ellenőriz, de csak akkor posztol, ha tényleg történt valami; egy eseményre 12 órán belül egyszer.
 # Ugyanazokat a titkokat használja, mint a napi poszt: TELEGRAM_BOT_TOKEN (kötelező), TELEGRAM_CHAT_ID (elhagyható:
 # ha nincs, a bot csoportba vételéből kikeresi és adat/telegram-chat.txt-be menti).
