@@ -152,8 +152,9 @@ def f_hl():
             'tarcak': len(rows), 'lekertTarca': lekert_tarcak}
 
 
-def f_etf():
-    h = get('https://farside.co.uk/bitcoin-etf-flow-all-data/', raw=True, timeout=60)
+def etf_sorok(url):
+    """A Farside-táblázat napi összesített nettó áramlása (millió dollár), időrendben."""
+    h = get(url, raw=True, timeout=60)
     sorok = []
     for tr in re.findall(r'<tr[^>]*>(.*?)</tr>', h, re.S):
         cs = [re.sub(r'<[^>]+>', '', c).strip() for c in re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', tr, re.S)]
@@ -174,7 +175,11 @@ def f_etf():
         sorok.append({'nap': time.strftime('%Y-%m-%d', time.strptime(cs[0], '%d %b %Y')), 'millio': v})
     if not sorok:
         raise ValueError('nincs ETF sor')
-    sorok = sorok[-30:]
+    return sorok
+
+
+def f_etf():
+    sorok = etf_sorok('https://farside.co.uk/bitcoin-etf-flow-all-data/')[-30:]
     return {'napok': sorok, 'het': round(sum(s['millio'] for s in sorok[-5:]), 1), 'forras': 'Farside Investors'}
 
 

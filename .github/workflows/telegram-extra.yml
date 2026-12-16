@@ -1,0 +1,86 @@
+# További automatikus Telegram-posztok (részletek: eszkozok/telegram_extra.py). Magyar idő szerint (télen; nyáron +1 óra):
+#   hétfő 7:15         – heti makrónaptár (a napi elemzés 7:45 körül, a heti Akadémia-poszt 9:00-kor jön utána)
+#   minden nap 10:00   – félelem és kapzsiság index, token-unlockok, adós emlékeztető: csak akkor posztol, ha van miről
+#   kedd–szombat 12:00 – az előző kereskedési nap ETF-pénzáramlása
+#   vasárnap 19:00     – heti összefoglaló
+# Éjszaka (22 és 7 óra között) egyik sem posztol. Hogy mit küldött már ki, azt a „telegram-extra-allapot” ágon
+# tartja (nem a main-en), így semmi nem megy ki kétszer, és nem szemeteli a main történetét.
+# Ugyanazokat a titkokat használja, mint a többi Telegram-feladat (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID).
+# Kézzel is indítható (Actions → Telegram extra posztok → Run workflow), a kívánt mód kiválasztásával;
+# a „proba” bepipálásával csak a naplóba írja, mit küldene.
+name: Telegram extra posztok
+on:
+  schedule:
+    - cron: '15 6 * * 1'
+    - cron: '0 9 * * *'
+    - cron: '0 11 * * 2-6'
+    - cron: '0 18 * * 0'
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: 'Melyik posztot küldje'
+        type: choice
+        options: [makro, napi, fng, unlock, ado, etf, heti]
+        default: napi
+      proba:
+        description: 'Csak próba: ne küldje el, csak írja ki a naplóba'
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: telegram-extra
+  cancel-in-progress: false
+jobs:
+  poszt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Mód kiválasztása
+        id: mod
+        env:
+          CRON: ${{ github.event.schedule }}
+          KEZI: ${{ inputs.mod }}
+        run: |
+          case "$CRON" in
+            '15 6 * * 1') m=makro ;;
+            '0 9 * * *') m=napi ;;
+            '0 11 * * 2-6') m=etf ;;
+            '0 18 * * 0') m=heti ;;
+            *) m="$KEZI" ;;
+          esac
+          echo "Mód: $m"; echo "mod=$m" >> "$GITHUB_OUTPUT"
+      - name: Állapot betöltése
+        run: |
+          if git fetch -q --depth=1 origin telegram-extra-allapot 2>/dev/null; then
+            git show FETCH_HEAD:telegram-extra.json > "$RUNNER_TEMP/telegram-extra.json" || true
+          else
+            echo "Még nincs állapot, ez lesz az első futás."
+          fi
+      - name: Csatorna azonosító
+        id: chat
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: echo "id=$(python3 -I eszkozok/telegram_chat.py)" >> "$GITHUB_OUTPUT"
+      - name: Poszt összeállítása és küldése
+        env:
+          TOKEN: ${{ inputs.proba != true && secrets.TELEGRAM_BOT_TOKEN || '' }}
+          CHAT: ${{ steps.chat.outputs.id }}
+          ALLAPOT: ${{ runner.temp }}/telegram-extra.json
+        run: python3 -I eszkozok/telegram_extra.py "${{ steps.mod.outputs.mod }}"
+      - name: Állapot mentése
+        if: always()
+        env:
+          GIT_AUTHOR_NAME: Claude
+          GIT_AUTHOR_EMAIL: noreply@anthropic.com
+          GIT_COMMITTER_NAME: Claude
+          GIT_COMMITTER_EMAIL: noreply@anthropic.com
+        run: |
+          f="$RUNNER_TEMP/telegram-extra.json"
+          [ -s "$f" ] || exit 0
+          blob=$(git hash-object -w "$f")
+          tree=$(printf '100644 blob %s\ttelegram-extra.json\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" -m "Telegram extra posztok állapota")
+          git push -q -f origin "$commit:refs/heads/telegram-extra-allapot"

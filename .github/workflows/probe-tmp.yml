@@ -2,29 +2,16 @@ name: probe-tmp
 on:
   push:
     branches: [claude/project-thread-z5iaep]
-    paths: ['.github/workflows/probe-tmp.yml']
 permissions:
   contents: read
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: |
-          python3 - <<'PY'
-          import json, urllib.request, time
-          UA={'User-Agent':'Mozilla/5.0 (compatible; CRGGRadar/1.0; +https://crggradar.hu)'}
-          g=lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60))
-          L=g('https://defillama-datasets.llama.fi/emissionsProtocolsList')
-          print(len(L)); print(sorted(L))
-          d=g('https://defillama-datasets.llama.fi/emissions/arbitrum')
-          print(list(d.keys()))
-          for k,v in d.items():
-            if k!='documentedData' and k!='realTimeData': print(k, json.dumps(v)[:1500])
-          dd=d['documentedData']; print(list(dd.keys()))
-          for k,v in dd.items():
-            if k!='data': print('dd',k,json.dumps(v)[:800])
-          md=d.get('metadata') or {}
-          now=time.time()
-          ev=[e for e in (md.get('events') or []) if now-86400*3<e.get('timestamp',0)<now+86400*40]
-          print('EVENTS', json.dumps(ev)[:3000])
-          PY
+          export ALLAPOT=$RUNNER_TEMP/a.json
+          for m in makro fng unlock etf heti; do python3 -I eszkozok/telegram_extra.py $m || echo "HIBA $m"; done
+          MAI=2027-05-06 python3 -I eszkozok/telegram_extra.py ado
+          python3 -I eszkozok/riasztas.py || true
+          cat $ALLAPOT
