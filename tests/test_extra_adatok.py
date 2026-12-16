@@ -24,6 +24,19 @@ class ExtraAdatokTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "CoinGecko"):
                 radar.f_huf()
 
+    def test_piac_csak_a_szukseges_mezoket_tartja_meg(self):
+        sor = {"id": "x", "symbol": "x", "name": "X", "current_price": 2, "market_cap": 3, "market_cap_rank": 1,
+               "total_volume": 4, "price_change_percentage_24h": 1.5, "image": "https://pelda.hu/x.png"}
+        with patch.object(radar, "get", return_value=[sor] * 20 + [{"id": "hibas", "current_price": None}]):
+            lista = radar.f_piac()
+        self.assertEqual(len(lista), 20)
+        self.assertNotIn("image", lista[0])
+
+    def test_piac_hianyos_listanal_hibat_ad(self):
+        with patch.object(radar, "get", return_value=[]):
+            with self.assertRaisesRegex(ValueError, "CoinGecko"):
+                radar.f_piac()
+
     def test_etf_parser_zarojeles_negativ_dollaros_erteket_olvas(self):
         html = """
         <table><tr><td>11 Dec 2026</td><td>1</td><td>2</td><td>3</td><td>($12.3)</td></tr>

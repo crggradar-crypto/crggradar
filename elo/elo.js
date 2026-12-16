@@ -1,12 +1,17 @@
 // CRGG Radar – élő árfolyamok és TOP 20 (kézzel írt fájl, a reggeli újragenerálás nem írja felül).
 // A közzétételkor az eszkozok/utofeldolgozas.py illeszti be a főoldalba, és engedélyezi a CSP-ben a CoinGecko API-t.
-// Ha az API nem érhető el, az oldal a reggeli pillanatképpel marad, a TOP 20 doboz nem jelenik meg,
-// a „Figyelt tokenek” elején lévő állapotsáv (#crgg-live-status) pedig jelzi, hogy az adat nem élő.
+// Körönként egyetlen kérés megy ki: a figyelt tokenek is a TOP 60-as listából jönnek. A választ a böngésző
+// két percig megjegyzi (localStorage), így az újratöltés és a több megnyitott lap nem kér újra.
+// Ha a CoinGecko korlátoz (HTTP 429) vagy nem érhető el, egyre ritkábban próbálkozunk (2, 4, 8, majd 15 perc),
+// és addig a legfrissebb mentett adat látszik: a böngészőé vagy az adat/extra.json „piac” része (naponta négyszer frissül).
+// Öt percnél régebbi adatnál az állapotsáv (#crgg-live-status) és a fejléc is jelzi, hogy az adat nem élő.
 (() => {
   "use strict";
   const API = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&sparkline=true&price_change_percentage=24h";
   const FIGYELT = ["bitcoin", "hyperliquid", "ethereum", "solana", "stellar", "tether-gold"];
-  const IDOKOZ = 90 * 1000; // ingyenes API: látogatónként 2 kérés másfél percenként bőven belefér
+  const PERC = 60 * 1000;
+  const IDOKOZ = 2 * PERC;   // mobilneten sok látogató osztozik egy IP-címen, ezért takarékoskodunk a kérésekkel
+  const ELO_HATAR = 5 * PERC; // ennél régebbi adatot már nem nevezünk élőnek
   // A TOP 20-ból kimarad: stabilcoin, tokenizált valós eszköz (arany, hitel, részvény), csomagolt/stakelt másolat.
   const KIZART_JEL = new Set(["usdt", "usdc", "dai", "usde", "usds", "fdusd", "pyusd", "tusd", "usd1", "bsc-usd", "busd", "usdtb", "rlusd", "usdd", "usd0", "gho", "frax", "lusd", "eurc", "xaut", "paxg", "buidl", "ousg", "usyc"]);
   const KIZART_NEV = /wrapped|staked|bridged|heloc|tokeni[sz]ed|treasury|\bgold\b|\busd\b|dollar|\beuro?\b/i;
@@ -48,9 +53,11 @@
   };
 
   // ---- élő állapotsáv ----
-  const SZIN = { ok: "#39d99a", reszleges: "#e5b95c", hiba: "#ff7777" };
-  let utolsoTop = null, utolsoFigyelt = null;
-  const ido = t => t ? new Date(t).toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Europe/Budapest" }) : "még nincs sikeres frissítés";
+  const SZIN = { ok: "#39d99a", regi: "#e5b95c" };
+  const ido = t => {
+    const z = { timeZone: "Europe/Budapest" }, d = new Date(t), ora = d.toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit", ...z });
+    return d.toLocaleDateString("hu-HU", z) === new Date().toLocaleDateString("hu-HU", z) ? ora : d.toLocaleDateString("hu-HU", { month: "short", day: "numeric", ...z }) + " " + ora;
+  };
   const statusLetrehoz = () => {
     let el = document.getElementById("crgg-live-status");
     if (el) return el;
@@ -62,20 +69,18 @@
     el.setAttribute("role", "status");
     el.setAttribute("aria-live", "polite");
     el.style.cssText = "margin:10px 0;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.6;background:var(--panel,#14231e);border:1px solid var(--line,#294238)";
-    el.textContent = "CoinGecko – élő adatok betöltése…";
+    el.textContent = "Élő árfolyamok betöltése…";
     szekcio.prepend(el);
     return el;
   };
   const allapot = (tipus, uzenet) => {
     const el = statusLetrehoz();
     if (!el) return;
-    const c = SZIN[tipus] || SZIN.hiba;
+    const c = SZIN[tipus] || SZIN.regi;
     el.style.color = c;
     el.style.borderColor = c;
-    el.textContent = uzenet;
+    if (el.textContent !== uzenet) el.textContent = uzenet; // a képernyőolvasó ne ismételje
   };
-  const hibaSzoveg = r => r.status === "rejected" ? String((r.reason && r.reason.message) || r.reason) : "";
-
   // ---- TOP 20 doboz ----
   let doboz = null;
   const dobozt = () => {
@@ -96,7 +101,7 @@
     return doboz;
   };
 
-  const top20 = (lista, ido) => {
+  const top20 = (lista, mikor, elo) => {
     if (!dobozt()) return;
     const r = usdHuf();
     document.getElementById("top20-body").innerHTML = lista.filter(rendes).slice(0, 20).map((c, i) => {
@@ -107,48 +112,105 @@
         `<td class="chg ${ch >= 0 ? "up" : "down"}">${fPct(ch)}</td>` +
         `<td class="num">${fBig(c.marketCap)}</td><td class="num">${fBig(c.totalVolume)}</td></tr>`;
     }).join("");
-    document.getElementById("top20-sub").textContent = "piaci kapitalizáció szerint, stabilcoinok és tokenizált eszközök nélkül · élő, " +
-      new Date(ido).toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Budapest" });
+    document.getElementById("top20-sub").textContent = "piaci kapitalizáció szerint, stabilcoinok és tokenizált eszközök nélkül · " + (elo ? "élő, " : "mentett adat, ") + ido(mikor);
+  };
+
+  // ---- mentett adatok ----
+  const KULCS = "crgg-elo", SZUNET_KULCS = "crgg-elo-szunet";
+  const olvas = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const ir = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* tele van vagy tiltott: anélkül is megy */ } };
+  const ervenyes = a => !!a && typeof a.ido === "number" && a.ido <= Date.now() + PERC && Array.isArray(a.lista) && a.lista.length > 0 &&
+    a.lista.every(c => c && typeof c.id === "string" && typeof c.currentPrice === "number" && isFinite(c.currentPrice));
+
+  // a böngészőben tárolt és a szerveren lévő mentés közül a frissebb
+  const mentett = async () => {
+    const helyi = olvas(KULCS);
+    let szerver = null;
+    try {
+      const v = await fetch("/adat/extra.json", { cache: "no-cache" }), x = v.ok ? await v.json() : null;
+      if (x && Array.isArray(x.piac)) szerver = { ido: (x.frissitve && x.frissitve.piac) || 0, lista: x.piac.map(atalakit) };
+    } catch (e) { /* marad a helyi */ }
+    return [helyi, szerver].filter(ervenyes).sort((a, b) => b.ido - a.ido)[0] || null;
+  };
+
+  // ---- kirajzolás ----
+  let kint = 0; // a képernyőn lévő adat időpontja
+  const pillanatkep = () => { try { return SNAP.ts || 0; } catch (e) { return 0; } };
+  const rajzol = adat => {
+    if (adat.ido > kint) {
+      const elo = Date.now() - adat.ido < ELO_HATAR;
+      top20(adat.lista, adat.ido, elo);
+      if (adat.ido > pillanatkep() && typeof renderMarkets === "function") {
+        const regi = window.__coins || {}, uj = {};
+        adat.lista.forEach(c => { uj[c.id] = c; });
+        // a szerveres mentésben nincs 7 napos görbe: ilyenkor a meglévő marad
+        renderMarkets(FIGYELT.map(id => uj[id] ? { ...uj[id], sparkline7d: uj[id].sparkline7d.length ? uj[id].sparkline7d : (regi[id] && regi[id].sparkline7d) || [] } : regi[id]).filter(Boolean));
+      }
+      kint = adat.ido;
+    }
+  };
+  const jelez = () => {
+    const t = Math.max(kint, pillanatkep()), elo = kint > 0 && Date.now() - kint < ELO_HATAR;
+    if (typeof stamp === "function" && t) stamp(t, elo);
+    const sub = document.getElementById("top20-sub");
+    if (sub && !elo) sub.textContent = sub.textContent.replace("· élő, ", "· mentett adat, ");
+    if (elo) allapot("ok", "● Élő árfolyamok · frissítve: " + ido(kint) + " · forrás: CoinGecko");
+    else allapot("regi", "Az árak most nem élőben frissülnek." + (t ? " Utolsó adat: " + ido(t) + "." : "") + " Automatikusan újrapróbáljuk.");
   };
 
   // ---- frissítés ----
-  let fut = false;
+  const letolt = async () => {
+    const lista = await lekér(API + "&order=market_cap_desc&per_page=60&page=1");
+    const van = new Set(lista.map(c => c.id)), hianyzo = FIGYELT.filter(id => !van.has(id));
+    if (hianyzo.length) lista.push(...await lekér(API + "&ids=" + hianyzo.join(","))); // csak ha kiesett a TOP 60-ból
+    return { ido: Date.now(), lista: lista.map(c => FIGYELT.includes(c.id) ? c : { ...c, sparkline7d: [] }) };
+  };
+
+  let fut = false, idozito = 0;
   const frissit = async () => {
     if (fut || document.hidden) return;
     fut = true;
+    clearTimeout(idozito);
+    let varj = IDOKOZ;
     try {
-      const [top, figy] = await Promise.allSettled([
-        lekér(API + "&order=market_cap_desc&per_page=60&page=1"),
-        lekér(API + "&ids=" + FIGYELT.join(",")),
-      ]);
-      const most = Date.now();
-      if (top.status === "fulfilled") { top20(top.value, most); utolsoTop = most; }
-      if (figy.status === "fulfilled") {
-        if (typeof renderMarkets === "function") {
-          renderMarkets(figy.value);
-          if (typeof stamp === "function") stamp(most, true);
-        }
-        utolsoFigyelt = most;
-      }
-      const topOk = top.status === "fulfilled", figyOk = figy.status === "fulfilled";
-      const hibak = [topOk ? "" : "TOP 20: " + hibaSzoveg(top), figyOk ? "" : "Figyelt tokenek: " + hibaSzoveg(figy)].filter(Boolean).join("; ");
-      if (topOk && figyOk) {
-        allapot("ok", "● CoinGecko – élő adatkapcsolat működik. Utolsó sikeres frissítés: " + ido(most) + ". Automatikus frissítés: 90 másodperc.");
-      } else if (topOk || figyOk) {
-        allapot("reszleges", "⚠ CoinGecko – részleges adatkapcsolat. TOP 20: " + ido(utolsoTop) + ". Figyelt tokenek: " + ido(utolsoFigyelt) + ". Egyes adatok elavultak lehetnek. " + hibak);
+      const tarolt = olvas(KULCS), sz = olvas(SZUNET_KULCS) || {}, most = Date.now();
+      const kor = ervenyes(tarolt) ? most - tarolt.ido : Infinity;
+      const szunetig = Math.min(Number(sz.ig) || 0, most + 15 * PERC); // elállított óra se némítsa el tartósan
+      if (kor < IDOKOZ) {
+        rajzol(tarolt);
+        varj = IDOKOZ - kor;
+      } else if (szunetig > most) {
+        const m = await mentett();
+        if (m) rajzol(m);
+        varj = szunetig - most;
       } else {
-        allapot("hiba", "✖ CoinGecko – az élő adatkapcsolat nem működik. A képernyőn látható korábbi árfolyamok nem tekinthetők élőnek. TOP 20 utolsó sikeres frissítése: " + ido(utolsoTop) + ". Figyelt tokenek: " + ido(utolsoFigyelt) + ". Hiba: " + hibak);
+        try {
+          const uj = await letolt();
+          ir(KULCS, uj);
+          ir(SZUNET_KULCS, null);
+          rajzol(uj);
+        } catch (e) {
+          const n = Math.min((Number(sz.n) || 0) + 1, 4);
+          varj = Math.min(2 ** n, 15) * PERC;
+          ir(SZUNET_KULCS, { n, ig: Date.now() + varj });
+          console.warn("CoinGecko:", (e && e.message) || e);
+          const m = await mentett();
+          if (m) rajzol(m);
+        }
       }
+      jelez();
     } catch (e) {
-      allapot("hiba", "✖ CoinGecko kapcsolati hiba. A korábbi árfolyam nem élő adat. " + ((e && e.message) || e));
+      console.warn("Élő árfolyam:", e);
+    } finally {
+      fut = false;
+      idozito = setTimeout(frissit, Math.max(varj, 5000));
     }
-    fut = false;
   };
 
   const indit = () => {
     statusLetrehoz();
     frissit();
-    setInterval(frissit, IDOKOZ);
+    setInterval(() => { if (!document.hidden && !fut) jelez(); }, PERC); // ha közben elöregszik az adat, a felirat is váltson
     document.addEventListener("visibilitychange", () => { if (!document.hidden) frissit(); });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", indit); else indit();

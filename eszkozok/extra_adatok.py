@@ -16,7 +16,7 @@ HL_COINOK = ['BTC', 'ETH', 'SOL', 'HYPE']
 hibak = []
 ORA = 3600 * 1000
 # Meddig maradhat kint egy rész régi értéke, ha a forrása hibázik (ezredmásodperc).
-MAX_KOR = {'huf': 12 * ORA, 'fng': 48 * ORA, 'btcnet': 12 * ORA, 'hl': 12 * ORA, 'etf': 4 * 24 * ORA, 'naptar': 3 * 24 * ORA}
+MAX_KOR = {'huf': 12 * ORA, 'piac': 12 * ORA, 'fng': 48 * ORA, 'btcnet': 12 * ORA, 'hl': 12 * ORA, 'etf': 4 * 24 * ORA, 'naptar': 3 * 24 * ORA}
 
 
 def get(url, data=None, timeout=40, raw=False):
@@ -59,6 +59,16 @@ def f_huf():
     if not arak:
         raise ValueError('A CoinGecko nem adott vissza használható coinárakat')
     return {'usdhuf': round(usdhuf, 2), 'eurhuf': round(usdhuf / fx['rates']['EUR'], 2), 'fxDatum': fx.get('date'), 'arak': arak}
+
+
+def f_piac():
+    """A 60 legnagyobb kripto mentése: ezt mutatja az elo/elo.js, ha a látogató böngészője nem éri el a CoinGeckót."""
+    d = get('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=60&page=1')
+    mezok = ('id', 'symbol', 'name', 'current_price', 'market_cap', 'market_cap_rank', 'total_volume', 'price_change_percentage_24h')
+    sorok = [{m: c.get(m) for m in mezok} for c in d if isinstance(c, dict) and c.get('id') and c.get('current_price')]
+    if len(sorok) < 20:
+        raise ValueError('A CoinGecko nem adott vissza használható piaci listát')
+    return sorok
 
 
 FNG_HU = {'Extreme Fear': 'Rendkívüli félelem', 'Fear': 'Félelem', 'Neutral': 'Semleges', 'Greed': 'Kapzsiság', 'Extreme Greed': 'Rendkívüli kapzsiság'}
@@ -363,6 +373,7 @@ def main():
         regi = {}
     out = {}
     resz('huf', f_huf, out)
+    resz('piac', f_piac, out)
     resz('fng', f_fng, out)
     resz('btcnet', f_btcnet, out)
     resz('hl', f_hl, out)
