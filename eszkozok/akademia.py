@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import akademia_abrak  # noqa: E402
 import elo_szamok  # noqa: E402
 import fejlec  # noqa: E402
-from akademia_leckek import LECKEK, SZINTEK, ZARO_KERDESEK  # noqa: E402
+from akademia_leckek import ELLENORIZVE, ELLENORIZVE_ALAP, FORRASOK, LECKEK, SZINTEK, ZARO_KERDESEK  # noqa: E402
 
 GYOKER = sys.argv[1] if len(sys.argv) > 1 else '.'
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
@@ -69,6 +69,20 @@ def lab(szkript=None):
 '''
 
 
+HONAPOK = ('január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december')
+
+
+def ellenorizve(slug):
+    return ELLENORIZVE.get(slug, ELLENORIZVE_ALAP)
+
+
+def forras_sor(slug):
+    ev, ho, nap = ellenorizve(slug).split('-')
+    f = FORRASOK[slug]
+    return (f'<p class="forr"><b>Utoljára ellenőrizve: {ev}. {HONAPOK[int(ho) - 1]} {int(nap)}.</b><br>{"Források" if len(f) > 1 else "Forrás"}: '
+            + ' · '.join(f'<a href="{e(u)}" target="_blank" rel="noopener">{e(n)}</a>' for n, u in f) + '</p>\n')
+
+
 def szint_nev(n):
     return f'{n}. szint: {SZINTEK[n][0]}'
 
@@ -86,7 +100,7 @@ def lecke_oldal(i, L):
     url = f'/akademia/{L["slug"]}/'
     leiras = f'CRGG Akadémia, {szint_nev(L["szint"])}. ' + L['tanulsz'][0][0].upper() + L['tanulsz'][0][1:] + ', ' + ', '.join(L['tanulsz'][1:]) + '.'
     ld = {'@context': 'https://schema.org', '@type': 'LearningResource', 'name': L['cim'], 'inLanguage': 'hu',
-          'educationalLevel': SZINTEK[L['szint']][1], 'timeRequired': f'PT{L["perc"]}M', 'isAccessibleForFree': True,
+          'educationalLevel': SZINTEK[L['szint']][1], 'timeRequired': f'PT{L["perc"]}M', 'isAccessibleForFree': True, 'dateModified': ellenorizve(L['slug']),
           'url': 'https://crggradar.hu' + url,
           'isPartOf': {'@type': 'Course', 'name': 'CRGG Akadémia', 'url': 'https://crggradar.hu/akademia/'}}
     o = [fej(f'{L["cim"]} | CRGG Akadémia', leiras, url,
@@ -133,6 +147,7 @@ def lecke_oldal(i, L):
     else:
         o.append(f'<a class="kov gomb" href="/akademia/{kov["slug"]}/">Következő lecke: {e(kov["cim"])} →</a>')
     o.append('</div>\n')
+    o.append(forras_sor(L['slug']))
     o.append('<p class="figy">Ez a lecke oktatási célú, nem befektetési tanács. A kriptoeszközök kockázatosak, csak olyan pénzt tegyél beléjük, amelynek az elvesztését is elbírod.</p>\n</main>\n')
     o.append(lab(L.get('szkript')))
     return ''.join(o)

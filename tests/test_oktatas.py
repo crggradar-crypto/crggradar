@@ -73,6 +73,24 @@ class Abrak(unittest.TestCase):
                 xml.dom.minidom.parseString(a)
 
 
+class Forrasok(unittest.TestCase):
+    def test_minden_leckenek_van_forrasa_es_datuma(self):
+        from datetime import date
+        self.assertEqual(set(al.FORRASOK), {L['slug'] for L in al.LECKEK})
+        self.assertTrue(set(al.ELLENORIZVE) <= set(al.FORRASOK))
+        for d in [al.ELLENORIZVE_ALAP, *al.ELLENORIZVE.values()]:
+            date.fromisoformat(d)
+        for slug, f in al.FORRASOK.items():
+            self.assertTrue(f and all(n and u.startswith('https://') for n, u in f), slug)
+
+    def test_funding_alapertek_nem_tulsuly(self):
+        s = {'deriv': {'totalOpenInterest': {'current': '286.69 B', 'percentage_change_24h': '+8.45%'}}, 'ts': 1}
+        x = lambda f: {'hl': {'piac': {'BTC': {'funding': f}}}, 'frissitve': {'hl': 1}}
+        self.assertIn('nem jelez túlsúlyt', elo_szamok.oi(x(1.25e-05), s, None)[1])
+        self.assertIn('felett', elo_szamok.oi(x(5e-05), s, None)[1])
+        self.assertIn('Negatív', elo_szamok.oi(x(-1e-05), s, None)[1])
+
+
 class EloSzamok(unittest.TestCase):
     def test_minden_lecke_helyorzoje_megvan(self):
         for slug in elo_szamok.LECKE:

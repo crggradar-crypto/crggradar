@@ -372,6 +372,16 @@ def tanulj_javitas(h):
     return h, hiany
 
 
+# ---------- Adózási útmutató: a NAV régi oldalának jelzése ----------
+# A hivatkozott NAV-oldal 2022-es, és még a kétéves veszteségkorlátot írja, ezért ezt a link mellett jelezzük.
+NAV_LINK = 'rel="noopener">NAV: A kriptoügyletek jövedelmének adózása</a>'
+NAV_MEGJ = ' (2022-es oldal: a veszteség kétéves korlátja azóta megszűnt)'
+
+
+def nav_megjegyzes(h):
+    return h.replace(NAV_LINK, NAV_LINK + NAV_MEGJ, 1) if NAV_LINK in h and NAV_MEGJ not in h else h
+
+
 # ---------- Friss számok a leckékben ----------
 def lecke_adatok():
     """(extra.json, SNAP, BTC-szintek); ami nem olvasható, üres, és a hozzá tartozó leckékből kimarad a szám."""
@@ -603,6 +613,7 @@ def main():
                 uj_h, kv = kviz_kerdesek(uj_h)
                 if not kv:
                     print('::warning::kviz: a kérdések helye nem található')
+            uj_h = nav_megjegyzes(uj_h)
             uj_h = kviz_akademia(uj_h, os.path.relpath(ut, GYOKER))
             uj_h, _ = egyseges_fejlec(uj_h, os.path.relpath(ut, GYOKER))
             uj_h, _ = goatcounter(uj_h)

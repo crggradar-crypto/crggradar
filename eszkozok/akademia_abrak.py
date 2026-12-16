@@ -186,8 +186,8 @@ def funding():
     ki = ''
     for y, cim, c, bal in ((6, 'Pozitív funding', 'n', True), (106, 'Negatív funding', 'd', False)):
         ki += t(180, y + 12, cim, c, b=True)
-        ki += doboz(8, y + 24, 112, 50, 'jo' if bal else '') + t(64, y + 46, 'Longok', b=True) + t(64, y + 64, 'ők vannak többen' if bal else 'ők kapják', 'm', m=12)
-        ki += doboz(240, y + 24, 112, 50, '' if bal else 'rossz') + t(296, y + 46, 'Shortok', b=True) + t(296, y + 64, 'ők kapják' if bal else 'ők vannak többen', 'm', m=12)
+        ki += doboz(8, y + 24, 112, 50, 'jo' if bal else '') + t(64, y + 46, 'Longok', b=True) + t(64, y + 64, 'erősebb kereslet' if bal else 'ők kapják', 'm', m=12)
+        ki += doboz(240, y + 24, 112, 50, '' if bal else 'rossz') + t(296, y + 46, 'Shortok', b=True) + t(296, y + 64, 'ők kapják' if bal else 'erősebb kereslet', 'm', m=12)
         ki += (nyil(124, y + 50, 236, y + 50, c) if bal else nyil(236, y + 50, 124, y + 50, c)) + t(180, y + 42, 'fizetnek', 'm')
     return ki
 
@@ -246,7 +246,7 @@ ABRAK = {
     'grafikonolvasas': [('<h2>Mozgóátlag', 'Példagrafikon: az ár a támasz és az ellenállás között mozog, majd letöri a támaszt, amely ezután ellenállásként viselkedik.', tamasz, 210, 'Az ár kétszer is visszafordul a támasznál. Miután letöri, alulról már nem jut vissza fölé (kitalált példa).'),
                         ('<p>Egyetlen jel sosem elég', 'Két grafikon ugyanarról a növekedésről: lineáris skálán a végén kilő, logaritmikus skálán egyenes.', skala, 178, 'Ugyanaz az emelkedés 10-ről 10 000-re. Logaritmikus skálán minden tízszerezés ugyanakkora lépés.')],
     'kockazatkezeles-dca': [('<h2>Mit nem tud a DCA?', 'Oszlopdiagram: 20 millió forintos árnál 0,000500, 16 milliónál 0,000625, 25 milliónál 0,000400 bitcoin jut 10 000 forintért.', dca, 194, 'Ugyanaz a példa rajzban: amikor olcsóbb a bitcoin, ugyanannyi pénzért többet kapsz.')],
-    'open-interest-es-funding': [('<p>A tőzsdék jellemzően néhány', 'Ábra: pozitív fundingnál a longok fizetnek a shortoknak, negatívnál fordítva.', funding, 186, 'Mindig a túlsúlyban lévő oldal fizet a másiknak.')],
+    'open-interest-es-funding': [('<p>A tőzsdék jellemzően néhány', 'Ábra: pozitív fundingnál a longok fizetnek a shortoknak, negatívnál fordítva.', funding, 186, 'Jellemzően az erősebb oldal fizet a másiknak. A kis pozitív érték viszont a szokásos alapállapot.')],
     'felelem-es-kapzsisag-index': [('<p>Érdemes az aznapi', 'Ábra: félkör alakú skála 0-tól 100-ig, a mutató példaként 20-on, a rendkívüli félelem sávjában áll.', ora, 200, 'A skála bal vége a félelem, a jobb a kapzsiság. A mutató állása csak példa.')],
     'balnafigyeles': [('<h2>A korlátai', 'Példaábra: a Csúcsragadozók és az Élesek nettó shortok, a Tömeg nettó long.', balnak, 172, 'Kitalált példa: a nyerő csoportok és a tömeg ellentétes oldalon állnak. Ilyenkor érdemes jobban figyelni.')],
     'btc-forgatokonyvek': [('<h2>„Hol tart most az ár?”', 'Ábra: öt szint egymás alatt: fordulat, pattanás, alap sáv, első és második támasz.', szintek, 220, 'A szintek sorrendje felülről lefelé. A fehér vonal egy kitalált ármozgás.')],

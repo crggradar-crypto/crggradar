@@ -141,7 +141,17 @@ def oi(x, s, sz):
     o = s['deriv']['totalOpenInterest']
     v = szazalek(o['percentage_change_24h'])
     f = x['hl']['piac']['BTC']['funding'] * 100
-    ki = 'Pozitív a funding: a longok fizetnek a shortoknak.' if f > 0 else 'Negatív a funding: a shortok fizetnek a longoknak.' if f < 0 else 'A funding most nulla.'
+    alap = 0.00125  # a Hyperliquid beépített óránkénti alapértéke százalékban: ennyi nyugodt piacon is van
+    if abs(f - alap) < 1e-6:
+        ki = 'A funding most az alapérték: a longok fizetnek, de ez nem jelez túlsúlyt.'
+    elif f > alap:
+        ki = 'A funding az alapérték felett van: a longok fizetnek, erősebb a long oldal kereslete.'
+    elif f > 0:
+        ki = 'A funding pozitív, de az alapérték alatt van: a longok a szokásosnál kevesebbet fizetnek.'
+    elif f < 0:
+        ki = 'Negatív a funding: a shortok fizetnek a longoknak.'
+    else:
+        ki = 'A funding most nulla.'
     return ([('open interest', nagy(rovid(o['current'])), ''), ('24 óra', elojeles(v), ''), ('BTC funding óránként', szam(f, 5) + '%', '')],
             ki + ' (A funding a Hyperliquid adata.)', min(s['ts'], x['frissitve']['hl']), 'CoinMarketCap, Hyperliquid')
 

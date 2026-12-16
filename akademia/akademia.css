@@ -150,3 +150,8 @@ footer{margin-top:36px;font-size:13px;color:var(--muted)}
 .elo-sz dd.jo{color:var(--neon)}.elo-sz dd.rossz{color:var(--down)}
 .elo .elo-o{margin:0 0 4px;font-weight:600}
 .elo .elo-i{margin:0 0 12px;color:var(--muted);font-size:13px}
+
+/* ellenőrzés dátuma és források */
+.forr{margin:28px 0 0;font-size:14px;line-height:1.6;color:var(--muted)}
+.forr b{color:var(--fg);font-weight:600}.forr a{color:var(--muted)}.forr a:hover{color:var(--gold)}
+.forr+.figy{margin-top:14px}

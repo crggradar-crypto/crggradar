@@ -70,7 +70,7 @@ LECKEK = [
 <li><b>Saját (önálló) tárca:</b> a kulcs csak nálad van. Lehet telefonos vagy számítógépes alkalmazás (<i>hot wallet</i>, mindig online), vagy <b>hardvertárca</b> (<i>cold wallet</i>), egy kis eszköz, amelyből a kulcs sosem kerül ki az internetre. Itt viszont te felelsz mindenért: nincs „elfelejtett jelszó” gomb.</li>
 </ul>
 <h2>A helyreállító kód (seed phrase)</h2>
-<p>Saját tárca létrehozásakor kapsz egy 12 vagy 24 szóból álló listát. Ebből bármikor, bármelyik kompatibilis tárcában visszaállítható az összes kulcsod. Vagyis <b>aki ismeri ezt a 12–24 szót, az elviheti a pénzedet</b>.</p>
+<p>Saját tárca létrehozásakor kapsz egy 12–24 szóból álló listát. Ebből bármikor, bármelyik kompatibilis tárcában visszaállítható az összes kulcsod. Vagyis <b>aki ismeri ezt a 12–24 szót, az elviheti a pénzedet</b>.</p>
 <ul>
 <li>Papírra vagy fémlapra írd le, és tartsd biztonságos helyen, akár két példányban, két helyen.</li>
 <li>Soha ne fotózd le, ne tedd felhőbe, e-mailbe vagy jegyzetalkalmazásba.</li>
@@ -156,7 +156,8 @@ LECKEK = [
 <li>Magánszemélyként a kriptóból származó nyereség után <b>15% személyi jövedelemadót</b> fizetsz, szociális hozzájárulási adót nem.</li>
 <li>Adó akkor keletkezik, amikor a kriptót <b>hagyományos pénzre váltod</b>, vagy <b>árut, szolgáltatást veszel</b> vele.</li>
 <li>Kripto–kripto csere (például BTC → ETH) önmagában <b>nem adóköteles</b>, ahogy a tartás és az értéknövekedés sem, amíg nem váltod pénzre.</li>
-<li>Az adóalap egy naptári év összesített eredménye. A veszteséget is érdemes bevallani, mert bizonyos feltételekkel a későbbi évek nyereségéből levonható.</li>
+<li>Az adóalap egy naptári év összesített eredménye. A veszteséget is érdemes bevallani: a 2025-ös adóévtől bármely korábbi, bevallott és még fel nem használt veszteség csökkentheti a kriptoadódat. Egy évben legfeljebb annyival, amennyi az adott és az előző két év kriptoadója.</li>
+<li>Nagyon kicsi, alkalmi bevétel (ügyletenként a minimálbér 10%-áig) mentes lehet, de szigorú feltételekkel.</li>
 <li>A NAV által készített bevallási tervezet a kriptót <b>nem tartalmazza</b>, magadnak kell kiegészítened.</li>
 </ul>
 <h2>Nyilvántartás</h2>
@@ -390,16 +391,16 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
 <h2>Finanszírozási ráta (funding)</h2>
 <p>A kriptós határidős piac nagy része lejárat nélküli (<i>perpetual</i>) szerződés. Hogy az ára ne szakadjon el a valódi (spot) ártól, a long és a short oldal rendszeresen fizet egymásnak:</p>
 <ul>
-<li><b>Pozitív funding:</b> a longok fizetnek a shortoknak. A long oldal túlsúlyban van, a vevők hajlandók felárat fizetni.</li>
-<li><b>Negatív funding:</b> a shortok fizetnek a longoknak. Az esésre fogadók vannak többen.</li>
+<li><b>Pozitív funding:</b> a longok fizetnek a shortoknak. Ha jóval a szokásos szint felett van, erős a long oldal kereslete.</li>
+<li><b>Negatív funding:</b> a shortok fizetnek a longoknak. Az esésre fogadók kereslete az erősebb.</li>
 </ul>
-<p>A tőzsdék jellemzően néhány óránként (a Hyperliquid óránként) számolják el. A kis pozitív funding nyugodt piacon megszokott. A <b>szélsőséges</b> érték azt jelzi, hogy az egyik oldal túlzsúfolt, és ha az ár ellenük fordul, a kényszerzárások felerősíthetik a mozgást.</p>
+<p>A tőzsdék jellemzően néhány óránként (a Hyperliquid óránként) számolják el. A kis pozitív funding nyugodt piacon megszokott: a Hyperliquiden óránként 0,00125% a beépített alapérték, ez önmagában még nem jelez long túlsúlyt. A <b>szélsőséges</b> érték azt jelzi, hogy az egyik oldal túlzsúfolt, és ha az ár ellenük fordul, a kényszerzárások felerősíthetik a mozgást.</p>
 <p>Egyik szám sem jóslat. Azt mutatják meg, mennyire „feszült” a piac, nem azt, hogy merre pattan.</p>''',
         elo=('A főoldal Tőkeáttétel blokkjában látod a mostani open interestet és a finanszírozási rátát.', '/#tokeattetel', 'Open interest és funding'),
         tovabb=[('Útmutató: tőkeáttétel és likvidáció', '/utmutato/tokeattetel-es-likvidacio/')],
         szotar=[('Long és short', 'long-short'), ('Likvidáció', 'likvidacio'), ('Open interest', 'open-interest'), ('Funding', 'funding-rata'), ('Perpetual', 'perpetual')],
         kviz=[
-            ('Pozitív a funding. Ki fizet kinek?', ['A longok a shortoknak', 'A shortok a longoknak', 'A tőzsde mindkét oldalnak'], 0, 'Pozitív fundingnál a long oldal fizet, mert túlsúlyban van.'),
+            ('Pozitív a funding. Ki fizet kinek?', ['A longok a shortoknak', 'A shortok a longoknak', 'A tőzsde mindkét oldalnak'], 0, 'Pozitív fundingnál a long oldal fizet a shortnak, negatívnál fordítva.'),
             ('Az open interest nő, miközben az ár esik. Mire utal ez leggyakrabban?', ['Új pozíciók, gyakran shortok nyílnak', 'A legtöbben zárják a pozíciójukat', 'Sok pozíciót likvidáltak egyszerre'], 0, 'Növekvő OI új pozíciókat jelent; esés közben ez gyakran új shortokat.'),
             ('Mit mér az open interest?', ['A nyitott határidős pozíciók összértékét', 'Az elmúlt 24 óra teljes tőzsdei forgalmát', 'A longok és a shortok számának arányát'], 0, 'Az OI a piacon lévő nyitott pozíciók összértéke.'),
         ]),
@@ -407,7 +408,7 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
         slug='felelem-es-kapzsisag-index', szint=3, cim='Félelem és kapzsiság index: mit mutat, és mit nem', perc=2,
         tanulsz=['miből áll össze a hangulatindex', 'hogyan olvasd a 0–100-as skálát', 'miért nem időzítő eszköz'],
         torzs='''
-<p>A félelem és kapzsiság index egyetlen számba sűríti a kriptopiac hangulatát egy 0-tól 100-ig terjedő skálán. A CRGG főoldala az alternative.me naponta frissülő indexét mutatja.</p>
+<p>A félelem és kapzsiság index egyetlen számba sűríti a piac hangulatát egy 0-tól 100-ig terjedő skálán. A CRGG főoldala az alternative.me naponta frissülő indexét mutatja, amely <b>a bitcoin adataiból</b> készül, az altcoinokat külön nem méri.</p>
 <h2>Miből áll?</h2>
 <p>Több jelet súlyoz össze: az árfolyam-ingadozást, a forgalmat és az ár lendületét, a közösségi média aktivitását, a bitcoin-dominanciát és a keresési trendeket. Nagy esés, nagy ingadozás és menekülés a bitcoinba félelmet jelez; gyors emelkedés és nagy lelkesedés kapzsiságot.</p>
 <h2>Hogyan olvasd?</h2>
@@ -524,7 +525,7 @@ ZARO_KERDESEK = [
     ('elso-vasarlas', 'Mi a spread?', ['A vételi és az eladási ár különbsége', 'A szolgáltató havi számlavezetési díja', 'A tegnapi és a mai záróár különbsége'], 'A spread rejtett díjként is működhet, ezért vásárlás előtt érdemes megnézni.'),
     ('biztonsag-es-csalasok', 'Egy videóban egy híresség kriptobefektetést ajánl. Mi a legvalószínűbb?', ['A videó hamis, és csalás áll mögötte', 'Az ajánlat valódi, de hamarosan lejár', 'Az ajánlat valódi, csak kevesebbet hoz'], 'A csalók gyakran mesterséges intelligenciával készített videókat használnak ismert emberekkel.'),
     ('szabalyozas-es-adozas', 'Melyik esetben keletkezhet adó?', ['Kriptóval fizetsz, és nyereségben vagy', 'Bitcoint ethereumra cserélsz a tőzsdén', 'Megduplázódik a bitcoinod ára, de tartod'], 'Adó pénzre váltáskor vagy vásárláskor keletkezik, a csere és a tartás önmagában nem adóköteles.'),
-    ('szabalyozas-es-adozas', 'Veszteséggel zártad az évet. Miért érdemes bevallani?', ['Később levonható lehet a nyereségedből', 'A NAV azonnal visszatéríti a 15%-át', 'Így a következő évben nem kell adóznod'], 'A bevallott veszteség bizonyos feltételekkel csökkentheti a későbbi évek kriptoadóját.'),
+    ('szabalyozas-es-adozas', 'Veszteséggel zártad az évet. Miért érdemes bevallani?', ['Később csökkentheti a kriptoadódat', 'A NAV azonnal visszatéríti a 15%-át', 'Így a következő évben nem kell adóznod'], 'A bevallott veszteség bizonyos feltételekkel csökkentheti a későbbi évek kriptoadóját.'),
     ('ethereum', 'Hibás egy okosszerződés kódja, és elviszik belőle a pénzt. Ki fordítja ezt vissza?', ['Jellemzően senki, a tranzakció végleges', 'A tárca gyártója, ha időben szólsz neki', 'A validátorok, kérésre 24 órán belül'], 'Nincs bank vagy ügyfélszolgálat, amelyik visszafordítaná a tranzakciót.'),
     ('ethereum', 'Mire figyelj, ha második rétegű (layer 2) hálózaton utalsz?', ['Arra, hogy a jó hálózatot válaszd ki', 'Arra, hogy csak munkanapon indítsd el', 'Arra, hogy előbb bitcoinra válts át'], 'Ami rossz hálózatra megy, azt sokszor nem lehet visszahozni.'),
     ('altcoinok-stablecoinok-rwa', 'Mit okozhat egy nagy token-feloldás?', ['Eladói nyomást, mert több token kerül piacra', 'Vételi nyomást, mert kevesebb token marad', 'Semmit, mert a feloldott token nem adható el'], 'A frissen felszabadult tokenek egy részét a tulajdonosaik eladhatják.'),
@@ -550,3 +551,28 @@ ZARO_KERDESEK = [
     ('makronaptar', 'Az inflációs adat pontosan a várt értéket hozta. Mi a legvalószínűbb?', ['Nincs nagy mozgás, mert már be volt árazva', 'Nagy emelkedés, mert a várt szám jó hír', 'Nagy esés, mert elmaradt a meglepetés'], 'A piac leginkább a meglepetésre reagál, a várt érték már benne van az árban.'),
     ('makronaptar', 'Miért különösen kockázatos tőkeáttétellel kereskedni egy Fed-döntés perceiben?', ['Nagy kilengések és likvidációk jöhetnek', 'A kriptotőzsdék ilyenkor zárva tartanak', 'A letétet ilyenkor kötelező megduplázni'], 'Egy pillanatnyi kilengés is elég a likvidációhoz, akkor is, ha az irányt eltaláltad.'),
 ]
+
+# Források és az utolsó ellenőrzés napja. A dátumot csak akkor írd át, ha a lecke állításait tényleg összevetetted a forrásokkal.
+ELLENORIZVE = {}  # lecke -> 'ÉÉÉÉ-HH-NN', ha eltér az alábbitól
+ELLENORIZVE_ALAP = '2026-12-17'
+FORRASOK = {
+    'mi-a-bitcoin': [('Blockstream: miért korlátos a bitcoin mennyisége (angol)', 'https://help.blockstream.com/education/economics/bitcoin-economics/why-is-the-bitcoin-supply-limited')],
+    'blokklanc': [('Bitcoin fejlesztői útmutató: Block Chain (angol)', 'https://developer.bitcoin.org/devguide/block_chain.html')],
+    'tarcak-es-seed-phrase': [('Ledger Academy: helyreállító kód (angol)', 'https://www.ledger.com/academy/crypto/whats-a-secret-recovery-phrase'), ('Trezor: tárcamentés (angol)', 'https://trezor.io/guides/backups-recovery/general-standards/how-to-use-a-wallet-backup')],
+    'elso-vasarlas': [('ESMA: a MiCA átmeneti időszakának vége (angol)', 'https://www.esma.europa.eu/sites/default/files/2026-04/ESMA75-113276571-1679_Statement_on_the_end_of_transitional_periods_under_MiCA.pdf')],
+    'biztonsag-es-csalasok': [('Európai felügyeletek: kriptocsalások és átverések (magyar)', 'https://www.esma.europa.eu/sites/default/files/2026-01/Factsheet_on_crypto_fraud_and_scams_HU.pdf'), ('KiberPajzs', 'https://kiberpajzs.hu/')],
+    'szabalyozas-es-adozas': [('Nemzeti Jogszabálytár: 2026. évi XXXVIII. törvény', 'https://njt.jog.gov.hu/jogszabaly/2026-38-00-00'), ('Adóvilág: a 25SZJA bevallás változásai', 'https://adovilag.hu/2026/04/16/a-25szja-bevallas-fobb-valtozasai/'), ('NAV-tájékoztató (2022-es, a veszteség szabálya azóta változott)', 'https://nav.gov.hu/ado/szja/a-kriptougyletek-jovedelmenek-adozasa')],
+    'ethereum': [('ethereum.org: The Merge (angol)', 'https://ethereum.org/roadmap/merge/')],
+    'altcoinok-stablecoinok-rwa': [('Richmond Fed: miért omlott össze a Terra (angol)', 'https://richmondfed.org/publications/research/economic_brief/2022/eb_22-24')],
+    'defi': [('ethereum.org: DeFi (angol)', 'https://ethereum.org/defi/'), ('ethereum.org: engedélyek visszavonása (angol)', 'https://ethereum.org/guides/how-to-revoke-token-access/')],
+    'piaci-ciklusok': [('Blockstream: kibocsátás és felezés (angol)', 'https://help.blockstream.com/education/economics/bitcoin-economics/why-is-the-bitcoin-supply-limited')],
+    'etf-intezmenyi-penz': [('SEC: a spot bitcoin ETF-ek engedélyezése (angol)', 'https://www.sec.gov/news/statement/gensler-statement-spot-bitcoin-011023'), ('Nasdaq: az ethereum ETF-ek indulása (angol)', 'https://www.nasdaq.com/articles/spot-ether-etfs-make-us-debut')],
+    'grafikonolvasas': [('StockCharts: támasz és ellenállás (angol)', 'https://chartschool.stockcharts.com/table-of-contents/chart-analysis/support-and-resistance')],
+    'kockazatkezeles-dca': [('Fidelity: rendszeres vásárlás (angol)', 'https://fidelity.com/learning-center/trading-investing/dollar-cost-averaging')],
+    'long-short-tokeattetel': [('Investor.gov: a tőkeáttétel kockázatai (angol)', 'https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/leveraged-investing-strategies-know-risks-using-these-advanced-investment-tools')],
+    'open-interest-es-funding': [('Hyperliquid dokumentáció: funding (angol)', 'https://hyperliquid.gitbook.io/hyperliquid-docs/trading/funding')],
+    'felelem-es-kapzsisag-index': [('alternative.me: az index összetevői (angol)', 'https://alternative.me/crypto/fear-and-greed-index/')],
+    'balnafigyeles': [('Hyperliquid dokumentáció (angol)', 'https://hyperliquid.gitbook.io/hyperliquid-docs')],
+    'btc-forgatokonyvek': [('A CRGG Radar saját számítása a CoinGecko áraiból', 'https://www.coingecko.com/hu')],
+    'makronaptar': [('Federal Reserve: az ülések naptára (angol)', 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm')],
+}
