@@ -10,6 +10,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, 'eszkozok'))
 import akademia_abrak  # noqa: E402
 import akademia_leckek as al  # noqa: E402
+import elo_szamok  # noqa: E402
 import szotar  # noqa: E402
 import utofeldolgozas as u  # noqa: E402
 
@@ -70,6 +71,33 @@ class Abrak(unittest.TestCase):
             self.assertEqual(len(abrak), len(lista), slug)
             for a in abrak:
                 xml.dom.minidom.parseString(a)
+
+
+class EloSzamok(unittest.TestCase):
+    def test_minden_lecke_helyorzoje_megvan(self):
+        for slug in elo_szamok.LECKE:
+            with open(os.path.join(REPO, 'akademia', slug, 'index.html'), encoding='utf-8') as f:
+                self.assertEqual(f.read().count(elo_szamok.HELY.format(slug)), 1, slug)
+
+    def test_hianyzo_vagy_regi_adatnal_nincs_szam(self):
+        for slug in elo_szamok.LECKE:
+            self.assertEqual(elo_szamok.doboz(slug, {}, {}, None), '')
+        arak = {'bitcoin': {'usd': 43856, 'huf': 15087786, 'chg24': -2.58}}
+        regi = {'huf': {'arak': arak}, 'frissitve': {'huf': 1700000000000}}
+        self.assertEqual(elo_szamok.doboz('mi-a-bitcoin', regi, {}, None), '')
+
+    def test_szamok_magyarul(self):
+        import time
+        arak = {'bitcoin': {'usd': 43856, 'huf': 15087786, 'chg24': -2.58}}
+        d = elo_szamok.doboz('mi-a-bitcoin', {'huf': {'arak': arak}, 'frissitve': {'huf': time.time() * 1000}}, {}, None)
+        for s in ('$43\u00a0856', '15,09\u00a0millió Ft', '−2,58%'):
+            self.assertIn(s, d)
+
+    def test_etf_nyitott_nap_kimarad(self):
+        n = [{'nap': f'2026-12-{i}', 'millio': v} for i, v in (('10', 5.0), ('11', -1.0), ('14', -2.0), ('15', 0.0))]
+        elemek, olvasat, _, _ = elo_szamok.etf({'etf': {'napok': n}, 'frissitve': {'etf': 1}}, {}, None)
+        self.assertEqual(elemek[0][0], 'dec. 14.')
+        self.assertIn('a 2. egymást', olvasat)
 
 
 class NagyKviz(unittest.TestCase):

@@ -325,7 +325,7 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
 Átlagos vételár: kb. <b>19,67 millió Ft/BTC</b>, ami alacsonyabb a három ár egyszerű átlagánál (20,33 millió).</div>
 <h2>Mit nem tud a DCA?</h2>
 <p>Nem véd a veszteség ellen: ha az ár tartósan esik, a DCA-val is veszítesz. Nem garantál jobb eredményt, mint az egyszeri vétel. Amit ad: fegyelmet, és megszabadít attól, hogy a „tökéletes pillanatot” kelljen kitalálnod. Figyelj a díjakra is: nagyon kis, sűrű vásárlásoknál a díj aránya magas lehet.</p>''',
-        elo=None,
+        elo=('A DCA figyelő valódi árakkal mutatja meg, mi lett volna egy rendszeres vásárlás eredménye.', '/dca/', 'DCA figyelő'),
         tovabb=[('Mennyit tudsz? Kvíz', '/kviz/')],
         szotar=[('FOMO', 'fomo'), ('HODL', 'hodl'), ('Tőkeáttétel', 'tokeattetel'), ('DCA', 'dca'), ('Volatilitás', 'volatilitas')],
         kviz=[

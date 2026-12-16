@@ -8,6 +8,7 @@ import base64, hashlib, json, os, re, sys
 # A python3 -I kapcsoló miatt a szkript mappája nincs az import-útvonalon, ezért kézzel tesszük hozzá.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import akademia_leckek  # noqa: E402  (a leckék és kvízkérdések)
+import elo_szamok  # noqa: E402  (friss számok a leckékben)
 import fejlec  # noqa: E402  (közös menü, eszkozok/fejlec.py)
 import szotar  # noqa: E402  (a szótár listája, eszkozok/szotar.py)
 
@@ -370,6 +371,25 @@ def tanulj_javitas(h):
     return h, hiany
 
 
+# ---------- Friss számok a leckékben ----------
+def lecke_adatok():
+    """(extra.json, SNAP, BTC-szintek); ami nem olvasható, üres, és a hozzá tartozó leckékből kimarad a szám."""
+    extra, snap, szint = {}, {}, None
+    try:
+        with open(os.path.join(GYOKER, 'adat', 'extra.json'), encoding='utf-8') as f:
+            extra = json.load(f)
+    except Exception as ex:
+        print('::warning::leckék számai: az extra.json nem olvasható:', ex)
+    try:
+        with open(os.path.join(GYOKER, 'index.html'), encoding='utf-8') as f:
+            snap = json.loads(re.search(r'const SNAP = (\{.*?\});\n', f.read()).group(1))
+        szint = szintek([float(x) for x in snap['btc']['prices'] if x],
+                        next(float(c['currentPrice']) for c in snap['markets'] if c.get('id') == 'bitcoin'))
+    except Exception as ex:
+        print('::warning::leckék számai: a SNAP nem olvasható:', ex)
+    return extra, snap, szint
+
+
 # ---------- Kvíz: kiegyensúlyozott kérdések ----------
 # A sablonba írt 26 kérdésnél a jó válasz szinte mindig a leghosszabb volt, és sosem az utolsó, így tudás nélkül is ki lehetett
 # találni. Helyettük az Akadémia leckéinek kérdéseit adjuk, szintenként 4 + 3 + 3 darabot, kevert válaszsorrenddel.
@@ -521,6 +541,7 @@ def main():
         print('szótárlista:', szotar.csak_lista(GYOKER), 'fogalom')
     except Exception as ex:  # a közzététel emiatt ne álljon le
         print('::warning::a szótárlista nem épült újra:', ex)
+    adatok = lecke_adatok()
     for mappa, _, fajlok in os.walk(GYOKER):
         for nev in fajlok:
             if not nev.endswith('.html'):
@@ -568,6 +589,11 @@ def main():
                 uj_h, hiany = tanulj_javitas(uj_h)
                 for x in hiany:
                     print('::warning::tanulj: nem található a javítandó szöveg:', x)
+            m_lecke = re.fullmatch(r'akademia/([a-z0-9-]+)/index\.html', os.path.relpath(ut, GYOKER).replace(os.sep, '/'))
+            if m_lecke and m_lecke.group(1) in elo_szamok.LECKE:
+                uj_h, van = elo_szamok.beilleszt(uj_h, m_lecke.group(1), *adatok)
+                if not van:
+                    print('friss szám nélkül:', m_lecke.group(1))
             if os.path.relpath(ut, GYOKER) == os.path.join('kviz', 'index.html'):
                 uj_h, kv = kviz_kerdesek(uj_h)
                 if not kv:

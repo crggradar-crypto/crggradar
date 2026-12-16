@@ -6,6 +6,7 @@ import hashlib, html, json, os, random, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import akademia_abrak  # noqa: E402
+import elo_szamok  # noqa: E402
 import fejlec  # noqa: E402
 from akademia_leckek import LECKEK, SZINTEK, ZARO_KERDESEK  # noqa: E402
 
@@ -101,7 +102,8 @@ def lecke_oldal(i, L):
     if L.get('elo'):
         szoveg, href, cim = L['elo']
         o.append(f'<div class="elo"><div class="elo-c"><span class="pont" aria-hidden="true"></span>Nézd meg élőben</div>'
-                 f'<p>{e(szoveg)}</p><a class="gomb" href="{href}">{e(cim)} a főoldalon →</a></div>\n')
+                 + (elo_szamok.HELY.format(L['slug']) if L['slug'] in elo_szamok.LECKE else '') +
+                 f'<p>{e(szoveg)}</p><a class="gomb" href="{href}">{e(cim)}{" a főoldalon" if href.startswith("/#") else ""} →</a></div>\n')
     if L.get('tovabb'):
         o.append('<h2>Olvass tovább</h2><ul class="tovabb">' + ''.join(f'<li><a href="{h}">{e(c)}</a></li>' for c, h in L['tovabb']) + '</ul>\n')
     # mini kvíz: JavaScript nélkül a „Megoldás” lenyitható, szkripttel a válaszok kattinthatók
