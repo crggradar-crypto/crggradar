@@ -62,4 +62,5 @@
   <url><loc>https://crggradar.hu/szotar/fomo/</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://crggradar.hu/szotar/seed-phrase/</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://crggradar.hu/szotar/dominancia/</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://crggradar.hu/adatvedelem/</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>
