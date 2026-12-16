@@ -8,6 +8,7 @@ import unittest
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, 'eszkozok'))
+import akademia_abrak  # noqa: E402
 import akademia_leckek as al  # noqa: E402
 import szotar  # noqa: E402
 import utofeldolgozas as u  # noqa: E402
@@ -57,6 +58,18 @@ class Kviz(unittest.TestCase):
                 h = u.kviz_akademia(f.read(), rel)
             self.assertIn(f'/akademia/#szint-{sz}"', h)
             self.assertNotIn('útmutatóin', h)
+
+
+class Abrak(unittest.TestCase):
+    def test_minden_abra_a_helyere_kerul_es_ervenyes(self):
+        import xml.dom.minidom
+        torzs = {L['slug']: L['torzs'] for L in al.LECKEK}
+        for slug, lista in akademia_abrak.ABRAK.items():
+            h = akademia_abrak.beszur(slug, torzs[slug])
+            abrak = re.findall(r'<figure class="abra">.*?</figure>', h, re.S)
+            self.assertEqual(len(abrak), len(lista), slug)
+            for a in abrak:
+                xml.dom.minidom.parseString(a)
 
 
 class NagyKviz(unittest.TestCase):

@@ -129,3 +129,14 @@ footer{margin-top:36px;font-size:13px;color:var(--muted)}
 .ta.kiutve #ta-uzenet{color:var(--down)}
 .ta .m{margin:0;font-size:13px}.ta h3+.m{margin-bottom:12px;font-size:15px}
 @media (max-width:520px){.ta-er{grid-template-columns:1fr}.ta-er div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ta-er dd{margin:0;text-align:right;white-space:nowrap}}
+
+/* ábrák a leckékben */
+.abra{margin:22px auto;max-width:520px;padding:14px 14px 10px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.abra svg{display:block;width:100%;height:auto;overflow:visible}
+.abra text{fill:var(--fg);font-family:"IBM Plex Sans",system-ui,sans-serif}
+.abra text.mt{fill:var(--muted)}.abra text.g{fill:var(--gold)}.abra text.n{fill:var(--neon)}.abra text.d{fill:var(--down)}
+.abra .db{fill:var(--panel2);stroke:var(--line);stroke-width:1.5}
+.abra .db.jo{stroke:var(--neon)}.abra .db.arany,.abra .db.fig{stroke:var(--gold)}.abra .db.rossz{stroke:var(--down)}
+.abra .v-m{stroke:var(--muted)}.abra .v-g{stroke:var(--gold)}.abra .v-n{stroke:var(--neon)}.abra .v-d{stroke:var(--down)}.abra .v-f{stroke:var(--fg)}
+.abra .f-m{fill:var(--muted)}.abra .f-g{fill:var(--gold)}.abra .f-n{fill:var(--neon)}.abra .f-d{fill:var(--down)}.abra .f-f{fill:var(--fg)}
+.abra figcaption{color:var(--muted);font-size:14px;line-height:1.5;margin-top:10px;border-top:1px solid var(--line);padding-top:8px}

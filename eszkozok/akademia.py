@@ -5,6 +5,7 @@
 import hashlib, html, json, os, random, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import akademia_abrak  # noqa: E402
 import fejlec  # noqa: E402
 from akademia_leckek import LECKEK, SZINTEK, ZARO_KERDESEK  # noqa: E402
 
@@ -96,7 +97,7 @@ def lecke_oldal(i, L):
              f'{L["perc"]} perc kvízzel együtt · {i + 1}/{n}. lecke <span class="kesz-jel" hidden>✓ Elvégezve</span></p>\n'
              f'<h1>{e(L["cim"])}</h1>\n')
     o.append('<div class="tanulsz"><b>Ebben a leckében megtanulod:</b><ul>' + ''.join(f'<li>{e(t)}</li>' for t in L['tanulsz']) + '</ul></div>\n')
-    o.append(L['torzs'].strip() + '\n')
+    o.append(akademia_abrak.beszur(L['slug'], L['torzs'].strip()) + '\n')
     if L.get('elo'):
         szoveg, href, cim = L['elo']
         o.append(f'<div class="elo"><div class="elo-c"><span class="pont" aria-hidden="true"></span>Nézd meg élőben</div>'
