@@ -64,6 +64,11 @@ def nap_hu(d, hosszu=True):
     return f'{HO[d.month - 1]} {d.day}.' if hosszu else f'{HO_R[d.month - 1]} {d.day}.'
 
 
+def idoszak(a, b):
+    """december 14–18. / december 28. – január 1."""
+    return f'{HO[a.month - 1]} {a.day}–{b.day}.' if a.month == b.month else f'{nap_hu(a)} – {nap_hu(b)}'
+
+
 def lecke(slug):
     L = next((x for x in LECKEK if x['slug'] == slug), None)
     return f'<a href="{ALAP}/akademia/{slug}/">{e(L["cim"]) if L else "CRGG Akadémia"}</a>'
@@ -155,8 +160,7 @@ def makro(a):
           if v['ido'].date() >= ma]
     hetfo = ma - dt.timedelta(days=ma.weekday())
     pentek = hetfo + dt.timedelta(days=4)
-    cim = f'📅 <b>Heti makrónaptár – {nap_hu(hetfo)}–{pentek.day}.</b>' if hetfo.month == pentek.month else \
-        f'📅 <b>Heti makrónaptár – {nap_hu(hetfo)} – {nap_hu(pentek)}</b>'
+    cim = f'📅 <b>Heti makrónaptár – {idoszak(hetfo, pentek)}</b>'
     if not ev:
         szoveg = (cim + '\n\nEzen a héten nincs kiemelt amerikai gazdasági adat vagy kamatdöntés a naptárban. '
                   'Ilyenkor a kriptopiacot inkább a saját hírei (ETF-áramlás, szabályozás, nagy szereplők) mozgatják.\n\n'
@@ -215,18 +219,12 @@ UNLOCK_MIN_PCT = 1.0         # a forgalomban lévő mennyiség legalább ennyi %
 
 def unlock(a):
     most = time.time()
-    lista = set(get('https://defillama-datasets.llama.fi/emissionsProtocolsList'))
-    hianyzo = [s for s in UNLOCK_COINOK if s not in lista]
-    if hianyzo:
-        print('Nincs DefiLlama-adat:', ', '.join(hianyzo))
-    jeloltek = []
+    jeloltek, hianyzo = [], []
     for slug, (tic, cg) in UNLOCK_COINOK.items():
-        if slug not in lista:
-            continue
         try:
             d = get(f'https://defillama-datasets.llama.fi/emissions/{slug}', timeout=60)
         except Exception as ex:
-            print(slug, 'hiba:', type(ex).__name__); continue
+            hianyzo.append(f'{slug} ({type(ex).__name__})'); continue
         napok = {}
         for ev in (d.get('metadata') or {}).get('events') or []:
             ts = ev.get('timestamp') or 0
@@ -243,6 +241,8 @@ def unlock(a):
             kulcs = f'{slug}:{nap}'
             if kulcs not in a.get('unlock', {}):
                 jeloltek.append(dict(n, slug=slug, tic=tic, cg=cg, nap=nap, kulcs=kulcs))
+    if hianyzo:
+        print('Nincs DefiLlama-adat:', ', '.join(hianyzo))
     if not jeloltek:
         print('Nincs közelgő unlock a figyelt coinoknál.'); return
     arak = {c['id']: c for c in get('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=' +
@@ -370,6 +370,11 @@ def etf(a):
         eth = etf_sorok('https://farside.co.uk/ethereum-etf-flow-all-data/')
     except Exception as ex:
         print('ETH ETF hiba:', ex); eth = []
+    # A Farside a folyó napot már előre, nullákkal kiírja: csak a mainál korábbi, nem nulla napot posztoljuk.
+    btc = [x for x in btc if dt.date.fromisoformat(x['nap']) < mai_nap()]
+    eth = [x for x in eth if dt.date.fromisoformat(x['nap']) < mai_nap()]
+    if not btc or btc[-1]['millio'] == 0:
+        print('Az előző kereskedési napra még nincs teljes adat.'); return
     nap = btc[-1]['nap']
     if a.get('etf_nap') and a['etf_nap'] >= nap:
         print('Ezt a napot már kiküldtük:', nap); return
@@ -425,8 +430,7 @@ def heti(a):
     nyer = [f'🟢 {e(c["symbol"].upper())} {elojel(ch(c))}%' for c in reversed(coinok[-3:]) if ch(c) > 0]
     veszt = [f'🔴 {e(c["symbol"].upper())} {elojel(ch(c))}%' for c in coinok[:3] if ch(c) < 0]
     hetfo = ma - dt.timedelta(days=ma.weekday())
-    cim = (f'📊 <b>Heti összefoglaló – {nap_hu(hetfo)}–{ma.day}.</b>' if hetfo.month == ma.month else
-           f'📊 <b>Heti összefoglaló – {nap_hu(hetfo)} – {nap_hu(ma)}</b>')
+    cim = f'📊 <b>Heti összefoglaló – {idoszak(hetfo, ma)}</b>'
     reszek = [cim, '\n'.join(sorok)]
     if nyer:
         reszek.append('<b>A hét nyertesei</b> (top 100):\n' + '\n'.join(nyer))
