@@ -150,6 +150,9 @@
     }
   };
   const jelez = () => {
+    // a „Bitcoin forintban” doboz is a kint lévő árral egyezzen (a főoldal csak betöltéskor írja ki)
+    const hufBtc = document.getElementById("huf-btc"), btc = window.__coins && window.__coins.bitcoin, r = usdHuf();
+    if (hufBtc && btc && r) hufBtc.textContent = fFt(btc.currentPrice * r);
     const t = Math.max(kint, pillanatkep()), elo = kint > 0 && Date.now() - kint < ELO_HATAR;
     if (typeof stamp === "function" && t) stamp(t, elo);
     const sub = document.getElementById("top20-sub");
@@ -209,7 +212,7 @@
 
   const indit = () => {
     statusLetrehoz();
-    frissit();
+    frissit().then(() => setTimeout(jelez, 1500)); // az extra.json (forintárfolyam) később is megérkezhet
     setInterval(() => { if (!document.hidden && !fut) jelez(); }, PERC); // ha közben elöregszik az adat, a felirat is váltson
     document.addEventListener("visibilitychange", () => { if (!document.hidden) frissit(); });
   };
