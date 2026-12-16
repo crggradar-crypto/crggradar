@@ -13,6 +13,7 @@ Magyar nyelvű kriptopiaci elemző és oktató oldal: árfolyamok, BTC-szintek, 
 | `adat/dca.json` – a `/dca/` oldal 12 tokenjének egyéves napi árai | `.github/workflows/adatok.yml` → `eszkozok/dca_adatok.py` | Naponta négyszer |
 | Telegram-riasztás kiugró mozgásnál | `.github/workflows/riasztas.yml` → `eszkozok/riasztas.py` (állapot: `adat/riasztas.json`) | Óránként ellenőriz |
 | Napi Telegram-poszt | `.github/workflows/telegram.yml` | Új napi elemzés feltöltésekor |
+| Bálnariasztás (Hyperliquid-bálnák, nagy BTC/ETH-utalások, stablecoin-kibocsátás, likvidációs hullámok) | `.github/workflows/balnariasztas.yml` → `eszkozok/balnariasztas.py` (állapot: a `balnariasztas-allapot` ágon) | 10 percenként, óránként max. 3 poszt |
 | Közzététel | `.github/workflows/pages.yml` | Minden push és minden sikeres adatfrissítés után |
 
 **Fontos:** a generált oldalakat (főoldal, `/tanulj/`, napi lapok, forintos aloldalak) **ne itt szerkeszd**, mert a következő reggeli frissítés felülírja őket. A kinézetet és a működést a projekt `tpl.html` / `build_site.py` fájljában kell módosítani. A kézzel írt oldalak (`/szotar/`, `/utmutato/`, `/kviz/`, `/szabalyozas/`) itt szerkeszthetők.
