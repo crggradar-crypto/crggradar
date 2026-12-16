@@ -10,18 +10,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          UA='Mozilla/5.0 (compatible; CRGGRadar/1.0; +https://crggradar.hu)'
-          for u in \
-            https://api.llama.fi/emissions \
-            https://defillama-datasets.llama.fi/emissionsProtocolsList \
-            https://api.llama.fi/emission/arbitrum \
-            https://defillama-datasets.llama.fi/emissions/arbitrum \
-            https://farside.co.uk/ethereum-etf-flow-all-data/ \
-            'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&per_page=100&price_change_percentage=7d' \
-            https://nfs.faireconomy.media/ff_calendar_thisweek.json \
-            https://api.cryptorank.io/v0/token-unlock-dashboard \
-            https://token.unlocks.app/api/v2/token-unlocks \
-            https://dropstab.com/vesting \
-            ; do
-            echo "=== $u"; curl -sS -m 40 -A "$UA" -w '\nHTTP %{http_code} %{size_download}B\n' "$u" -o out.bin; head -c 600 out.bin; echo
-          done
+          python3 - <<'PY'
+          import json, urllib.request, time
+          UA={'User-Agent':'Mozilla/5.0 (compatible; CRGGRadar/1.0; +https://crggradar.hu)'}
+          g=lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60))
+          L=g('https://defillama-datasets.llama.fi/emissionsProtocolsList')
+          print(len(L)); print(sorted(L))
+          d=g('https://defillama-datasets.llama.fi/emissions/arbitrum')
+          print(list(d.keys()))
+          for k,v in d.items():
+            if k!='documentedData' and k!='realTimeData': print(k, json.dumps(v)[:1500])
+          dd=d['documentedData']; print(list(dd.keys()))
+          for k,v in dd.items():
+            if k!='data': print('dd',k,json.dumps(v)[:800])
+          md=d.get('metadata') or {}
+          now=time.time()
+          ev=[e for e in (md.get('events') or []) if now-86400*3<e.get('timestamp',0)<now+86400*40]
+          print('EVENTS', json.dumps(ev)[:3000])
+          PY
