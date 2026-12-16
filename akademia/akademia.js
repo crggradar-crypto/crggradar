@@ -131,7 +131,10 @@
       return x;
     };
     var indit = function () {
-      var kerdesek = keveres(osszes).slice(0, 8);
+      // 5 új kérdés és 3 a leckék mini kvízeiből, hogy ne lehessen csupán emlékezetből kitölteni
+      var uj = keveres(osszes.filter(function (k) { return k.u; })).slice(0, 5);
+      var regi = keveres(osszes.filter(function (k) { return !k.u; })).slice(0, 8 - uj.length);
+      var kerdesek = keveres(uj.concat(regi));
       var jo = 0, kesz = 0;
       doboz.innerHTML = '';
       doboz.hidden = false;
@@ -175,7 +178,7 @@
       ered.hidden = false;
       var siker = jo >= atmeno;
       ered.querySelector('.eredm-c').textContent = siker
-        ? jo + '/' + n + ' helyes válasz. Gratulálunk, megszerezted a ' + szint + '. szint jelvényét!'
+        ? jo + '/' + n + ' helyes válasz. Gratulálunk, megszerezted ' + (szint === '1' ? 'az ' : 'a ') + szint + '. szint jelvényét!'
         : jo + '/' + n + ' helyes válasz. A jelvényhez legalább ' + atmeno + ' kell. Nézd át a pirossal jelölt leckéket, és próbáld újra!';
       ered.querySelector('.siker').hidden = !siker;
       if (siker) {

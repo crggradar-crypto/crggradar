@@ -6,7 +6,7 @@ import hashlib, html, json, os, random, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fejlec  # noqa: E402
-from akademia_leckek import LECKEK, SZINTEK  # noqa: E402
+from akademia_leckek import LECKEK, SZINTEK, ZARO_KERDESEK  # noqa: E402
 
 GYOKER = sys.argv[1] if len(sys.argv) > 1 else '.'
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
@@ -126,7 +126,7 @@ def lecke_oldal(i, L):
     o.append(f'<a class="elozo" href="/akademia/{elozo["slug"]}/">← {e(elozo["cim"])}</a>' if elozo else '<a class="elozo" href="/akademia/">← Akadémia</a>')
     o.append('<button type="button" class="gomb kesz" hidden>Késznek jelölöm</button>')
     if not kov or kov['szint'] != L['szint']:
-        o.append(f'<a class="kov gomb" href="/akademia/szintzaro-{L["szint"]}/">Következő: a {L["szint"]}. szint záró kvíze →</a>')
+        o.append(f'<a class="kov gomb" href="/akademia/szintzaro-{L["szint"]}/">Következő: {"az" if L["szint"] == 1 else "a"} {L["szint"]}. szint záró kvíze →</a>')
     else:
         o.append(f'<a class="kov gomb" href="/akademia/{kov["slug"]}/">Következő lecke: {e(kov["cim"])} →</a>')
     o.append('</div>\n')
@@ -207,6 +207,8 @@ def szintzaro_oldal(sz):
     lista = [L for L in LECKEK if L['szint'] == sz]
     kovetkezo = next((L for L in LECKEK if L['szint'] == sz + 1), None)
     kerdesek = [{'q': q, 'a': v, 'j': j, 'm': m, 'l': L['slug'], 'c': L['cim']} for L in lista for (q, v, j, m) in L['kviz']]
+    cimek = {L['slug']: L['cim'] for L in lista}
+    kerdesek += [{'q': q, 'a': v, 'j': 0, 'm': m, 'l': s, 'c': cimek[s], 'u': 1} for (s, q, v, m) in ZARO_KERDESEK if s in cimek]  # u: új, a leckékben nem szerepel
     url = f'/akademia/szintzaro-{sz}/'
     o = [fej(f'{sz}. szint záró kvíze: {nev} | CRGG Akadémia',
              f'Teszteld a tudásod: a CRGG Akadémia {sz}. szintjének ({nev}) záró kvíze. 8 kérdés, sikeres kitöltés után megosztható jelvénnyel.', url)]
@@ -214,8 +216,8 @@ def szintzaro_oldal(sz):
     o.append(f"""<main class="zaro" data-szint="{sz}" data-atmeno="{ATMENO}">
 <p class="meta"><span class="szint s{sz}">{sz}. szint</span> 8 kérdés · kb. 3 perc</p>
 <h1>{e(nev)}: szintzáró kvíz</h1>
-<p class="lead">8 véletlen kérdés a szint {len(lista)} leckéjéből. Ha legalább {ATMENO} jó, megkapod a {sz}. szint jelvényét, amit letölthetsz és megoszthatsz.</p>
-<noscript><p class="p">A kvízhez JavaScript szükséges. A kérdéseket a leckék alján is megtalálod.</p></noscript>
+<p class="lead">8 véletlen kérdés a szint {len(lista)} leckéjéből, a többségük a leckékben nem szerepelt. Ha legalább {ATMENO} jó, megkapod {"az" if sz == 1 else "a"} {sz}. szint jelvényét, amit letölthetsz és megoszthatsz.</p>
+<noscript><p class="p">A kvízhez JavaScript szükséges. Gyakorló kérdéseket a leckék alján is találsz.</p></noscript>
 <div id="zk" class="kviz" hidden></div>
 <div id="ze" class="eredm" hidden>
 <p class="eredm-c" aria-live="polite"></p>
@@ -247,7 +249,7 @@ def jelveny_oldal(sz):
     url = f'/akademia/jelveny/{sz}/'
     cim = f'Teljesítettem a CRGG Akadémia {sz}. szintjét: {nev}'
     kep = f'https://crggradar.hu/akademia/jelveny/szint-{sz}.png'
-    o = [fej(cim, f'Ingyenes, magyar nyelvű kripto tananyag három szinten. Próbáld ki te is a {sz}. szint záró kvízét!', url,
+    o = [fej(cim, f'Ingyenes, magyar nyelvű kripto tananyag három szinten. Próbáld ki te is {"az" if sz == 1 else "a"} {sz}. szint záró kvízét!', url,
              f'<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n')
          .replace('content="https://crggradar.hu/og-kep.jpg"', f'content="{kep}"')]
     o.append(f"""<main class="kp">

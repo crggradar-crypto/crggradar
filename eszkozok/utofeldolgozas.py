@@ -7,6 +7,7 @@ import base64, hashlib, json, os, re, sys
 
 # A python3 -I kapcsoló miatt a szkript mappája nincs az import-útvonalon, ezért kézzel tesszük hozzá.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import akademia_leckek  # noqa: E402  (a leckék és kvízkérdések)
 import fejlec  # noqa: E402  (közös menü, eszkozok/fejlec.py)
 import szotar  # noqa: E402  (a szótár listája, eszkozok/szotar.py)
 
@@ -369,6 +370,27 @@ def tanulj_javitas(h):
     return h, hiany
 
 
+# ---------- Kvíz: kiegyensúlyozott kérdések ----------
+# A sablonba írt 26 kérdésnél a jó válasz szinte mindig a leghosszabb volt, és sosem az utolsó, így tudás nélkül is ki lehetett
+# találni. Helyettük az Akadémia leckéinek kérdéseit adjuk, szintenként 4 + 3 + 3 darabot, kevert válaszsorrenddel.
+KVIZ_KERDESEK_MINTA = re.compile(r'var ALL=\[.*?\](?=,LV=)', re.S)
+KVIZ_VALASZTAS_MINTA = re.compile(r'var Q=ALL\.slice\(\);.*?Q=Q\.slice\(0,N\);', re.S)
+KVIZ_VALASZTAS = (
+    'function kev(t){t=t.slice();for(var k=t.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),x=t[k];t[k]=t[j];t[j]=x}return t}\n'
+    'function sz(n,db){return kev(ALL.filter(function(q){return q[4]===n})).slice(0,db)}\n'
+    'var Q=kev(sz(1,4).concat(sz(2,3),sz(3,3))).map(function(q){var s=kev(q[1].map(function(_,k){return k}));'
+    'return [q[0],s.map(function(k){return q[1][k]}),s.indexOf(q[2]),q[3]]});')
+
+
+def kviz_kerdesek(h):
+    if not (KVIZ_KERDESEK_MINTA.search(h) and KVIZ_VALASZTAS_MINTA.search(h)):
+        return h, False
+    mind = [[q, v, j, m, L['szint']] for L in akademia_leckek.LECKEK for (q, v, j, m) in L['kviz']]
+    adat = 'var ALL=' + json.dumps(mind, ensure_ascii=False).replace('</', '<\\/')
+    h = KVIZ_KERDESEK_MINTA.sub(lambda _: adat, h, count=1)
+    return KVIZ_VALASZTAS_MINTA.sub(lambda _: KVIZ_VALASZTAS, h, count=1), True
+
+
 # ---------- Kvíz: az eredmény után a megfelelő leckékhez küldjön ----------
 def kviz_akademia(h, rel):
     """A /kviz/ oldalak az útmutatók helyett az Akadémia pontszámhoz illő szintjére mutatnak."""
@@ -546,6 +568,10 @@ def main():
                 uj_h, hiany = tanulj_javitas(uj_h)
                 for x in hiany:
                     print('::warning::tanulj: nem található a javítandó szöveg:', x)
+            if os.path.relpath(ut, GYOKER) == os.path.join('kviz', 'index.html'):
+                uj_h, kv = kviz_kerdesek(uj_h)
+                if not kv:
+                    print('::warning::kviz: a kérdések helye nem található')
             uj_h = kviz_akademia(uj_h, os.path.relpath(ut, GYOKER))
             uj_h, _ = egyseges_fejlec(uj_h, os.path.relpath(ut, GYOKER))
             uj_h, _ = goatcounter(uj_h)

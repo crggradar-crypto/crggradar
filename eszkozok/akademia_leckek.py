@@ -1,7 +1,8 @@
 # CRGG Akadémia – a leckék tartalma. Az akademia.py ebből építi az /akademia/ oldalakat.
 # Egy lecke: slug, szint (1–3), cím, olvasási idő, „mit tanulsz”, törzsszöveg (HTML), élő blokk a főoldalon,
 # továbbolvasás (meglévő oldalak), kapcsolódó szótári fogalmak, és egy 3 kérdéses mini kvíz.
-# Kvízkérdés: (kérdés, [válaszok], helyes_index, magyarázat).
+# Kvízkérdés: (kérdés, [válaszok], helyes_index, magyarázat). A helyes válasz itt mindig az első, az építés keveri össze.
+# A válaszok legyenek hasonló hosszúak és hihetők (a tests/test_oktatas.py ellenőrzi), hogy ne lehessen kitalálni a jót.
 
 SZINTEK = {
     1: ('Alapok', 'kezdő', 'Ha most ismerkedsz a kriptóval: mi a bitcoin, hogyan őrizd biztonságban, hogyan vásárolj szabályosan, és mire figyelj az adózásnál.'),
@@ -30,9 +31,9 @@ LECKEK = [
         tovabb=[('Tanulj: kezdőknek, ártörténettel', '/tanulj/#kezdo'), ('Bitcoin árfolyam forintban', '/bitcoin-arfolyam-forint/')],
         szotar=[('Felezés (halving)', 'halving'), ('Bika- és medvepiac', 'bika-medve'), ('Bitcoin (BTC)', 'bitcoin'), ('Satoshi', 'satoshi')],
         kviz=[
-            ('Legfeljebb hány bitcoin létezhet?', ['21 millió', '100 millió', 'Korlátlan, a kereslettől függ'], 0, 'A bitcoin szabályai 21 millióban rögzítik a maximális mennyiséget.'),
-            ('Ki bocsátja ki az új bitcoint?', ['Egy központi bank', 'A hálózat, a bányászaton keresztül, előre rögzített szabályok szerint', 'Egy amerikai technológiai cég'], 1, 'Nincs központi kibocsátó: az új bitcoin bányászattal, a szabályok szerint keletkezik.'),
-            ('Kell egy egész bitcoint venni, ha bitcoinod akarsz?', ['Igen, csak egészben lehet venni', 'Nem, a bitcoin 100 millió satoshira osztható'], 1, 'A bitcoin osztható, kis összegért is lehet a töredékét venni.'),
+            ('Legfeljebb hány bitcoin létezhet?', ['21 millió', '100 millió', 'Nincs felső határ'], 0, 'A bitcoin szabályai 21 millióban rögzítik a maximális mennyiséget.'),
+            ('Ki bocsátja ki az új bitcoint?', ['A hálózat, bányászattal, rögzített szabályok szerint', 'Satoshi Nakamoto alapítványa, éves terv szerint', 'A nagy tőzsdék közösen, a kereslet alapján'], 0, 'Nincs központi kibocsátó: az új bitcoin bányászattal, a szabályok szerint keletkezik.'),
+            ('Kell egy egész bitcoint venni, ha bitcoinod akarsz?', ['Nem, a töredékét is meg lehet venni', 'Igen, csak egész bitcoint lehet venni', 'Nem, de legalább egy tizedet kell venni'], 0, 'A bitcoin osztható, kis összegért is lehet a töredékét venni.'),
         ]),
     dict(
         slug='blokklanc', szint=1, cim='A blokklánc egyszerűen', perc=3,
@@ -54,9 +55,9 @@ LECKEK = [
         tovabb=[('Tanulj: kezdőknek', '/tanulj/#kezdo')],
         szotar=[('Gas díj', 'gas-dij'), ('Felezés (halving)', 'halving'), ('Blokklánc', 'blokklanc'), ('Bányászat', 'banyaszat'), ('Hashrate', 'hashrate')],
         kviz=[
-            ('Miért nehéz meghamisítani egy régi bitcoin-utalást?', ['Mert minden blokk az előzőre hivatkozik, és sok ezer gép őrzi a másolatot', 'Mert egy bank ellenőrzi', 'Mert jelszó védi'], 0, 'A blokkok láncba fűzése és a sok független másolat teszi szinte lehetetlenné a hamisítást.'),
-            ('Mit lát bárki a bitcoin-blokkláncon?', ['A címeket és az összegeket, nevek nélkül', 'A tulajdonosok nevét és lakcímét', 'Semmit, minden titkos'], 0, 'A blokklánc nyilvános, de álneves: címeket látsz, neveket nem.'),
-            ('Mi a bitcoin-bányászat?', ['Számítási verseny, amelynek győztese a következő blokkot írja, és jutalmat kap', 'Egy bitcoin-tőzsde neve', 'Az utalások visszavonása'], 0, 'A bányászok számítási teljesítménnyel versenyeznek a következő blokk jogáért.'),
+            ('Miért nehéz meghamisítani egy régi bitcoin-utalást?', ['Mert az összes későbbi blokkot is újra kellene számolni', 'Mert a bányászok jelszóval zárják le a régi blokkokat', 'Mert a régi blokkokat egy jól védett központi szerver őrzi'], 0, 'A blokkok láncba fűzése és a sok független másolat teszi szinte lehetetlenné a hamisítást.'),
+            ('Mit lát bárki a bitcoin-blokkláncon?', ['A címeket és az összegeket', 'A tulajdonosok nevét és címét', 'Csak a saját utalásait'], 0, 'A blokklánc nyilvános, de álneves: címeket látsz, neveket nem.'),
+            ('Mi a bitcoin-bányászat?', ['Számítási verseny a következő blokk jogáért', 'Elveszett bitcoinok felkutatása a hálózaton', 'Bitcoin vásárlása közvetlenül a hálózattól'], 0, 'A bányászok számítási teljesítménnyel versenyeznek a következő blokk jogáért.'),
         ]),
     dict(
         slug='tarcak-es-seed-phrase', szint=1, cim='Tárcák és a helyreállító kód (seed phrase)', perc=3,
@@ -82,9 +83,9 @@ LECKEK = [
         tovabb=[('Útmutató: Ledger vagy Trezor?', '/utmutato/ledger-vagy-trezor/')],
         szotar=[('Seed phrase (helyreállító kód)', 'seed-phrase'), ('HODL', 'hodl'), ('Privát kulcs', 'privat-kulcs'), ('Kriptotárca', 'kriptotarca'), ('Hardvertárca', 'hardvertarca')],
         kviz=[
-            ('Mi a seed phrase?', ['12–24 szavas helyreállító kód, amellyel a tárca visszaállítható', 'A tőzsdei bejelentkezési jelszó', 'A bitcoin-címed'], 0, 'A seed phrase-ből minden kulcs visszaállítható, ezért aki ismeri, hozzáfér a pénzedhez.'),
-            ('Egy „ügyfélszolgálatos” Telegramon elkéri a seed phrase-edet, hogy „feloldja a tárcát”. Mit teszel?', ['Megadom, hiszen segíteni akar', 'Nem adom meg, ez csalás', 'Csak a felét adom meg'], 1, 'Valódi ügyfélszolgálat soha nem kéri el a helyreállító kódot. Aki elkéri, csaló.'),
-            ('Mi a fő különbség a tőzsdei és a saját tárca között?', ['Az, hogy ki kezeli a privát kulcsot', 'A tárca színe', 'Nincs különbség'], 0, 'Tőzsdei tárcánál a szolgáltató, saját tárcánál csak te ismered a kulcsot.'),
+            ('Mi a seed phrase?', ['A tárca helyreállító kódja, 12–24 szóból', 'A tőzsdei fiók jelszava, 12–24 karakterből', 'A nyilvános cím, amelyre kriptót kérhetsz'], 0, 'A seed phrase-ből minden kulcs visszaállítható, ezért aki ismeri, hozzáfér a pénzedhez.'),
+            ('Egy „ügyfélszolgálatos” Telegramon elkéri a seed phrase-edet, hogy „feloldja a tárcát”. Mit teszel?', ['Nem adom meg, és megszakítom a beszélgetést', 'Megadom, ha előbb igazolja, hogy ott dolgozik', 'Csak az első hat szót adom meg ellenőrzésre'], 0, 'Valódi ügyfélszolgálat soha nem kéri el a helyreállító kódot. Aki elkéri, csaló.'),
+            ('Mi a fő különbség a tőzsdei és a saját tárca között?', ['Az, hogy ki kezeli a privát kulcsot', 'Az, hogy melyik coin tartható benne', 'Az, hogy mennyi adót kell fizetni'], 0, 'Tőzsdei tárcánál a szolgáltató, saját tárcánál csak te ismered a kulcsot.'),
         ]),
     dict(
         slug='elso-vasarlas', szint=1, cim='Tőzsdék, MiCA-engedély és az első vásárlás lépései', perc=3,
@@ -109,9 +110,9 @@ LECKEK = [
         tovabb=[('Kripto szabályozás Magyarországon', '/szabalyozas/')],
         szotar=[('Stablecoin', 'stablecoin'), ('FOMO', 'fomo'), ('Kriptotőzsde', 'kriptotozsde'), ('KYC', 'kyc'), ('MiCA', 'mica'), ('Spread', 'spread')],
         kviz=[
-            ('Mit érdemes elsőként ellenőrizni egy kriptoszolgáltatónál?', ['Van-e MiCA-engedélye', 'Hány követője van a közösségi médiában', 'Milyen színű a logója'], 0, 'Az EU-ban csak MiCA-engedélyes szolgáltató működhet jogszerűen.'),
-            ('Mit kapcsolj be regisztráció után elsőként?', ['A kétlépcsős azonosítást (2FA)', 'A tőkeáttételes kereskedést', 'A marketing-e-maileket'], 0, 'A 2FA megnehezíti, hogy egy ellopott jelszóval belépjenek a fiókodba.'),
-            ('Miért érdemes feljegyezni minden vételt?', ['Mert az adóbevalláshoz kell a beszerzési költség', 'Nem kell, felesleges', 'Mert a tőzsde máskülönben letiltja a fiókot'], 0, 'Az adó a nyereség után jár, ehhez igazolni kell, mennyiért vettél.'),
+            ('Mit érdemes elsőként ellenőrizni egy kriptoszolgáltatónál?', ['Van-e MiCA-engedélye', 'Mekkora a napi forgalma', 'Hányféle coint árul'], 0, 'Az EU-ban csak MiCA-engedélyes szolgáltató működhet jogszerűen.'),
+            ('Mit kapcsolj be regisztráció után elsőként?', ['A kétlépcsős azonosítást (2FA)', 'Az automatikus havi vásárlást', 'A tőkeáttételes kereskedést'], 0, 'A 2FA megnehezíti, hogy egy ellopott jelszóval belépjenek a fiókodba.'),
+            ('Miért érdemes feljegyezni minden vételt?', ['Az adóbevalláshoz kell a beszerzési költség', 'A kiutaláshoz mindig bekéri a szolgáltató', 'A MiCA ezt minden vevőnek kötelezővé teszi'], 0, 'Az adó a nyereség után jár, ehhez igazolni kell, mennyiért vettél.'),
         ]),
     dict(
         slug='biztonsag-es-csalasok', szint=1, cim='Biztonság, csalások felismerése, tévhitek', perc=3,
@@ -141,9 +142,9 @@ LECKEK = [
         tovabb=[('Tanulj: tévhitek és tények', '/tanulj/#teny')],
         szotar=[('FOMO', 'fomo'), ('Seed phrase (helyreállító kód)', 'seed-phrase'), ('Adathalászat', 'adathalaszat'), ('Rug pull', 'rug-pull'), ('Airdrop', 'airdrop')],
         kviz=[
-            ('Melyik a csalás egyik jele?', ['Garantált napi 2% hozam', 'MiCA-engedély', 'Nyilvános díjtáblázat'], 0, 'Garantált hozam a kriptóban nem létezik, ez szinte mindig csalás.'),
-            ('Valaki azt kéri, telepíts egy távoli elérést adó programot, hogy „segítsen” a kiutalásban. Mit teszel?', ['Telepítem', 'Elutasítom, és megszakítom a kapcsolatot'], 1, 'Távoli eléréssel a csaló a te gépeden, a te nevedben utalhat.'),
-            ('Már átvertek. Mi a helyes lépés?', ['Utalok még egy „díjat”, hogy visszakapjam', 'Leállok, szólok a banknak és feljelentést teszek', 'Egy pénzvisszaszerző cégnek fizetek előre'], 1, 'A további utalás csak növeli a kárt. A „pénzvisszaszerzők” között is sok a csaló.'),
+            ('Melyik a csalás egyik jele?', ['Garantált napi 2% hozam', 'Kötelező személyazonosítás', 'Változó hálózati díjak'], 0, 'Garantált hozam a kriptóban nem létezik, ez szinte mindig csalás.'),
+            ('Valaki azt kéri, telepíts egy távoli elérést adó programot, hogy „segítsen” a kiutalásban. Mit teszel?', ['Elutasítom, és megszakítom a kapcsolatot', 'Telepítem, de végig figyelem, mit csinál', 'Telepítem, ha ismert program, például AnyDesk'], 0, 'Távoli eléréssel a csaló a te gépeden, a te nevedben utalhat.'),
+            ('Már átvertek. Mi a helyes lépés?', ['Nem utalok többet, szólok a banknak, és feljelentést teszek', 'Kifizetem a kért kiutalási díjat, hátha visszajön a pénzem', 'Felkérek egy pénzvisszaszerző céget, és fizetek előleget'], 0, 'A további utalás csak növeli a kárt. A „pénzvisszaszerzők” között is sok a csaló.'),
         ]),
     dict(
         slug='szabalyozas-es-adozas', szint=1, cim='Szabályozás és adózás Magyarországon', perc=3,
@@ -165,9 +166,9 @@ LECKEK = [
         tovabb=[('Kripto-adókalkulátor', '/ado/'), ('Kripto szabályozás Magyarországon', '/szabalyozas/'), ('Útmutató: kripto adózás Magyarországon', '/utmutato/kripto-adozas-magyarorszagon/')],
         szotar=[('Stablecoin', 'stablecoin'), ('MiCA', 'mica'), ('KYC', 'kyc')],
         kviz=[
-            ('Mennyi a személyi jövedelemadó a kriptós nyereségre?', ['15%', '0%', '27%'], 0, 'A kriptóból származó jövedelem után 15% szja jár, szocho nincs.'),
-            ('Adóköteles önmagában, ha bitcoint ethereumra cserélsz?', ['Igen', 'Nem'], 1, 'A kripto–kripto csere önmagában nem adóköteles, csak a pénzre váltás vagy a vásárlás.'),
-            ('Benne van a kriptojövedelem a NAV bevallási tervezetében?', ['Igen, automatikusan', 'Nem, magadnak kell kiegészítened'], 1, 'A tervezet nem tartalmazza, az éves eredményt neked kell bevallanod.'),
+            ('Mennyi a személyi jövedelemadó a kriptós nyereségre?', ['15% szja', '15% szja és szocho', '27% áfa'], 0, 'A kriptóból származó jövedelem után 15% szja jár, szocho nincs.'),
+            ('Adóköteles önmagában, ha bitcoint ethereumra cserélsz?', ['Nem, csak a pénzre váltás vagy az elköltés', 'Igen, minden csere után 15%-ot kell fizetni', 'Csak akkor, ha a csere nyereséges volt'], 0, 'A kripto–kripto csere önmagában nem adóköteles, csak a pénzre váltás vagy a vásárlás.'),
+            ('Benne van a kriptojövedelem a NAV bevallási tervezetében?', ['Nem, magadnak kell kiegészítened', 'Igen, a tőzsdék jelentései alapján', 'Csak a forintos eladások vannak benne'], 0, 'A tervezet nem tartalmazza, az éves eredményt neked kell bevallanod.'),
         ]),
     # ---------------- 2. szint ----------------
     dict(
@@ -187,9 +188,9 @@ LECKEK = [
         tovabb=[],
         szotar=[('Gas díj', 'gas-dij'), ('DeFi', 'defi'), ('Altcoin', 'altcoin'), ('Okosszerződés', 'okosszerzodes'), ('Layer 2', 'layer-2'), ('Staking', 'staking')],
         kviz=[
-            ('Mi az okosszerződés?', ['A blokkláncon futó program, amely feltételek teljesülésekor automatikusan végrehajt valamit', 'Ügyvéd által hitelesített papír', 'A tőzsdei felhasználási feltételek'], 0, 'Az okosszerződés kód a blokkláncon, közvetítő nélkül fut.'),
-            ('Mire használják az ethert a hálózaton?', ['Díjfizetésre (gas) és letétként a validátoroknál', 'Semmire, csak gyűjtői érték', 'Csak bányászatra'], 0, 'Az ETH a hálózati díjak fizetőeszköze és a letétes működés alapja.'),
-            ('Mikor váltott az ethereum letétes (proof of stake) működésre?', ['2022-ben (The Merge)', '2009-ben', 'Soha'], 0, '2022 szeptemberében, a The Merge nevű frissítéssel.'),
+            ('Mi az okosszerződés?', ['Program a blokkláncon, amely magától végrehajtódik', 'Digitálisan aláírt szerződés két cég között a neten', 'A tőzsde és az ügyfél közti online megállapodás'], 0, 'Az okosszerződés kód a blokkláncon, közvetítő nélkül fut.'),
+            ('Mire használják az ethert a hálózaton?', ['Hálózati díjra és letétként a validátoroknál', 'Csak értéktárolásra, ahogyan az aranyat is', 'A bányászok gépeinek és áramának kifizetésére'], 0, 'Az ETH a hálózati díjak fizetőeszköze és a letétes működés alapja.'),
+            ('Mikor váltott az ethereum letétes (proof of stake) működésre?', ['2022-ben', '2015-ben', '2024-ben'], 0, '2022 szeptemberében, a The Merge nevű frissítéssel.'),
         ]),
     dict(
         slug='altcoinok-stablecoinok-rwa', szint=2, cim='Altcoinok, stablecoinok, RWA és tokenizáció', perc=3,
@@ -206,9 +207,9 @@ LECKEK = [
         tovabb=[('Tanulj: RWA és tokenizáció', '/tanulj/#rwa')],
         szotar=[('Altcoin', 'altcoin'), ('Stablecoin', 'stablecoin'), ('Bitcoin-dominancia', 'dominancia'), ('Token', 'token'), ('RWA', 'rwa'), ('Piaci kapitalizáció', 'piaci-kapitalizacio')],
         kviz=[
-            ('Mi a stablecoin?', ['Olyan token, amelynek árfolyama egy hagyományos pénzhez, általában a dollárhoz van kötve', 'Garantáltan emelkedő token', 'A bitcoin régi neve'], 0, 'A stablecoin célja az állandó, jellemzően 1 dolláros árfolyam.'),
-            ('Mi történt 2022-ben a TerraUSD stablecoinnal?', ['Elvesztette a dollárkötést, és összeomlott', 'Bitcoinná alakult', 'Az EU betiltotta, de az ára nem változott'], 0, 'A fedezet nélküli, algoritmikus stablecoin napok alatt elvesztette az értéke szinte egészét.'),
-            ('Mit jelent az RWA?', ['Valós eszközök (pl. állampapír, arany) tokenizálását', 'Egy bitcoin-tárcatípust', 'Egy tőkeáttételes terméket'], 0, 'Real-world assets: hagyományos eszközök blokkláncon.'),
+            ('Mi a stablecoin?', ['Egy hagyományos pénz árfolyamához kötött token', 'Olyan coin, amelynek az ára sosem csökkenhet', 'Egy jegybank által kiadott digitális készpénz'], 0, 'A stablecoin célja az állandó, jellemzően 1 dolláros árfolyam.'),
+            ('Mi történt 2022-ben a TerraUSD stablecoinnal?', ['Elvesztette a dollárkötését, és összeomlott', 'Feltörték, de a kibocsátó mindenkit kártalanított', 'Az EU betiltotta, ezért kivonták a forgalomból'], 0, 'A fedezet nélküli, algoritmikus stablecoin napok alatt elvesztette az értéke szinte egészét.'),
+            ('Mit jelent az RWA?', ['Valós eszközök, például arany tokenizálását', 'Új coinok kiosztását a korai felhasználóknak', 'Kriptó lekötését rendszeres jutalomért'], 0, 'Real-world assets: hagyományos eszközök blokkláncon.'),
         ]),
     dict(
         slug='defi', szint=2, cim='DeFi: mit tud, és mik a kockázatai', perc=2,
@@ -233,9 +234,9 @@ LECKEK = [
         tovabb=[],
         szotar=[('DeFi', 'defi'), ('Gas díj', 'gas-dij'), ('Likvidáció', 'likvidacio'), ('Rug pull', 'rug-pull'), ('Okosszerződés', 'okosszerzodes')],
         kviz=[
-            ('Ki működteti a DeFi-szolgáltatásokat?', ['Okosszerződések a blokkláncon', 'Egy központi bank', 'A Magyar Posta'], 0, 'A DeFi lényege, hogy kód működteti, nem egy intézmény.'),
-            ('Miért kell a kriptós kölcsönhöz a kölcsönnél nagyobb értékű fedezet?', ['Mert a fedezet ára ingadozik, és a rendszer így védi a hitelezőket', 'Mert így szép', 'Nem kell'], 0, 'A túlfedezettség véd a fedezet árának esése ellen.'),
-            ('Melyik valódi DeFi-kockázat?', ['Hiba az okosszerződés kódjában', 'Az állami betétbiztosítás', 'A túl alacsony díjak'], 0, 'Programhiba vagy feltörés miatt a pénz elveszhet, és nincs betétbiztosítás.'),
+            ('Ki működteti a DeFi-szolgáltatásokat?', ['Okosszerződések a blokkláncon', 'Engedélyes bankok a háttérben', 'A tőzsdék ügyfélszolgálatai'], 0, 'A DeFi lényege, hogy kód működteti, nem egy intézmény.'),
+            ('Miért kell a kriptós kölcsönhöz a kölcsönnél nagyobb értékű fedezet?', ['Mert a fedezet ára eshet, és így védik a hitelezőt', 'Mert a különbözetet a rendszer díjként levonja', 'Mert a MiCA ezt írja elő minden kriptokölcsönnél'], 0, 'A túlfedezettség véd a fedezet árának esése ellen.'),
+            ('Melyik valódi DeFi-kockázat?', ['Hiba az okosszerződés kódjában', 'Ügyintézői hiba a bankfiókban', 'A banki nyitvatartás miatti késés'], 0, 'Programhiba vagy feltörés miatt a pénz elveszhet, és nincs betétbiztosítás.'),
         ]),
     dict(
         slug='piaci-ciklusok', szint=2, cim='Piaci ciklusok, felezés, bitcoin-dominancia', perc=2,
@@ -253,9 +254,9 @@ LECKEK = [
         tovabb=[('Tanulj: a bitcoin ártörténete', '/tanulj/#kezdo')],
         szotar=[('Felezés (halving)', 'halving'), ('Bitcoin-dominancia', 'dominancia'), ('Bika- és medvepiac', 'bika-medve'), ('HODL', 'hodl'), ('ATH', 'ath'), ('Piaci kapitalizáció', 'piaci-kapitalizacio')],
         kviz=[
-            ('Mi történik a felezéskor?', ['Feleződik a bányászok blokkonkénti jutalma', 'Feleződik a bitcoin ára', 'Feleződik a tranzakciós díj'], 0, 'A felezés az új bitcoin keletkezésének ütemét csökkenti.'),
-            ('Mikor volt a legutóbbi felezés?', ['2024-ben', '2020-ban', '2026-ban'], 0, '2024 áprilisában, azóta 3,125 BTC a blokkjutalom.'),
-            ('Mit jelent, ha nő a bitcoin-dominancia?', ['A bitcoin aránya nő a teljes kriptopiacon belül', 'Biztosan emelkedni fog a bitcoin ára', 'Csökken a bitcoin kínálata'], 0, 'A dominancia arány, nem árirány: esés közben is nőhet.'),
+            ('Mi csökken a felére a felezéskor?', ['A bányászok blokkonkénti jutalma', 'A forgalomban lévő bitcoinok száma', 'Az utalások tranzakciós díja'], 0, 'A felezés az új bitcoin keletkezésének ütemét csökkenti.'),
+            ('Mikor volt a legutóbbi felezés?', ['2024-ben', '2022-ben', '2025-ben'], 0, '2024 áprilisában, azóta 3,125 BTC a blokkjutalom.'),
+            ('Mit jelent, ha nő a bitcoin-dominancia?', ['A bitcoin aránya nő a teljes piacon belül', 'A bitcoin ára biztosan emelkedni fog', 'Több bitcoin kerül forgalomba, mint eddig'], 0, 'A dominancia arány, nem árirány: esés közben is nőhet.'),
         ]),
     dict(
         slug='etf-intezmenyi-penz', szint=2, cim='ETF-ek és az intézményi pénz', perc=2,
@@ -278,9 +279,9 @@ LECKEK = [
         tovabb=[],
         szotar=[('Bálna', 'balna'), ('Bika- és medvepiac', 'bika-medve'), ('ETF', 'etf')],
         kviz=[
-            ('Mit jelent a nettó beáramlás egy bitcoin ETF-nél?', ['Több pénz érkezett az alapokba, mint amennyi távozott', 'Az ETF-ek bitcoint adtak el', 'Csökkent a bitcoin ára'], 0, 'A beáramlás jellemzően bitcoin-vásárlással jár, vagyis keresletet jelent.'),
-            ('Mikor indultak a spot bitcoin ETF-ek az Egyesült Államokban?', ['2024 januárjában', '2017-ben', '2026-ban'], 0, '2024 januárjában engedélyezték őket.'),
-            ('Egy nagy beáramlási nap után biztosan emelkedik az ár?', ['Igen, mindig', 'Nem, az árra sok más is hat'], 1, 'Egy nap nem trend, és az árat sok más tényező is mozgatja.'),
+            ('Mit jelent a nettó beáramlás egy bitcoin ETF-nél?', ['Több pénz érkezett, mint amennyi távozott', 'Több bitcoint adtak el, mint amennyit vettek', 'Nőtt az alapok díja az előző naphoz képest'], 0, 'A beáramlás jellemzően bitcoin-vásárlással jár, vagyis keresletet jelent.'),
+            ('Mikor indultak a spot bitcoin ETF-ek az Egyesült Államokban?', ['2024 januárjában', '2021 novemberében', '2025 júliusában'], 0, '2024 januárjában engedélyezték őket.'),
+            ('Egy nagy beáramlási nap után biztosan emelkedik az ár?', ['Nem, az árra sok más is hat', 'Igen, mert az alapok bitcoint vesznek', 'Igen, de csak a következő munkanapon'], 0, 'Egy nap nem trend, és az árat sok más tényező is mozgatja.'),
         ]),
     dict(
         slug='grafikonolvasas', szint=2, cim='Grafikonolvasás: támasz, ellenállás, mozgóátlagok', perc=3,
@@ -300,9 +301,9 @@ LECKEK = [
         tovabb=[('Tanulj: ártörténet logaritmikus skálán', '/tanulj/#kezdo')],
         szotar=[('Bika- és medvepiac', 'bika-medve'), ('Támasz és ellenállás', 'tamasz-ellenallas'), ('Mozgóátlag', 'mozgoatlag')],
         kviz=[
-            ('Mi a támasz?', ['Árszint, ahol korábban a vevők megállították az esést', 'A tőzsde ügyfélszolgálata', 'A legmagasabb valaha mért ár'], 0, 'A támasz az a sáv, ahol eddig megjelent a vételi érdeklődés.'),
-            ('Mit mutat a 7 napos mozgóátlag?', ['Az elmúlt 7 nap átlagárát, naponta újraszámolva', 'A 7 nap múlva várható árat', 'A 7 legnagyobb vásárlót'], 0, 'A mozgóátlag a múltbeli árak átlaga, nem előrejelzés.'),
-            ('Mit jelent a logaritmikus skála?', ['Az azonos százalékos változás ugyanakkora távolság', 'Csak az emelkedéseket mutatja', 'Az árat forintban mutatja'], 0, 'Log skálán a tízszeres növekedés mindig ugyanakkora lépés.'),
+            ('Mi a támasz?', ['Árszint, ahol eddig a vevők megfogták az esést', 'Árszint, ahol eddig az eladók megfogták az emelkedést', 'Az elmúlt 30 nap legmagasabb záróára'], 0, 'A támasz az a sáv, ahol eddig megjelent a vételi érdeklődés.'),
+            ('Mit mutat a 7 napos mozgóátlag?', ['Az elmúlt 7 nap átlagárát', 'A következő 7 nap várható árát', 'A 7 nappal ezelőtti záróárat'], 0, 'A mozgóátlag a múltbeli árak átlaga, nem előrejelzés.'),
+            ('Mit jelent a logaritmikus skála?', ['Az azonos százalékos változás ugyanakkora távolság', 'Az azonos dolláros változás ugyanakkora távolság', 'Az áron kívül a napi forgalom is látszik rajta'], 0, 'Log skálán a tízszeres növekedés mindig ugyanakkora lépés.'),
         ]),
     dict(
         slug='kockazatkezeles-dca', szint=2, cim='Kockázatkezelés és rendszeres vásárlás (DCA)', perc=3,
@@ -328,9 +329,9 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
         tovabb=[('Mennyit tudsz? Kvíz', '/kviz/')],
         szotar=[('FOMO', 'fomo'), ('HODL', 'hodl'), ('Tőkeáttétel', 'tokeattetel'), ('DCA', 'dca'), ('Volatilitás', 'volatilitas')],
         kviz=[
-            ('Mi a DCA?', ['Rendszeres, fix összegű vásárlás az aktuális ártól függetlenül', 'Tőkeáttételes kereskedés', 'Egy stablecoin neve'], 0, 'Fix összeg, rendszeres időközönként.'),
-            ('Véd a DCA a veszteség ellen?', ['Igen, teljesen', 'Nem, tartós esésnél ezzel is lehet veszíteni'], 1, 'A DCA a belépési árat simítja, a kockázatot nem szünteti meg.'),
-            ('Mi legyen meg, mielőtt kriptót veszel?', ['Vésztartalék', 'Tőkeáttételes számla', 'Legalább 10 különböző altcoin'], 0, 'Vésztartalék nélkül esés közben kényszerülhetsz eladni.'),
+            ('Mi a DCA?', ['Rendszeres vásárlás fix összegért', 'Vásárlás csak nagy esések után', 'Egyszeri vásárlás a teljes összegért'], 0, 'Fix összeg, rendszeres időközönként.'),
+            ('Véd a DCA a veszteség ellen?', ['Nem, tartós esésnél ezzel is veszíthetsz', 'Igen, az átlagár mindig a piaci ár alatt marad', 'Igen, ha legalább egy évig folytatod'], 0, 'A DCA a belépési árat simítja, a kockázatot nem szünteti meg.'),
+            ('Mi legyen meg, mielőtt kriptót veszel?', ['Vésztartalék', 'Tőkeáttételes számla', 'Tíz különböző altcoin listája'], 0, 'Vésztartalék nélkül esés közben kényszerülhetsz eladni.'),
         ]),
     # ---------------- 3. szint ----------------
     dict(
@@ -370,9 +371,9 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
         tovabb=[('Útmutató: tőkeáttétel és likvidáció részletesen', '/utmutato/tokeattetel-es-likvidacio/')],
         szotar=[('Long és short', 'long-short'), ('Tőkeáttétel', 'tokeattetel'), ('Likvidáció', 'likvidacio'), ('Perpetual', 'perpetual'), ('Short squeeze', 'short-squeeze')],
         kviz=[
-            ('10-szeres tőkeáttétellel long pozíciód van, az ár 5%-ot esik. Mi történik a letéteddel?', ['Kb. 50%-ot veszít', 'Kb. 5%-ot veszít', 'Nem változik'], 0, 'A tőkeáttétel megszorozza a mozgást: 5% × 10 = 50% a letéten.'),
-            ('Mi a likvidáció?', ['Amikor a tőzsde kényszerrel lezárja a vesztes, áttételes pozíciót', 'Amikor pénzt teszel a tőzsdére', 'Egy stablecoin kibocsátása'], 0, 'A letét elfogyásakor a tőzsde zárja a pozíciót, a letét elvész.'),
-            ('Egy órán belül nagyon sok long likvidálódott. Mire utal ez?', ['Az esést kényszereladások gyorsították', 'Az árfolyam biztosan emelkedni fog', 'A shortosok veszítettek'], 0, 'A kiütött longok kényszereladásai tovább lökik lefelé az árat.'),
+            ('10-szeres tőkeáttétellel long pozíciód van, az ár 5%-ot esik. Mi történik a letéteddel?', ['Kb. 50%-ot veszít', 'Kb. 5%-ot veszít', 'Teljesen elvész'], 0, 'A tőkeáttétel megszorozza a mozgást: 5% × 10 = 50% a letéten.'),
+            ('Mi a likvidáció?', ['A vesztes, áttételes pozíció kényszerű lezárása', 'A nyereséges pozíció automatikus lezárása a csúcson', 'A kriptó átváltása forintra vagy euróra'], 0, 'A letét elfogyásakor a tőzsde zárja a pozíciót, a letét elvész.'),
+            ('Egy órán belül nagyon sok long likvidálódott. Mire utal ez?', ['Az esést kényszereladások gyorsították', 'Az emelkedést kényszervételek gyorsították', 'A shortosok nagy része sokat veszített'], 0, 'A kiütött longok kényszereladásai tovább lökik lefelé az árat.'),
         ]),
     dict(
         slug='open-interest-es-funding', szint=3, cim='Open interest és finanszírozási ráta (funding)', perc=3,
@@ -398,9 +399,9 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
         tovabb=[('Útmutató: tőkeáttétel és likvidáció', '/utmutato/tokeattetel-es-likvidacio/')],
         szotar=[('Long és short', 'long-short'), ('Likvidáció', 'likvidacio'), ('Open interest', 'open-interest'), ('Funding', 'funding-rata'), ('Perpetual', 'perpetual')],
         kviz=[
-            ('Pozitív a funding. Ki fizet kinek?', ['A longok fizetnek a shortoknak', 'A shortok fizetnek a longoknak', 'A tőzsde fizet mindenkinek'], 0, 'Pozitív fundingnál a long oldal fizet, mert túlsúlyban van.'),
-            ('Az open interest nő, miközben az ár esik. Mire utal ez leggyakrabban?', ['Új pozíciók, gyakran shortok nyílnak az esés közben', 'Mindenki zárja a pozícióját', 'Csökken a tőkeáttétel'], 0, 'Növekvő OI új pozíciókat jelent; esés közben ez gyakran új shortokat.'),
-            ('Mit mér az open interest?', ['A nyitott határidős pozíciók összértékét', 'A bitcoin kínálatát', 'Az ETF-ek beáramlását'], 0, 'Az OI a piacon lévő nyitott pozíciók összértéke.'),
+            ('Pozitív a funding. Ki fizet kinek?', ['A longok a shortoknak', 'A shortok a longoknak', 'A tőzsde mindkét oldalnak'], 0, 'Pozitív fundingnál a long oldal fizet, mert túlsúlyban van.'),
+            ('Az open interest nő, miközben az ár esik. Mire utal ez leggyakrabban?', ['Új pozíciók, gyakran shortok nyílnak', 'A legtöbben zárják a pozíciójukat', 'Sok pozíciót likvidáltak egyszerre'], 0, 'Növekvő OI új pozíciókat jelent; esés közben ez gyakran új shortokat.'),
+            ('Mit mér az open interest?', ['A nyitott határidős pozíciók összértékét', 'Az elmúlt 24 óra teljes tőzsdei forgalmát', 'A longok és a shortok számának arányát'], 0, 'Az OI a piacon lévő nyitott pozíciók összértéke.'),
         ]),
     dict(
         slug='felelem-es-kapzsisag-index', szint=3, cim='Félelem és kapzsiság index: mit mutat, és mit nem', perc=2,
@@ -422,9 +423,9 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
         tovabb=[],
         szotar=[('FOMO', 'fomo'), ('Bika- és medvepiac', 'bika-medve'), ('Félelem és kapzsiság index', 'felelem-kapzsisag-index'), ('Volatilitás', 'volatilitas'), ('FUD', 'fud')],
         kviz=[
-            ('Mit jelent a 10-es érték a félelem és kapzsiság indexen?', ['Rendkívüli félelmet', 'Rendkívüli kapzsiságot', 'Semleges hangulatot'], 0, 'A skála alja a félelem, a teteje a kapzsiság.'),
-            ('Ha az index rendkívüli félelmet mutat, biztosan emelkedni fog az ár?', ['Igen', 'Nem, a hangulat hetekig is szélsőséges maradhat'], 1, 'Az index a hangulatot méri, nem jelzi előre a fordulót.'),
-            ('Melyik szerepel az index összetevői között?', ['Az árfolyam-ingadozás', 'A forint–euró árfolyam', 'A bányászok száma'], 0, 'Az ingadozás, a forgalom, a közösségi média, a dominancia és a keresések adják.'),
+            ('Mit jelent a 10-es érték a félelem és kapzsiság indexen?', ['Rendkívüli félelmet', 'Rendkívüli kapzsiságot', 'Kiegyensúlyozott piacot'], 0, 'A skála alja a félelem, a teteje a kapzsiság.'),
+            ('Ha az index rendkívüli félelmet mutat, biztosan emelkedni fog az ár?', ['Nem, hetekig is szélsőséges maradhat', 'Igen, ez megbízható vételi jelzés', 'Igen, de csak a bitcoin esetében'], 0, 'Az index a hangulatot méri, nem jelzi előre a fordulót.'),
+            ('Melyik szerepel az index összetevői között?', ['Az árfolyam-ingadozás', 'Az amerikai alapkamat', 'A bányászok száma'], 0, 'Az ingadozás, a forgalom, a közösségi média, a dominancia és a keresések adják.'),
         ]),
     dict(
         slug='balnafigyeles', szint=3, cim='Bálnafigyelés: hogyan olvasd a Hyperliquid-adatokat', perc=3,
@@ -452,9 +453,9 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
         tovabb=[],
         szotar=[('Bálna', 'balna'), ('Long és short', 'long-short'), ('Likvidáció', 'likvidacio'), ('Open interest', 'open-interest')],
         kviz=[
-            ('Miért láthatók a bálnák pozíciói a Hyperliquiden?', ['Mert láncon futó tőzsde, a pozíciók nyilvánosak a blokkláncon', 'Mert a bálnák bejelentik őket', 'Mert a CRGG becsli őket'], 0, 'A Hyperliquid adatai a blokkláncon bárki számára elérhetők.'),
-            ('Egy bálna nagy short pozíciót tart a Hyperliquiden. Mit jelent ez biztosan?', ['Esésre számít, és máshol nincs bitcoinja', 'Semmit biztosan: lehet fedezeti ügylet is', 'Az ár biztosan esni fog'], 1, 'A short lehet fedezet egy máshol tartott állományra.'),
-            ('Mit mutat az „Okos pénz vs. tömeg” grafikon?', ['A tárcacsoportok nettó long vagy short irányát pozícióméret szerint', 'A bitcoin jövőbeli árát', 'A tőzsdék díjait'], 0, 'A csoportok pozícióméret szerinti nettó irányát.'),
+            ('Miért láthatók a bálnák pozíciói a Hyperliquiden?', ['Mert láncon fut, és minden pozíció nyilvános', 'Mert a nagy tárcáknak kötelező bejelenteniük', 'Mert a tőzsde naponta jelentést küld róluk'], 0, 'A Hyperliquid adatai a blokkláncon bárki számára elérhetők.'),
+            ('Egy bálna nagy short pozíciót tart a Hyperliquiden. Mit jelent ez biztosan?', ['Semmit, mert fedezeti ügylet is lehet', 'Azt, hogy a tulajdonosa esésre számít', 'Azt, hogy máshol nincs bitcoinja'], 0, 'A short lehet fedezet egy máshol tartott állományra.'),
+            ('Mit mutat az „Okos pénz vs. tömeg” grafikon?', ['A tárcacsoportok nettó long vagy short irányát', 'A csoportok által megvett bitcoin mennyiségét', 'A legnagyobb bálnák várható következő lépését'], 0, 'A csoportok pozícióméret szerinti nettó irányát.'),
         ]),
     dict(
         slug='btc-forgatokonyvek', szint=3, cim='A CRGG BTC-forgatókönyvek értelmezése', perc=3,
@@ -481,9 +482,9 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
         tovabb=[('Napi elemzések archívuma', '/napi/')],
         szotar=[('Bika- és medvepiac', 'bika-medve'), ('Támasz és ellenállás', 'tamasz-ellenallas'), ('Mozgóátlag', 'mozgoatlag')],
         kviz=[
-            ('Mire épülnek a CRGG BTC-forgatókönyvek szintjei?', ['A bitcoin elmúlt 30 napos árára (mélypontok, átlag, csúcsok)', 'Egy titkos jóslatra', 'A bálnák bejelentéseire'], 0, 'Naponta a 30 napos árfolyamból számoljuk őket.'),
-            ('Az ár egy pillanatra a támasz alá szúr, de felette zár. Mit mutat ez?', ['A támasz egyelőre tartott, a zárás számít', 'A támasz biztosan elesett', 'Semmit, a záróár nem számít'], 0, 'Egy szint áttörését a záróár erősíti meg, nem egy pillanatnyi kilengés.'),
-            ('Vételi jelzés-e, ha az ár a „Pattanás” tartományba ér?', ['Igen', 'Nem, a szintek ellenőrzőpontok, nem jelzések'], 1, 'A forgatókönyvek figyelési pontok, nem kereskedési jelek.'),
+            ('Mire épülnek a CRGG BTC-forgatókönyvek szintjei?', ['A bitcoin elmúlt 30 napos árára', 'A bálnák most nyitott pozícióira', 'Az elemzők heti előrejelzéseire'], 0, 'Naponta a 30 napos árfolyamból számoljuk őket.'),
+            ('Az ár egy pillanatra a támasz alá szúr, de felette zár. Mit mutat ez?', ['A támasz egyelőre tartott', 'A támasz elesett, jön az esés', 'A támaszból ellenállás lett'], 0, 'Egy szint áttörését a záróár erősíti meg, nem egy pillanatnyi kilengés.'),
+            ('Vételi jelzés-e, ha az ár a „Pattanás” tartományba ér?', ['Nem, ez figyelési pont, nem jelzés', 'Igen, ha a zárás is a sávban van', 'Igen, ha a funding is pozitív'], 0, 'A forgatókönyvek figyelési pontok, nem kereskedési jelek.'),
         ]),
     dict(
         slug='makronaptar', szint=3, cim='Makronaptár: miért mozgatják a piacot a kamatdöntések', perc=3,
@@ -505,8 +506,47 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
         tovabb=[('AI napi összefoglaló', '/#ai')],
         szotar=[('Bika- és medvepiac', 'bika-medve'), ('Likvidáció', 'likvidacio'), ('Volatilitás', 'volatilitas')],
         kviz=[
-            ('Évente hányszor dönt a Fed a kamatról?', ['Nyolcszor', 'Egyszer', 'Minden héten'], 0, 'A Fed kamatdöntő bizottsága évente nyolc ülést tart.'),
-            ('Mire reagál leginkább a piac egy adatközlésnél?', ['A várttól való eltérésre (meglepetésre)', 'Az előző havi számra', 'Az adat közlésének helyére'], 0, 'A várt érték már be van árazva, a meglepetés mozgat.'),
-            ('A vártnál magasabb infláció általában mit jelent a kamatokra?', ['Nő az esély a magasabb kamatra', 'Biztosan csökken a kamat', 'Semmit'], 0, 'Magas inflációnál a jegybank hajlamosabb magasan tartani a kamatot.'),
+            ('Évente hányszor dönt a Fed a kamatról?', ['Nyolcszor', 'Tizenkétszer', 'Négyszer'], 0, 'A Fed kamatdöntő bizottsága évente nyolc ülést tart.'),
+            ('Mire reagál leginkább a piac egy adatközlésnél?', ['A várttól való eltérésre', 'Az előző havi értékre', 'Az adat kerekített értékére'], 0, 'A várt érték már be van árazva, a meglepetés mozgat.'),
+            ('A vártnál magasabb infláció általában mit jelent a kamatokra?', ['Nő az esély a magasabb kamatra', 'Nő az esély a kamatcsökkentésre', 'Nincs hatása a kamatdöntésekre'], 0, 'Magas inflációnál a jegybank hajlamosabb magasan tartani a kamatot.'),
         ]),
+]
+
+# A szintzáró kvízek saját kérdései (a leckékben nem szerepelnek): (lecke, kérdés, [válaszok, a helyes az első], magyarázat).
+ZARO_KERDESEK = [
+    ('mi-a-bitcoin', 'Hány satoshi egy bitcoin?', ['100 millió', '1 millió', '21 millió'], '1 bitcoin = 100 000 000 satoshi, ezért kis összegért is lehet venni belőle.'),
+    ('mi-a-bitcoin', 'Miért ingadozik a bitcoin jobban, mint a nagy részvénypiacok?', ['Kisebb a piaca, így egy nagy vétel jobban látszik', 'Naponta változik a bitcoin maximális mennyisége', 'A bányászok naponta új hivatalos árat állapítanak meg'], 'Kisebb piacon ugyanakkora vétel vagy eladás nagyobbat mozdít az áron.'),
+    ('blokklanc', 'Torlódik a bitcoin-hálózat. Mi történik a díjakkal?', ['Nőnek, mert többen versenyeznek a helyért', 'Csökkennek, mert többen osztoznak rajtuk', 'Nem változnak, mert a díj rögzített'], 'Egy blokkba korlátozott számú utalás fér, a magasabb díjat ajánlók kerülnek be előbb.'),
+    ('blokklanc', 'Névtelen a bitcoin?', ['Nem, álneves: egy cím összeköthető veled', 'Igen, a mozgásokat rajtad kívül senki sem látja', 'Nem, minden cím mellett ott a tulajdonos neve'], 'A címek nyilvánosak. Ha egyszer összekötik veled, a mozgásaid visszakövethetők.'),
+    ('tarcak-es-seed-phrase', 'Hol van valójában a kriptód, ha hardvertárcát használsz?', ['A blokkláncon, a tárca csak a kulcsot őrzi', 'A hardvertárca saját, titkosított memóriájában', 'A gyártó biztonságos, offline szerverén'], 'A tárca a privát kulcsot őrzi, a coinok a blokkláncon vannak nyilvántartva.'),
+    ('tarcak-es-seed-phrase', 'Elveszett a hardvertárcád, de megvan a helyreállító kódod. Mi a helyzet?', ['Egy új, kompatibilis tárcában visszaállítható', 'A kriptó elveszett, mert az eszközön volt', 'A gyártó feloldja a sorozatszám alapján'], 'A helyreállító kódból minden kulcs visszaállítható, az eszköz pótolható.'),
+    ('tarcak-es-seed-phrase', 'Nagyobb összeget utalnál egy új címre. Mi a jó első lépés?', ['Egy kis próbautalás és a cím ellenőrzése', 'Az egész elküldése, hogy csak egy díj legyen', 'A cím begépelése kézzel, másolás helyett'], 'A rossz címre küldött kriptót jellemzően nem lehet visszahozni.'),
+    ('elso-vasarlas', 'Mi a spread?', ['A vételi és az eladási ár különbsége', 'A szolgáltató havi számlavezetési díja', 'A tegnapi és a mai záróár különbsége'], 'A spread rejtett díjként is működhet, ezért vásárlás előtt érdemes megnézni.'),
+    ('biztonsag-es-csalasok', 'Egy videóban egy híresség kriptobefektetést ajánl. Mi a legvalószínűbb?', ['A videó hamis, és csalás áll mögötte', 'Az ajánlat valódi, de hamarosan lejár', 'Az ajánlat valódi, csak kevesebbet hoz'], 'A csalók gyakran mesterséges intelligenciával készített videókat használnak ismert emberekkel.'),
+    ('szabalyozas-es-adozas', 'Melyik esetben keletkezhet adó?', ['Kriptóval fizetsz, és nyereségben vagy', 'Bitcoint ethereumra cserélsz a tőzsdén', 'Megduplázódik a bitcoinod ára, de tartod'], 'Adó pénzre váltáskor vagy vásárláskor keletkezik, a csere és a tartás önmagában nem adóköteles.'),
+    ('szabalyozas-es-adozas', 'Veszteséggel zártad az évet. Miért érdemes bevallani?', ['Később levonható lehet a nyereségedből', 'A NAV azonnal visszatéríti a 15%-át', 'Így a következő évben nem kell adóznod'], 'A bevallott veszteség bizonyos feltételekkel csökkentheti a későbbi évek kriptoadóját.'),
+    ('ethereum', 'Hibás egy okosszerződés kódja, és elviszik belőle a pénzt. Ki fordítja ezt vissza?', ['Jellemzően senki, a tranzakció végleges', 'A tárca gyártója, ha időben szólsz neki', 'A validátorok, kérésre 24 órán belül'], 'Nincs bank vagy ügyfélszolgálat, amelyik visszafordítaná a tranzakciót.'),
+    ('ethereum', 'Mire figyelj, ha második rétegű (layer 2) hálózaton utalsz?', ['Arra, hogy a jó hálózatot válaszd ki', 'Arra, hogy csak munkanapon indítsd el', 'Arra, hogy előbb bitcoinra válts át'], 'Ami rossz hálózatra megy, azt sokszor nem lehet visszahozni.'),
+    ('altcoinok-stablecoinok-rwa', 'Mit okozhat egy nagy token-feloldás?', ['Eladói nyomást, mert több token kerül piacra', 'Vételi nyomást, mert kevesebb token marad', 'Semmit, mert a feloldott token nem adható el'], 'A frissen felszabadult tokenek egy részét a tulajdonosaik eladhatják.'),
+    ('altcoinok-stablecoinok-rwa', 'Mitől függ leginkább egy fedezett stablecoin stabilitása?', ['A fedezetétől és a kibocsátójától', 'A bitcoin aznapi árfolyamától', 'A bányászok számítási erejétől'], 'Egy stablecoin csak annyira stabil, amennyire a fedezete és a kibocsátója megbízható.'),
+    ('defi', 'Egy DeFi-alkalmazást már nem használsz. Mit érdemes megtenned?', ['Visszavonni a neki adott jóváhagyást', 'Törölni a böngésző előzményeit', 'Semmit, az engedély magától lejár'], 'A token mozgatására adott engedély megmarad, amíg vissza nem vonod.'),
+    ('defi', 'Honnan jön a decentralizált tőzsdén a cseréhez szükséges token?', ['A felhasználók által feltöltött poolokból', 'A tőzsdét működtető cég saját készletéből', 'A bányászok frissen megkapott jutalmából'], 'A likviditási poolokba a felhasználók tesznek tokent, és ezért díjat kapnak.'),
+    ('piaci-ciklusok', 'Esik a bitcoin ára, közben nő a dominanciája. Hogyan lehet ez?', ['Az altcoinok még nagyobbat estek', 'A dominancia mindig az árral ellentétes', 'A bányászok több bitcoint adtak el'], 'A dominancia arány: ha minden más jobban esik, a bitcoin aránya nő.'),
+    ('piaci-ciklusok', 'Biztos, hogy a felezés után új csúcs jön?', ['Nem, az árra sok más tényező is hat', 'Igen, mindig pontosan 12 hónappal később', 'Igen, mert a kínálat a felére csökken'], 'A korábbi felezések után jellemzően új csúcs jött, de ez nem törvényszerű.'),
+    ('etf-intezmenyi-penz', 'Második napja áramlik ki a pénz az ETF-ekből. Mit érdemes megnézni?', ['Mekkora ez az előző hetekhez képest', 'Hány alap van összesen a piacon', 'Semmit, két nap már biztos trend'], 'Egy-két nap nem trend: az irány tartóssága és az összegek nagysága számít.'),
+    ('grafikonolvasas', 'Hogyan viselkedik gyakran egy letört támasz?', ['Később ellenállásként működik', 'Később még erősebb támasz lesz', 'Többé nincs szerepe az árban'], 'Az áttört szintek gyakran szerepet váltanak.'),
+    ('grafikonolvasas', 'Logaritmikus skálán melyik emelkedés nagyobb: 100-ról 1000-re vagy 10 000-ről 100 000-re?', ['Egyforma, mert mindkettő tízszeres', 'A második, mert 90 000 a különbség', 'Az első, mert alacsonyabbról indul'], 'Logaritmikus skálán az azonos szorzó ugyanakkora távolság.'),
+    ('kockazatkezeles-dca', 'Havonta 10 000 Ft-ért veszel bitcoint. Mikor kapsz belőle többet?', ['Amikor alacsonyabb az ára', 'Amikor magasabb az ára', 'Mindig ugyanannyit kapsz'], 'Fix összegért olcsóbb áron több, drágább áron kevesebb jut.'),
+    ('long-short-tokeattetel', '20-szoros tőkeáttételű longod van. Nagyjából mekkora esés viszi el a letétedet?', ['Kb. 5%', 'Kb. 20%', 'Kb. 50%'], '100% / 20 = 5%. A díjak és a fenntartási letét miatt a valóságban még kevesebb is elég.'),
+    ('long-short-tokeattetel', '100 000 Ft letéttel, 5-szörös longgal 10%-ot emelkedik az ár. Mennyi a nyereség díjak nélkül?', ['50 000 Ft', '10 000 Ft', '500 000 Ft'], 'A pozíció 500 000 Ft, ennek a 10%-a 50 000 Ft. Esésnél ugyanennyi lenne a veszteség.'),
+    ('long-short-tokeattetel', 'Mi történik egy short squeeze során?', ['A shortok kényszerű zárása tovább hajtja felfelé az árat', 'A longok kényszerű zárása tovább nyomja lefelé az árat', 'A tőzsde leállítja a shortolást, amíg az ár megnyugszik'], 'A short zárása vétel, ezért a tömeges kényszerzárás gyorsítja az emelkedést.'),
+    ('open-interest-es-funding', 'Az open interest hirtelen nagyot esik. Mire utal ez?', ['Pozíciók zárultak, gyakran likvidáció miatt', 'Sok új pozíció nyílt, főleg a long oldalon', 'A tőzsdék egyszerre csökkentették a díjaikat'], 'A csökkenő open interest azt jelenti, hogy nyitott pozíciók szűntek meg.'),
+    ('open-interest-es-funding', 'Mit jelez a szélsőségesen magas, pozitív funding?', ['Túlzsúfolt a long oldal', 'Túlzsúfolt a short oldal', 'Biztosan tovább nő az ár'], 'Ha az ár a túlzsúfolt oldal ellen fordul, a kényszerzárások felerősíthetik a mozgást.'),
+    ('felelem-es-kapzsisag-index', 'Mit érdemes a félelem és kapzsiság index mai értéke mellett megnézni?', ['A múlt heti és a múlt havi értékét', 'Az ethereum aznapi gas díját', 'A legnagyobb bálna nyereségét'], 'A változás iránya sokszor többet mond, mint maga a szám.'),
+    ('balnafigyeles', 'Miért csak részkép a Hyperliquid bálnaadata?', ['Mert csak egyetlen tőzsdét mutat', 'Mert csak a nyertes pozíciók látszanak', 'Mert egy hét késéssel jelenik meg'], 'A teljes piac jóval nagyobb, és a bálnák máshol is tarthatnak kriptót.'),
+    ('balnafigyeles', 'Mikor a legérdekesebb az „Okos pénz vs. tömeg” grafikon?', ['Ha a két csoport ellentétes irányban áll', 'Ha a két csoport ugyanabban az irányban áll', 'Ha mindkét csoport zárta a pozícióit'], 'Az eltérés figyelmet érdemel, de önmagában ez sem jelzés.'),
+    ('btc-forgatokonyvek', 'Milyen gyakran számoljuk újra a BTC-forgatókönyvek szintjeit?', ['Naponta', 'Hetente', '90 másodpercenként'], 'A szintek naponta, az ár viszont 90 másodpercenként frissül a főoldalon.'),
+    ('btc-forgatokonyvek', 'Mi az „Alap” forgatókönyv sávja?', ['A 7 napos átlag körüli sáv', 'A 30 napos mélypont alatti sáv', 'A 7 napos csúcs feletti sáv'], 'Itt dől el, hogy az átlag támasz vagy ellenállás lesz.'),
+    ('makronaptar', 'Az inflációs adat pontosan a várt értéket hozta. Mi a legvalószínűbb?', ['Nincs nagy mozgás, mert már be volt árazva', 'Nagy emelkedés, mert a várt szám jó hír', 'Nagy esés, mert elmaradt a meglepetés'], 'A piac leginkább a meglepetésre reagál, a várt érték már benne van az árban.'),
+    ('makronaptar', 'Miért különösen kockázatos tőkeáttétellel kereskedni egy Fed-döntés perceiben?', ['Nagy kilengések és likvidációk jöhetnek', 'A kriptotőzsdék ilyenkor zárva tartanak', 'A letétet ilyenkor kötelező megduplázni'], 'Egy pillanatnyi kilengés is elég a likvidációhoz, akkor is, ha az irányt eltaláltad.'),
 ]

@@ -8,6 +8,7 @@ import unittest
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, 'eszkozok'))
+import akademia_leckek as al  # noqa: E402
 import szotar  # noqa: E402
 import utofeldolgozas as u  # noqa: E402
 
@@ -56,6 +57,37 @@ class Kviz(unittest.TestCase):
                 h = u.kviz_akademia(f.read(), rel)
             self.assertIn(f'/akademia/#szint-{sz}"', h)
             self.assertNotIn('útmutatóin', h)
+
+
+class NagyKviz(unittest.TestCase):
+    def test_kerdesek_csereje(self):
+        with open(os.path.join(REPO, 'kviz', 'index.html'), encoding='utf-8') as f:
+            h, ok = u.kviz_kerdesek(f.read())
+        self.assertTrue(ok)
+        self.assertEqual(h.count('var ALL='), 1)
+        self.assertIn('var Q=kev(', h)
+
+
+class Kvizkerdesek(unittest.TestCase):
+    def test_a_valasz_hossza_nem_arulja_el_a_jot(self):
+        mind = [(k[0], k[1], k[2]) for L in al.LECKEK for k in L['kviz']] + [(q, v, 0) for _, q, v, _ in al.ZARO_KERDESEK]
+        leghosszabb = 0
+        for q, v, j in mind:
+            self.assertEqual(len(v), 3, q)
+            self.assertEqual(len(set(v)), 3, q)
+            tobbi = max(len(x) for i, x in enumerate(v) if i != j)
+            self.assertLessEqual(len(v[j]), tobbi * 1.25 + 2, q)
+            leghosszabb += len(v[j]) > tobbi
+        self.assertLess(leghosszabb / len(mind), 0.4)
+
+    def test_zaro_kerdesek(self):
+        szint = {L['slug']: L['szint'] for L in al.LECKEK}
+        leckes = {k[0] for L in al.LECKEK for k in L['kviz']}
+        for s, q, _, _ in al.ZARO_KERDESEK:
+            self.assertIn(s, szint)
+            self.assertNotIn(q, leckes)
+        for sz in (1, 2, 3):
+            self.assertGreaterEqual(sum(szint[z[0]] == sz for z in al.ZARO_KERDESEK), 10)
 
 
 if __name__ == '__main__':
