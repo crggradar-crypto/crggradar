@@ -84,6 +84,21 @@ def lista(elemek):
     open(p, 'w', encoding='utf-8').write(h)
 
 
+def csak_lista(gyoker):
+    """Csak a /szotar/ listát építi újra (közzétételkor, az utofeldolgozas.py hívja).
+    A reggeli adatfrissítés a régi, 14 fogalmas listát írja vissza a tárolóba, ezért a kiküldött másolatban mindig
+    visszatesszük az összes olyan fogalmat, amelynek van oldala, a keresővel együtt. Visszaadja a fogalmak számát."""
+    global SZ
+    SZ = os.path.join(gyoker, 'szotar')
+    regi = regi_fogalmak()
+    uj = [(f[0], f[1], f[2]) for f in FOGALMAK if os.path.isfile(os.path.join(SZ, f[0], 'index.html'))]
+    elemek = sorted(regi + uj, key=lambda x: magyar_kulcs(x[1]))
+    if not regi or not uj:
+        raise ValueError('a szótárlista szerkezete megváltozott')
+    lista(elemek)
+    return len(elemek)
+
+
 def main():
     regi = regi_fogalmak()
     nevek = {s: n for s, n, _ in regi}

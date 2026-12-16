@@ -8,6 +8,7 @@ import base64, hashlib, json, os, re, sys
 # A python3 -I kapcsoló miatt a szkript mappája nincs az import-útvonalon, ezért kézzel tesszük hozzá.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fejlec  # noqa: E402  (közös menü, eszkozok/fejlec.py)
+import szotar  # noqa: E402  (a szótár listája, eszkozok/szotar.py)
 
 GYOKER = sys.argv[1] if len(sys.argv) > 1 else '_site'
 MIN_HOSSZ = 4000  # ennél kisebb beágyazott képet nem érdemes kiemelni
@@ -327,7 +328,45 @@ def btcmax_frissites(h):
     return h[:mb.start()] + uj + h[mb.end():], True
 
 
-# ---------- sitemap: az Akadémia oldalai és a DCA figyelő ----------
+# ---------- Tanulj oldal: elavult vagy pontatlan állítások javítása ----------
+# A /tanulj/ oldalt a reggeli frissítés a sablonból írja újra, ezért a javítás itt történik, a kiküldött másolaton.
+BTC_CSUCS = 126080  # a bitcoin napon belüli csúcsa dollárban (2025. október 6., CoinGecko); a BTCMAX ritkább mintavétele ezt kihagyja
+TANULJ_CSERE = [
+    ('Soha nem késő beszállni, de aki korán érti meg, előnyben van. Először tanulj, csak utána fektess be, és csak annyit, amennyit nyugodtan elveszíthetsz.',
+     'Nem kell sietned. Először tanulj, csak utána dönts, és csak annyit kockáztass, amennyit nyugodtan elveszíthetsz.'),
+    ('megjelenik a nagy intézményi pénz.</span>',
+     'megjelenik a nagy intézményi pénz. Az év végétől teljes körűen érvényes az EU kriptoszabályozása, a MiCA.</span>'),
+    ('A BTC 100 000 dollár fölött, az EU-ban életbe lép a MiCA kriptoszabályozás.',
+     'A BTC 100 000 dollár fölött, októberben 126 000 dolláros csúccsal.'),
+    ('$("hs-b").textContent=f(mx);', f'$("hs-b").textContent=f(Math.max(mx,{BTC_CSUCS}));'),
+]
+PIAC_MINTA = re.compile(r'A teljes piac értéke ma kb\. [\d\s\u00a0]+ milliárd dollár\.')
+
+
+def tanulj_javitas(h):
+    """Visszaadja a javított oldalt és azoknak a javításoknak a listáját, amelyek mintája nem található."""
+    hiany = []
+    for regi, uj in TANULJ_CSERE:
+        if regi in h:
+            h = h.replace(regi, uj, 1)
+        elif uj not in h:
+            hiany.append(regi[:50])
+    try:
+        snap = json.loads(re.search(r'const SNAP = (\{.*?\});\n', h).group(1))
+        mrd = round(float(snap['global']['totalMarketCapUsd']) / 1e10) * 10
+        if not mrd > 0:
+            raise ValueError
+        szoveg = f'A teljes piac értéke ma kb. {mrd:,} milliárd dollár.'.replace(',', '\u00a0')
+    except Exception:
+        # friss adat nélkül inkább ne álljon ott elavult szám
+        szoveg = 'A teljes piac mai értékét a főoldal mutatja.'
+    h, n = PIAC_MINTA.subn(szoveg, h, count=1)
+    if not n and szoveg not in h:
+        hiany.append('teljes piac értéke')
+    return h, hiany
+
+
+# ---------- sitemap: az Akadémia és a szótár oldalai, a DCA figyelő ----------
 def sitemap_akademia():
     ut = os.path.join(GYOKER, 'sitemap.xml')
     ak = os.path.join(GYOKER, 'akademia')
@@ -341,13 +380,17 @@ def sitemap_akademia():
     urls = ['https://crggradar.hu/ado/', 'https://crggradar.hu/akademia/'] + sorted(
         f'https://crggradar.hu/akademia/{d}/' for d in os.listdir(ak)
         if os.path.isfile(os.path.join(ak, d, 'index.html')))
+    sz = os.path.join(GYOKER, 'szotar')
+    if os.path.isdir(sz):
+        urls += sorted(f'https://crggradar.hu/szotar/{d}/' for d in os.listdir(sz)
+                       if os.path.isfile(os.path.join(sz, d, 'index.html')))
     if os.path.isfile(os.path.join(GYOKER, 'dca', 'index.html')):
         urls.append('https://crggradar.hu/dca/')
     plusz = ''.join(f'<url><loc>{u}</loc></url>\n' for u in urls if f'<loc>{u}</loc>' not in s)
     if plusz:
         with open(ut, 'w', encoding='utf-8') as f:
             f.write(s.replace('</urlset>', plusz + '</urlset>', 1))
-        print('sitemap: adókalkulátor, Akadémia és DCA oldalak hozzáadva')
+        print('sitemap: adókalkulátor, Akadémia, szótár és DCA oldalak hozzáadva')
 
 
 INTELLIGENCE_NAV = '<a href="intelligence/">Intelligence Center</a>'
@@ -432,6 +475,11 @@ def main():
     os.makedirs(os.path.join(GYOKER, 'kepek'), exist_ok=True)
     kiirt = {}
     megtakaritas = 0
+    # A bejárás előtt, mert a főoldal szómagyarázatai ebből a listából dolgoznak
+    try:
+        print('szótárlista:', szotar.csak_lista(GYOKER), 'fogalom')
+    except Exception as ex:  # a közzététel emiatt ne álljon le
+        print('::warning::a szótárlista nem épült újra:', ex)
     for mappa, _, fajlok in os.walk(GYOKER):
         for nev in fajlok:
             if not nev.endswith('.html'):
@@ -475,6 +523,10 @@ def main():
                 uj_h = naptar_javitas(uj_h)
                 uj_h = szakszavak(uj_h)
                 uj_h = oktatasi_kozpont(uj_h)
+            if os.path.relpath(ut, GYOKER) == os.path.join('tanulj', 'index.html'):
+                uj_h, hiany = tanulj_javitas(uj_h)
+                for x in hiany:
+                    print('::warning::tanulj: nem található a javítandó szöveg:', x)
             uj_h, _ = egyseges_fejlec(uj_h, os.path.relpath(ut, GYOKER))
             uj_h, _ = goatcounter(uj_h)
             if uj_h != h:
