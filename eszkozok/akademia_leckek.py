@@ -159,10 +159,10 @@ LECKEK = [
 <li>A NAV által készített bevallási tervezet a kriptót <b>nem tartalmazza</b>, magadnak kell kiegészítened.</li>
 </ul>
 <h2>Nyilvántartás</h2>
-<p>Minden vételről, eladásról és díjról jegyezd fel a dátumot, az összeget és a forintértéket. A szolgáltatók letölthető kimutatásai jó alapot adnak. 2026-tól az uniós DAC8 szabály miatt a szolgáltatók gyűjtik az ügyféladatokat, és jelentik az adóhatóságnak.</p>
+<p>Minden vételről, eladásról és díjról jegyezd fel a dátumot, az összeget és a forintértéket. A szolgáltatók letölthető kimutatásai jó alapot adnak. Ezekből a <a href="/ado/">CRGG kripto-adókalkulátor</a> ki is számolja az éves adót és a veszteség beszámítását. 2026-tól az uniós DAC8 szabály miatt a szolgáltatók gyűjtik az ügyféladatokat, és jelentik az adóhatóságnak.</p>
 <p class="m">Ez a lecke általános tájékoztatás, nem jogi vagy adótanácsadás. A szabályok változhatnak, egyedi helyzetben kérdezd könyvelődet vagy a NAV-ot.</p>''',
         elo=None,
-        tovabb=[('Kripto szabályozás Magyarországon', '/szabalyozas/'), ('Útmutató: kripto adózás Magyarországon', '/utmutato/kripto-adozas-magyarorszagon/')],
+        tovabb=[('Kripto-adókalkulátor', '/ado/'), ('Kripto szabályozás Magyarországon', '/szabalyozas/'), ('Útmutató: kripto adózás Magyarországon', '/utmutato/kripto-adozas-magyarorszagon/')],
         szotar=[('Stablecoin', 'stablecoin'), ('MiCA', 'mica'), ('KYC', 'kyc')],
         kviz=[
             ('Mennyi a személyi jövedelemadó a kriptós nyereségre?', ['15%', '0%', '27%'], 0, 'A kriptóból származó jövedelem után 15% szja jár, szocho nincs.'),

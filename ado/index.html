@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kripto adókalkulátor 2026: kriptoadó kiszámítása forintban (15% szja) | CRGG Radar</title>
+<meta name="description" content="Ingyenes magyar kripto-adókalkulátor: írd be vagy töltsd be CSV-ből a vételeidet és eladásaidat, és kiszámolja a 15%-os szja-t, a veszteség beszámítását (adókiegyenlítés) és a bevalláshoz kellő összegeket. Az adataid nem hagyják el a gépedet.">
+<meta name="theme-color" content="#07100d">
+<link rel="canonical" href="https://crggradar.hu/ado/">
+<meta property="og:site_name" content="CRGG Radar">
+<meta property="og:locale" content="hu_HU">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kripto adókalkulátor 2026 – mennyi adót fizetsz a kriptó után?">
+<meta property="og:description" content="Vételek és eladások forintban vagy CSV-ből → 15% szja, veszteség-beszámítás, bevallási összegek. Ingyenes, az adat a gépeden marad.">
+<meta property="og:url" content="https://crggradar.hu/ado/">
+<meta property="og:image" content="https://crggradar.hu/og-kep.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://crggradar.hu/og-kep.jpg">
+<link rel="icon" type="image/svg+xml" href="../ikon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="../ikon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../ikon-180.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"CRGG Radar kripto-adókalkulátor","url":"https://crggradar.hu/ado/","applicationCategory":"FinanceApplication","operatingSystem":"Böngésző","inLanguage":"hu-HU","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"HUF"},"description":"Magyar kripto-adókalkulátor: 15% szja, veszteség-beszámítás és bevallási összegek a magánszemélyek kriptoeszköz-ügyleteire.","dateModified":"2026-12-12","publisher":{"@type":"Organization","name":"CRGG Radar","url":"https://crggradar.hu/","logo":{"@type":"ImageObject","url":"https://crggradar.hu/ikon-512.png"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Mennyi adót kell fizetni a kriptó után Magyarországon?","acceptedAnswer":{"@type":"Answer","text":"Magánszemélyként a kriptoeszköz-ügyletek éves nyeresége után 15% személyi jövedelemadót kell fizetni. Szociális hozzájárulási adó nincs."}},
+{"@type":"Question","name":"Adóköteles a kripto–kripto csere?","acceptedAnswer":{"@type":"Answer","text":"Nem. Ha például bitcoint ethereumra vagy USDT-re cserélsz, az önmagában nem keletkeztet adóköteles bevételt. Adó akkor keletkezik, amikor a kriptót hagyományos pénzre váltod, vagy árut, szolgáltatást veszel vele."}},
+{"@type":"Question","name":"Hogyan számolják ki a kriptoadót?","acceptedAnswer":{"@type":"Answer","text":"Az adóalap egy naptári év összesített eredménye: az évben kriptóért kapott bevételek összege mínusz az évben kriptó vásárlására fordított összegek és az igazolt díjak. Ha ez pozitív, a 15%-a az adó; ha negatív, az ügyleti veszteség, amelyet érdemes bevallani."}},
+{"@type":"Question","name":"Levonható a korábbi évek kriptovesztesége?","acceptedAnswer":{"@type":"Answer","text":"Igen, adókiegyenlítésként: a bevallott, még fel nem használt veszteség 15%-a érvényesíthető, legfeljebb az adóévben és az előző két évben bevallott kriptojövedelem adójáig, a korábban már érvényesített összeggel csökkentve. A 2025. adóévtől bármely korábbi év bevallott vesztesége felhasználható, korábban csak az előző két évé."}},
+{"@type":"Question","name":"Meddig kell bevallani a kriptojövedelmet?","acceptedAnswer":{"@type":"Answer","text":"Az éves szja-bevallásban, általában a következő év május 20-ig. A NAV által készített tervezet a kriptót nem tartalmazza, ezt magadnak kell kiegészítened."}}
+]}</script>
+<style>
+:root{color-scheme:dark;--bg:#07100d;--panel:#0c1814;--line:#1c3a2f;--fg:#e8f3ee;--muted:#8fa89d;--gold:#e2b84b;--neon:#3dffa8;--down:#ff6b6b}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:16px;line-height:1.6;background-image:radial-gradient(900px 400px at 10% -10%,rgba(61,255,168,.07),transparent 60%)}
+.w{max-width:920px;margin:0 auto;padding:0 16px 48px}
+header{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:24px;flex-wrap:wrap}
+header a.b{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--gold);font-family:Unbounded,system-ui,sans-serif;font-weight:700;margin-right:auto}
+header a.b img{width:36px;height:36px}
+a{color:var(--neon)} nav a{margin-left:14px;font-size:14px}
+h1{font-family:Unbounded,system-ui,sans-serif;font-size:clamp(22px,5vw,32px);line-height:1.25;margin:0 0 8px;color:var(--gold)}
+h2{font-family:Unbounded,system-ui,sans-serif;font-size:18px;margin:32px 0 10px}
+h3{font-size:16px;margin:18px 0 6px}
+.m{color:var(--muted);font-size:14px}
+.p{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-weight:500;font-size:13px}
+td.n,th.n{text-align:right;font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.up{color:var(--neon)} .dn{color:var(--down)}
+.tw{overflow-x:auto}
+.lead{font-size:17px} ul,ol{padding-left:22px} li{margin:6px 0}
+footer{margin-top:40px;font-size:13px;color:var(--muted)}
+.jogi{border:1px solid var(--gold);background:rgba(226,184,75,.08);border-radius:12px;padding:12px 16px;font-size:14px;margin:14px 0}
+.jogi b{color:var(--gold)}
+.priv{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--neon);border:1px solid rgba(61,255,168,.35);border-radius:999px;padding:4px 12px;margin:6px 0 0}
+input,select,button{font:inherit}
+input[type=date],input[type=text],input[type=number],select{background:#10211b;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;box-sizing:border-box;font-size:15px}
+input.osszeg{font-family:"JetBrains Mono",ui-monospace,monospace;text-align:right}
+.btn{display:inline-block;background:transparent;color:var(--neon);border:1px solid var(--neon);border-radius:10px;padding:8px 14px;cursor:pointer;text-decoration:none;font-size:14px;margin:4px 6px 4px 0}
+.btn.f{background:var(--neon);color:#04110b;font-weight:600}
+.btn.kis{padding:4px 9px;font-size:13px;border-color:var(--line);color:var(--muted)}
+.btn:hover{filter:brightness(1.15)}
+#tetelek td{padding:5px 4px}
+#tetelek td:nth-child(1){width:150px} #tetelek td:nth-child(2){width:240px} #tetelek td:nth-child(3){width:170px} #tetelek td:last-child{width:34px;text-align:center}
+.x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:18px;line-height:1}
+.x:hover{color:var(--down)}
+.eredm{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}
+.kartya{background:#0a1511;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kartya .c{font-size:13px;color:var(--muted)}
+.kartya .v{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:22px;font-weight:600;margin-top:2px}
+.kartya.fo{border-color:var(--gold)} .kartya.fo .v{color:var(--gold)}
+.figy{color:var(--gold);font-size:14px}
+.hiba{color:var(--down);font-size:14px}
+.evvalaszto button{margin:0 6px 6px 0}
+.evvalaszto button.on{background:var(--gold);border-color:var(--gold);color:#04110b}
+details{border-bottom:1px solid var(--line);padding:10px 0} summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 0;color:var(--muted)}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:8px 0}
+.chk input{margin-top:5px}
+.tg{border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:24px 0}
+.tg p{margin:0;flex:1 1 300px}
+code{background:#10211b;border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:13px}
+@media(max-width:700px){
+ #tetelek thead{display:none}
+ #tetelek tr{display:grid;grid-template-columns:1fr 1fr 34px;gap:6px;border-bottom:1px solid var(--line);padding:8px 0}
+ #tetelek td{border:0;width:auto!important;padding:0}
+ #tetelek td:nth-child(2){grid-column:1/3} #tetelek td:nth-child(4){grid-column:1/3}
+ #tetelek td:last-child{grid-row:1;grid-column:3}
+}
+@media print{header,.no-print,footer,.tg{display:none!important}body{background:#fff;color:#000}.p,.kartya{border-color:#999;background:#fff}.kartya .v,.kartya.fo .v,h1{color:#000}}
+</style>
+</head>
+<body><div class="w">
+<header><a class="b" href="../"><img src="../ikon.svg" alt="" width="36" height="36">CRGG Radar</a>
+<nav><a href="../">Főoldal</a><a href="../akademia/">Akadémia</a><a href="../szabalyozas/">Szabályozás</a></nav></header>
+<main>
+<h1>Kripto-adókalkulátor 2026</h1>
+<p class="m">Magánszemélyeknek · 15% szja · veszteség-beszámítással · Frissítve: 2026. december 12.</p>
+<p class="lead">Írd be (vagy töltsd be CSV-ből) a kriptóvételeidet és -eladásaidat forintban, és a kalkulátor a magyar szabályok szerint kiszámolja az éves eredményt, a <b>15%-os személyi jövedelemadót</b>, a korábbi veszteségek beszámítását és a bevalláshoz kellő összegeket.</p>
+<p class="priv">🔒 Minden számítás a böngésződben fut. Az adataid nem kerülnek fel semmilyen szerverre.</p>
+
+<div class="jogi" role="note"><b>Fontos: ez nem adótanácsadás.</b> A kalkulátor általános, tájékoztató jellegű becslést ad a magánszemélyek kriptoeszköz-ügyleteire vonatkozó szabályok (Szja tv. 67/C. §) egyszerűsített értelmezésével. Nem veszi figyelembe az egyedi körülményeidet (például vállalkozásban tartott kripto, bányászat, staking, külföldi illetőség), és a jogszabályok változhatnak. A bevallásért te felelsz: a végleges számokat ellenőrizd a NAV útmutatójával, vagy kérdezz könyvelőt, adótanácsadót. A CRGG Radar a kalkulátor eredményének használatából eredő kárért nem vállal felelősséget.</div>
+
+<section class="p" aria-labelledby="h-tetelek">
+<h2 id="h-tetelek" style="margin-top:4px">1. Ügyleteid</h2>
+<p class="m">Mindent forintban adj meg. Devizás ügyletnél a forintértéket a teljesítés napi MNB-árfolyammal számold át (CSV-importnál ezt megadhatod oszlopként is). <b>Vétel:</b> amit kriptóra költöttél. <b>Eladás:</b> amit kriptóért kaptál pénzben. <b>Fizetés kriptóval:</b> amit kriptóval vettél (áru, szolgáltatás) a piaci értékén. <b>Díj:</b> igazolt tőzsdei, utalási díj. <b>Kripto–kripto csere:</b> nem adóköteles, csak a nyilvántartás kedvéért.</p>
+<div class="tw"><table id="tetelek"><thead><tr><th>Dátum</th><th>Típus</th><th class="n">Összeg (Ft)</th><th>Megjegyzés</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="no-print">
+<button class="btn" id="uj-sor" type="button">+ Új sor</button>
+<label class="btn" for="csv-fajl" tabindex="0">CSV betöltése…</label><input type="file" id="csv-fajl" accept=".csv,.txt,text/csv" hidden>
+<button class="btn kis" id="minta" type="button">Mintaadatok</button>
+<button class="btn kis" id="csv-sablon" type="button">CSV-sablon letöltése</button>
+<button class="btn kis" id="torles" type="button">Minden törlése</button>
+</div>
+<div id="import-uzenet" aria-live="polite"></div>
+<details class="no-print"><summary>Milyen CSV-t tud betölteni?</summary>
+<p>Pontosvesszővel, vesszővel vagy tabulátorral elválasztott fájlt, fejléccel vagy anélkül. Oszlopok: <code>datum</code>, <code>tipus</code>, <code>osszeg</code>, és nem kötelezően <code>deviza</code>, <code>arfolyam</code> (Ft egy egységre), <code>megjegyzes</code>. Típusnak elfogadja a <code>vétel</code>, <code>eladás</code>, <code>díj</code>, <code>csere</code>, <code>fizetés</code> szavakat, angolul is (<code>buy</code>, <code>sell</code>, <code>fee</code>, <code>swap</code>, <code>payment</code>). A tőzsdék saját exportját előbb érdemes táblázatkezelőben erre a formára hozni; a sablon ebben segít.</p></details>
+</section>
+
+<section class="p no-print" aria-labelledby="h-elozmeny">
+<h2 id="h-elozmeny" style="margin-top:4px">2. Korábban bevallott évek <span class="m">(nem kötelező)</span></h2>
+<p class="m">Ha a korábbi éveid ügyleteit nem írod be egyenként, itt megadhatod a bevallott éves eredményt (nyereség pozitív, veszteség negatív számmal), és ha volt, az abban az évben érvényesített adókiegyenlítést. Ez kell ahhoz, hogy a régi veszteségeid és a korábbi években befizetett adód beszámítson.</p>
+<div class="tw"><table id="elozmenyek"><thead><tr><th>Adóév</th><th class="n">Bevallott eredmény (Ft)</th><th class="n">Érvényesített adókiegyenlítés (Ft)</th><th></th></tr></thead><tbody></tbody></table></div>
+<button class="btn" id="uj-elozmeny" type="button">+ Év hozzáadása</button>
+<label class="chk"><input type="checkbox" id="mentesseg" checked> <span>Kis értékű ügyletek mentessége: egy napon egyetlen, a minimálbér 10%-át (2026-ban 32 280 Ft) meg nem haladó bevétel adómentes, ha az évben az ilyen bevételek együtt nem lépik túl a minimálbért (2026-ban 322 800 Ft).</span></label>
+</section>
+
+<section aria-labelledby="h-eredmeny">
+<h2 id="h-eredmeny">3. Eredmény</h2>
+<div class="evvalaszto no-print" id="evvalaszto"></div>
+<div id="eredmeny"><p class="m">Adj meg legalább egy ügyletet, és itt megjelenik az eredmény.</p></div>
+<div class="no-print" id="export-gombok" hidden>
+<button class="btn" id="export" type="button">Összesítő letöltése (CSV)</button>
+<button class="btn kis" id="nyomtat" type="button">Nyomtatás / PDF</button>
+</div>
+</section>
+
+<div class="tg no-print"><p><b>Kérdésed van a kriptoadóról?</b> Kérdezz a CRGG Radar Telegram-csoportjában, és kövesd a szabályváltozásokat magyarul.</p><a class="btn f" href="https://t.me/CRGGRADAR" target="_blank" rel="noopener">Csatlakozom a Telegram-csoporthoz</a></div>
+
+<h2>Hogyan adózik a kripto Magyarországon?</h2>
+<ul>
+<li><b>15% szja, szocho nélkül.</b> A magánszemély kriptoeszköz-ügyleteinek éves nyeresége után 15% személyi jövedelemadót kell fizetni, szociális hozzájárulási adót nem.</li>
+<li><b>Mikor keletkezik bevétel?</b> Amikor a kriptót hagyományos pénzre (forint, euró, dollár) váltod, vagy árut, szolgáltatást kapsz érte. A tartás, az árfolyam-emelkedés és a <b>kripto–kripto csere</b> (például BTC → ETH vagy BTC → USDT) önmagában nem adóköteles.</li>
+<li><b>Éves összesítés, nem ügyletenkénti párosítás.</b> Az adóalap az adott naptári év összes bevétele mínusz az <em>ugyanabban az évben</em> kriptó megszerzésére fordított összegek és igazolt díjak. Ezért ha decemberben veszel, és csak januárban adod el, a vétel az előző év kiadása, az eladás a következő év bevétele.</li>
+<li><b>Veszteség és adókiegyenlítés.</b> A negatív eredmény ügyleti veszteség. Ha bevallod, a 15%-a később „adókiegyenlítésként” érvényesíthető, legfeljebb az adóévben és az előző két évben bevallott kriptojövedelem adójáig, a már érvényesített összeggel csökkentve. A 2025 őszi adócsomag óta a <b>2025. adóévtől bármely korábbi év</b> bevallott, még fel nem használt vesztesége felhasználható (korábban csak az előző két évé). Ha a veszteséget a keletkezése évében nem vallottad be, később nem pótolhatod egy másik év soraiban, hanem az adott évi bevallást kell önellenőrizni.</li>
+<li><b>Kis értékű ügylet.</b> A minimálbér 10%-át meg nem haladó, napi egyetlen bevétel mentes lehet, ha az ilyen bevételek egy évben együtt nem haladják meg a minimálbért. A kalkulátor óvatosan számol: ha az évi összeg túllépi a határt, egyiket sem veszi mentesnek.</li>
+<li><b>Bevallás.</b> Az éves szja-bevallásban, általában a következő év <b>május 20-ig</b>. A NAV által készített tervezet a kriptót nem tartalmazza, magadnak kell kiegészítened. A kriptoügyletek eredménye évek óta a bevallás 164. sorában szerepel, a 2025. évi bevallásban pedig új részletező lap és tájékoztató adat (a még fel nem használt veszteség) is van. Az aktuális sor- és oszlopszámokat mindig a NAV adott évi kitöltési útmutatójában ellenőrizd.</li>
+<li><b>Nyilvántartás.</b> Őrizd meg a tőzsdei kimutatásokat, banki utalásokat, és vezess nyilvántartást a még fel nem használt veszteségről. 2026-tól az uniós DAC8 szabály miatt a szolgáltatók jelentik az ügyfelek kriptoügyleteit az adóhatóságnak (először 2027-ben a 2026-os évről).</li>
+</ul>
+
+<h2>Gyakori kérdések</h2>
+<details><summary>Ha csak tartom a kriptót, kell adót fizetnem?</summary><p>Nem. Amíg nem váltod hagyományos pénzre, és nem fizetsz vele, nincs bevételed. A vételt viszont abban az évben kiadásként számolhatod el, amikor történt; ha az adott évben nem volt bevételed, ez ügyleti veszteséget jelent, amelyet érdemes bevallani.</p></details>
+<details><summary>Stablecoinra (USDT, USDC) váltás adóköteles?</summary><p>A stablecoin is kriptoeszköz, ezért a kripto → stablecoin csere az általános értelmezés szerint kripto–kripto csere, önmagában nem adóköteles. Adó akkor keletkezik, amikor a stablecoint forintra, euróra stb. váltod. Bizonytalan esetben kérdezd a NAV-ot.</p></details>
+<details><summary>Mi a helyzet a stakinggel, airdroppal, bányászattal?</summary><p>Ezekre külön szabályok lehetnek érvényesek (például a bányászat igazolt költségei, vagy hogy a kapott token mikor és milyen értéken minősül bevételnek). A kalkulátor ezeket nem kezeli külön: ilyen esetben kérj szakértői segítséget.</p></details>
+<details><summary>Külföldi tőzsdén kereskedtem, euróban kaptam a pénzt. Mit írjak be?</summary><p>A forintértéket, a bevétel napjára érvényes MNB-árfolyammal átszámolva. CSV-importnál megadhatod a <code>deviza</code> és az <code>arfolyam</code> oszlopot, a kalkulátor átszámolja.</p></details>
+<details><summary>Mennyire pontos a kalkulátor?</summary><p>A törvényi logikát követi, de egyszerűsít, és nem ismeri az egyedi helyzetedet. Becslésre és ellenőrzésre jó, a bevallás előtt viszont nézd át az eredményt a NAV útmutatójával vagy egy könyvelővel.</p></details>
+
+<h2>Tanulj tovább</h2>
+<ul>
+<li><a href="../akademia/szabalyozas-es-adozas/">CRGG Akadémia: Szabályozás és adózás Magyarországon</a> (5 perces lecke mini kvízzel)</li>
+<li><a href="../utmutato/kripto-adozas-magyarorszagon/">Útmutató: kripto adózás Magyarországon, egyszerűen</a></li>
+<li><a href="../szabalyozas/">Kripto szabályozás Magyarországon: mi érvényes most?</a></li>
+</ul>
+<p class="m">Források: <a href="https://nav.gov.hu/ado/szja/a-kriptougyletek-jovedelmenek-adozasa" rel="noopener">NAV: A kriptoügyletek jövedelmének adózása</a> · <a href="https://nav.gov.hu/ado/szja/uj-szabalyok-alapjan-adoznak-a-kriptovaluta-ugyletek" rel="noopener">NAV: Új szabályok alapján adóznak a kriptovaluta-ügyletek</a> · <a href="https://www.deloitte.com/hu/hu/services/tax/perspectives/hasznos-tudnivalok-a-2025-evi-szja-bevallasokkal-kapcsolatban.html" rel="noopener">Deloitte: Hasznos tudnivalók a 2025. évi szja-bevallásokkal kapcsolatban</a> · <a href="https://kpmg.com/hu/hu/tanulmanyok/2025/11/taxalert-2025-11-25.html" rel="noopener">KPMG: Kihirdették az őszi adócsomagokat</a> (2025. november). Minimálbér 2026: 322 800 Ft.</p>
+</main>
+<footer><p>Tájékoztató jellegű, nem adó-, jogi vagy befektetési tanács; a kriptoeszközök árfolyama erősen ingadozik, a befektetett összeg el is veszhet. A kalkulátor adatai csak a böngésződben (helyi tárolóban) maradnak meg, a „Minden törlése” gombbal törölheted őket. <a href="../#jogi">Jogi nyilatkozat</a> · <a href="mailto:info@crggradar.hu">info@crggradar.hu</a></p></footer>
+</div>
+<script src="ado-szamitas.js"></script>
+<script src="ado.js"></script>
+</body>
+</html>
