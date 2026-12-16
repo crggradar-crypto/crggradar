@@ -63,9 +63,14 @@ def f_huf():
 
 def f_piac():
     """A 60 legnagyobb kripto mentése: ezt mutatja az elo/elo.js, ha a látogató böngészője nem éri el a CoinGeckót."""
-    d = get('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=60&page=1')
+    d = get('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=60&page=1&sparkline=true')
     mezok = ('id', 'symbol', 'name', 'current_price', 'market_cap', 'market_cap_rank', 'total_volume', 'price_change_percentage_24h')
     sorok = [{m: c.get(m) for m in mezok} for c in d if isinstance(c, dict) and c.get('id') and c.get('current_price')]
+    # 7 napos görbe csak a figyelt coinokhoz (a forintos oldalaknak és a főoldalnak), 4 óránkénti pontokkal
+    gorbek = {c.get('id'): (c.get('sparkline_in_7d') or {}).get('price') or [] for c in d if isinstance(c, dict)}
+    for s in sorok:
+        if s['id'] in COINOK and gorbek.get(s['id']):
+            s['sparkline_in_7d'] = {'price': [float(f'{p:.6g}') for p in gorbek[s['id']][::4] if p]}
     if len(sorok) < 20:
         raise ValueError('A CoinGecko nem adott vissza használható piaci listát')
     return sorok

@@ -8,6 +8,7 @@ import base64, hashlib, json, os, re, sys
 # A python3 -I kapcsoló miatt a szkript mappája nincs az import-útvonalon, ezért kézzel tesszük hozzá.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import akademia_leckek  # noqa: E402  (a leckék és kvízkérdések)
+import forint_oldalak  # noqa: E402  (forintos árfolyamoldalak számai)
 import elo_szamok  # noqa: E402  (friss számok a leckékben)
 import fejlec  # noqa: E402  (közös menü, eszkozok/fejlec.py)
 import szotar  # noqa: E402  (a szótár listája, eszkozok/szotar.py)
@@ -589,6 +590,10 @@ def main():
                 uj_h, hiany = tanulj_javitas(uj_h)
                 for x in hiany:
                     print('::warning::tanulj: nem található a javítandó szöveg:', x)
+            forint = os.path.relpath(ut, GYOKER).replace(os.sep, '/').removesuffix('/index.html')
+            if forint in forint_oldalak.OLDAL:
+                uj_h, van = forint_oldalak.frissit(uj_h, forint, adatok[0])
+                print('forintos oldal frissítve:' if van else '::warning::forintos oldal friss adat nélkül:', forint)
             m_lecke = re.fullmatch(r'akademia/([a-z0-9-]+)/index\.html', os.path.relpath(ut, GYOKER).replace(os.sep, '/'))
             if m_lecke and m_lecke.group(1) in elo_szamok.LECKE:
                 uj_h, van = elo_szamok.beilleszt(uj_h, m_lecke.group(1), *adatok)

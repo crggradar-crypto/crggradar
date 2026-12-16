@@ -36,7 +36,7 @@
     return {
       id: c.id, currentPrice: c.current_price, marketCap: c.market_cap, marketCapRank: c.market_cap_rank,
       totalVolume: c.total_volume, priceChangePercentage24h: c.price_change_percentage_24h ?? 0,
-      sparkline7d: sp.filter((_, i) => i % 4 === 0 || i === sp.length - 1),
+      sparkline7d: sp.length > 60 ? sp.filter((_, i) => i % 4 === 0 || i === sp.length - 1) : sp,
       _sym: c.symbol, _nev: c.name,
     };
   };
@@ -143,7 +143,7 @@
       if (adat.ido > pillanatkep() && typeof renderMarkets === "function") {
         const regi = window.__coins || {}, uj = {};
         adat.lista.forEach(c => { uj[c.id] = c; });
-        // a szerveres mentésben nincs 7 napos görbe: ilyenkor a meglévő marad
+        // ha a mentésben nincs 7 napos görbe, a meglévő marad
         renderMarkets(FIGYELT.map(id => uj[id] ? { ...uj[id], sparkline7d: uj[id].sparkline7d.length ? uj[id].sparkline7d : (regi[id] && regi[id].sparkline7d) || [] } : regi[id]).filter(Boolean));
       }
       kint = adat.ido;
