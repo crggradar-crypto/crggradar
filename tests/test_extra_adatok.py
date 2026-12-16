@@ -32,6 +32,17 @@ class ExtraAdatokTests(unittest.TestCase):
         self.assertEqual(len(lista), 20)
         self.assertNotIn("image", lista[0])
 
+    def test_main_minden_resznek_ad_idobelyeget(self):
+        with tempfile.TemporaryDirectory() as d:
+            ki = os.path.join(d, "extra.json")
+            with patch.object(radar, "KI", ki), patch.object(radar, "hibak", []), \
+                    patch.object(radar, "frissit_intelligence_history", return_value=0), \
+                    patch.multiple(radar, **{"f_" + k: (lambda: {"x": 1}) for k in radar.MAX_KOR}):
+                radar.main()
+            with open(ki) as f:
+                adat = json.load(f)
+        self.assertEqual(set(adat["frissitve"]), set(radar.MAX_KOR))
+
     def test_piac_hianyos_listanal_hibat_ad(self):
         with patch.object(radar, "get", return_value=[]):
             with self.assertRaisesRegex(ValueError, "CoinGecko"):

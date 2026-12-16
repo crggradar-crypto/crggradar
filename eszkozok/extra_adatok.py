@@ -382,7 +382,7 @@ def main():
     most = int(time.time() * 1000)
     frissitve = {}
     regi_ido = regi.get('frissitve') or {}
-    for k in ('huf', 'fng', 'btcnet', 'hl', 'etf', 'naptar'):
+    for k in MAX_KOR:
         if k in out:
             frissitve[k] = most
         elif k in regi:
