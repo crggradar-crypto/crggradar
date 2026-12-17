@@ -372,6 +372,38 @@ def tanulj_javitas(h):
     return h, hiany
 
 
+# ---------- Tanulj oldal: az 5 kérdéses mini kvíz ----------
+# A sablonban a jó válasz kitalálható volt a hosszából és a helyéből (négyszer a második, egyszer az első).
+# Itt kiegyensúlyozott válaszok vannak, a helyes mindig az első, és a böngésző minden megjelenítéskor megkeveri őket.
+TANULJ_KVIZ = [
+    ('Hány bitcoin létezhet összesen?', ['Legfeljebb 21 millió', 'Legfeljebb 1 milliárd', 'Nincs felső határa'],
+     'A bitcoin kínálata 21 millió darabban van rögzítve, ezt a program szabálya garantálja.'),
+    ('Mi a seed phrase (helyreállító kód)?', ['A tárcád mesterkulcsa, titokban kell tartani', 'A tőzsdei jelszavad, amit évente cserélni kell', 'A tárcád címe, amit a küldőnek megadhatsz'],
+     'Aki ismeri a 12–24 szót, az hozzáfér a pénzedhez. Az ügyfélszolgálat sem kéri el soha.'),
+    ('Valaki havi 20% garantált hozamot ígér kriptóval. Mi ez?', ['Szinte biztosan csalás', 'Átlagos kriptós kamat', 'Kockázatos, de szabályos'],
+     'Garantált hozam nem létezik. A sürgetés és a nagy ígéret a csalók két fő eszköze.'),
+    ('Mit csinál a tőkeáttétel?', ['A nyereséget és a veszteséget is megsokszorozza', 'Csak a nyereséget növeli, a veszteséget nem', 'Megvédi a fedezetedet a hirtelen áresésektől'],
+     'Tőkeáttétellel egy kis ármozgás is elviheti a teljes fedezeted (likvidáció).'),
+    ('Mi a stablecoin?', ['Olyan kriptó, amelynek ára jellemzően a dollárt követi', 'Olyan kriptó, amelynek ára sosem eshet a vételár alá', 'Olyan kriptó, amelyet egy ország jegybankja bocsát ki'],
+     'A stablecoin (például USDT, USDC) ára általában stabil, de a dollárhoz kötöttség ritkán meg is inoghat.'),
+]
+TANULJ_KVIZ_MINTA = re.compile(r'  const Q=\[\n.*?\n  \];', re.S)
+TANULJ_KVIZ_SOR = 'const it=Q[i];'
+TANULJ_KVIZ_KEVERT = ('const sor=Q[i].o.map((_,k)=>k);for(let k=sor.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[sor[k],sor[j]]=[sor[j],sor[k]]}'
+                      'const it={q:Q[i].q,e:Q[i].e,o:sor.map(k=>Q[i].o[k]),a:sor.indexOf(Q[i].a)};')
+
+
+def tanulj_kviz(h):
+    """Visszaadja az oldalt az új kérdésekkel, és hogy megvolt-e a minta; ha nem, az oldal változatlan marad."""
+    if TANULJ_KVIZ_KEVERT in h:
+        return h, True
+    if not (TANULJ_KVIZ_MINTA.search(h) and h.count(TANULJ_KVIZ_SOR) == 1):
+        return h, False
+    adat = json.dumps([{'q': q, 'o': v, 'a': 0, 'e': m} for q, v, m in TANULJ_KVIZ], ensure_ascii=False).replace('</', '<\\/')
+    h = TANULJ_KVIZ_MINTA.sub(lambda _: '  const Q=' + adat + ';', h, count=1)
+    return h.replace(TANULJ_KVIZ_SOR, TANULJ_KVIZ_KEVERT, 1), True
+
+
 # ---------- Adózási útmutató: a NAV régi oldalának jelzése ----------
 # A hivatkozott NAV-oldal 2022-es, és még a kétéves veszteségkorlátot írja, ezért ezt a link mellett jelezzük.
 NAV_LINK = 'rel="noopener">NAV: A kriptoügyletek jövedelmének adózása</a>'
@@ -600,6 +632,9 @@ def main():
                 uj_h, hiany = tanulj_javitas(uj_h)
                 for x in hiany:
                     print('::warning::tanulj: nem található a javítandó szöveg:', x)
+                uj_h, van = tanulj_kviz(uj_h)
+                if not van:
+                    print('::warning::tanulj: a mini kvíz mintája nem található')
             forint = os.path.relpath(ut, GYOKER).replace(os.sep, '/').removesuffix('/index.html')
             if forint in forint_oldalak.OLDAL:
                 uj_h, van = forint_oldalak.frissit(uj_h, forint, adatok[0])

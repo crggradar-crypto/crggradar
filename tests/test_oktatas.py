@@ -50,6 +50,21 @@ class Tanulj(unittest.TestCase):
     def test_hianyzo_minta_jelzese(self):
         self.assertTrue(u.tanulj_javitas('mas')[1])
 
+    def test_mini_kviz(self):
+        with open(os.path.join(REPO, 'tanulj', 'index.html'), encoding='utf-8') as f:
+            h, van = u.tanulj_kviz(f.read())
+        self.assertTrue(van)
+        self.assertEqual(u.tanulj_kviz(h), (h, True))
+        self.assertEqual(u.tanulj_kviz('mas'), ('mas', False))
+        leghosszabb = 0
+        for q, v, m in u.TANULJ_KVIZ:
+            self.assertIn(q, h)
+            self.assertEqual(len(set(v)), 3, q)
+            rossz = max(map(len, v[1:]))
+            self.assertLessEqual(len(v[0]), rossz * 1.25 + 2, q)
+            leghosszabb += len(v[0]) > rossz
+        self.assertLess(leghosszabb, len(u.TANULJ_KVIZ) * 0.5)
+
 
 class Kviz(unittest.TestCase):
     def test_eredmeny_a_megfelelo_szintre_mutat(self):
