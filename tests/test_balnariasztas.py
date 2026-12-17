@@ -14,7 +14,7 @@ class HyperliquidTests(unittest.TestCase):
     def test_uj_nagy_pozicio_nyitas(self):
         e = b.hl_valtozas(CIM, 'BTC', None, {'szi': 300.0, 'ertek': 15e6, 'tokeattetel': 20, 'likvid': 40000.0}, 50000.0, 0, nincs_kotes)
         self.assertEqual(len(e), 1)
-        self.assertIn('új 15,0 millió dollár BTC long', e[0]['szoveg'])
+        self.assertIn('új 15,0 millió dolláros BTC long', e[0]['szoveg'])
         self.assertIn('/akademia/balnafigyeles/', e[0]['szoveg'])
 
     def test_kis_pozicio_nem_riaszt(self):
@@ -109,6 +109,7 @@ class SpamTests(unittest.TestCase):
 
     def test_uzenet_figyelmeztetessel(self):
         self.assertIn('nem befektetési tanács', b.uzenet([self.ev('a', 1)]))
+        self.assertIn('https://crggradar.hu', b.uzenet([self.ev('a', 1)]))
 
 
 if __name__ == '__main__':

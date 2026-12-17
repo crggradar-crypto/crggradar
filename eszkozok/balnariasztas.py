@@ -90,8 +90,18 @@ def penz(v):
     return f'{szam(v)} dollár'
 
 
+def penz_jelzo(v):
+    """Jelzőként: „7,9 millió dolláros”."""
+    return penz(v) + 'os'
+
+
+def nevelo(coin):
+    """Névelő a coin neve elé: „az ETH”, „az XRP”, „a BTC”."""
+    return 'az' if coin[:1].upper() in 'AEIOUX' else 'a'
+
+
 def ar(px):
-    return '$' + szam(px, 2 if px < 100 else 0)
+    return szam(px, 2 if px < 100 else 0) + ' dollár'
 
 
 def linkek(*par):
@@ -178,21 +188,21 @@ def hl_valtozas(cim, coin, regi, uj, px, ota_ms, kotesek=hl_kotesek):
 
     def nyitas():
         tok = f'{uj["tokeattetel"]}x tőkeáttétellel, ' if uj.get('tokeattetel') else ''
-        lik = f'likvidációs ár: {ar(uj["likvid"])}' if uj.get('likvid') else 'likvidációs ár nélkül'
-        return esemeny(f'hl:{cim}:{coin}:nyit:{u_ir}', u_ertek, f'🐋 Hyperliquid-bálna: új {penz(u_ertek)} {coin} {u_ir}',
+        lik = f'likvidációs ár: {ar(uj["likvid"])}' if uj.get('likvid') else 'likvidációs ár: nem elérhető'
+        return esemeny(f'hl:{cim}:{coin}:nyit:{u_ir}', u_ertek, f'🐋 Hyperliquid-bálna: új {penz_jelzo(u_ertek)} {coin} {u_ir}',
                        f'A {rovid} tárca {coin} {u_ir} pozíciót nyitott {ar(px)} körül ({tok}{lik}). {IRANY_MAGY[u_ir]}',
                        linkek(tarca, lecke('balna')))
 
     def zaras():
         likv, pnl = kotesek(cim, coin, ota_ms)
         if likv:
-            return esemeny(f'hl:{cim}:{coin}:likv', r_ertek, f'💥 Likvidálták egy Hyperliquid-bálna {penz(r_ertek)} {coin} {r_ir} pozícióját',
+            return esemeny(f'hl:{cim}:{coin}:likv', r_ertek, f'💥 Likvidálták egy Hyperliquid-bálna {penz_jelzo(r_ertek)} {coin} {r_ir} pozícióját',
                            f'A tőzsde kényszerrel zárta a {rovid} tárca pozícióját, mert az ár annyira ellene mozdult, hogy elfogyott a fedezete; '
                            'ez a tőkeáttétel legnagyobb kockázata.', linkek(tarca, lecke('likvid')))
         ered = ''
         if pnl:
             ered = f', {szam(abs(pnl) / 1e6, 1)} millió dollár {"nyereséggel" if pnl > 0 else "veszteséggel"}' if abs(pnl) >= 1e5 else ''
-        return esemeny(f'hl:{cim}:{coin}:zar', r_ertek, f'🐋 Hyperliquid-bálna lezárt egy {penz(r_ertek)} {coin} {r_ir} pozíciót',
+        return esemeny(f'hl:{cim}:{coin}:zar', r_ertek, f'🐋 Hyperliquid-bálna lezárt egy {penz_jelzo(r_ertek)} {coin} {r_ir} pozíciót',
                        f'A {rovid} tárca {ar(px)} körül kiszállt a pozícióból{ered}. Hogy utána merre megy az ár, abból ez nem derül ki: '
                        'a zárás lehet nyereségrealizálás vagy egyszerű kockázatcsökkentés.', linkek(tarca, lecke('balna')))
 
@@ -215,11 +225,11 @@ def hl_valtozas(cim, coin, regi, uj, px, ota_ms, kotesek=hl_kotesek):
     else:
         valt = (abs(u_szi) - abs(r_szi)) * px
         if valt >= HL_POZ:
-            ki.append(esemeny(f'hl:{cim}:{coin}:bovit:{u_ir}:{int(abs(u_szi))}', valt, f'🐋 Hyperliquid-bálna bővítette {coin} {u_ir} pozícióját: +{penz(valt)}',
+            ki.append(esemeny(f'hl:{cim}:{coin}:bovit:{u_ir}:{int(abs(u_szi))}', valt, f'🐋 Hyperliquid-bálna bővítette {nevelo(coin)} {coin} {u_ir} pozícióját: +{penz(valt)}',
                               f'A {rovid} tárca {coin} {u_ir} pozíciója {penz(r_ertek)} értékről {penz(u_ertek)} értékre nőtt. {IRANY_MAGY[u_ir]}',
                               linkek(tarca, lecke('balna'))))
         elif -valt >= HL_POZ:
-            ki.append(esemeny(f'hl:{cim}:{coin}:csokkent:{u_ir}:{int(abs(u_szi))}', -valt, f'🐋 Hyperliquid-bálna csökkentette {coin} {u_ir} pozícióját: −{penz(-valt)}',
+            ki.append(esemeny(f'hl:{cim}:{coin}:csokkent:{u_ir}:{int(abs(u_szi))}', -valt, f'🐋 Hyperliquid-bálna csökkentette {nevelo(coin)} {coin} {u_ir} pozícióját: −{penz(-valt)}',
                               f'A {rovid} tárca {coin} {u_ir} pozíciója {penz(r_ertek)} értékről {penz(u_ertek)} értékre csökkent, ami részleges kiszállás vagy kockázatcsökkentés.',
                               linkek(tarca, lecke('balna'))))
     return ki
@@ -474,6 +484,7 @@ def valogat(all_, esemenyek, most):
 
 def uzenet(tetelek):
     return ('🐋 <b>CRGG bálnariasztás</b>\n\n' + '\n\n'.join(e['szoveg'] for e in tetelek) +
+            '\n\n🌐 <a href="' + OLDAL + '">crggradar.hu</a> – élő árfolyamok, bálnaradar, Akadémia'
             '\n\n<i>Tájékoztató adat, nem befektetési tanács és nem vételi vagy eladási jelzés.</i>')
 
 
