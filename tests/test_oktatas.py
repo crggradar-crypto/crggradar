@@ -145,7 +145,7 @@ class Kvizkerdesek(unittest.TestCase):
         for s, q, _, _ in al.ZARO_KERDESEK:
             self.assertIn(s, szint)
             self.assertNotIn(q, leckes)
-        for sz in (1, 2, 3):
+        for sz in al.SZINTEK:
             self.assertGreaterEqual(sum(szint[z[0]] == sz for z in al.ZARO_KERDESEK), 10)
 
 

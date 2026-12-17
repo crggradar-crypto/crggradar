@@ -416,7 +416,7 @@ KVIZ_VALASZTAS = (
 def kviz_kerdesek(h):
     if not (KVIZ_KERDESEK_MINTA.search(h) and KVIZ_VALASZTAS_MINTA.search(h)):
         return h, False
-    mind = [[q, v, j, m, L['szint']] for L in akademia_leckek.LECKEK for (q, v, j, m) in L['kviz']]
+    mind = [[q, v, j, m, L['szint']] for L in akademia_leckek.LECKEK if L['szint'] <= 3 for (q, v, j, m) in L['kviz']]
     adat = 'var ALL=' + json.dumps(mind, ensure_ascii=False).replace('</', '<\\/')
     h = KVIZ_KERDESEK_MINTA.sub(lambda _: adat, h, count=1)
     return KVIZ_VALASZTAS_MINTA.sub(lambda _: KVIZ_VALASZTAS, h, count=1), True

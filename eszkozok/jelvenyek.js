@@ -1,12 +1,12 @@
 // CRGG Akadémia – a szintjelvények képeinek (1200×630 PNG) elkészítése Playwright-tal.
 // Futtatás a tároló gyökeréből:  node eszkozok/jelvenyek.js   (Playwright és Chromium kell hozzá)
-// Kimenet: akademia/jelveny/szint-1.png … szint-3.png (utána 256 színre tömörítve, Pillow-val: kb. 470 KB → 130 KB). Csak akkor kell újra futtatni, ha a dizájn vagy a szintek neve változik.
+// Kimenet: akademia/jelveny/szint-1.png … szint-4.png (utána 256 színre tömörítve, Pillow-val: kb. 470 KB → 130 KB). Csak akkor kell újra futtatni, ha a dizájn vagy a szintek neve változik.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
 const GY = process.cwd();
-const SZINTEK = { 1: ['Alapok', '#3dffa8'], 2: ['Haladó', '#e2b84b'], 3: ['Piacolvasás', '#ff9f6b'] };
+const SZINTEK = { 1: ['Alapok', '#3dffa8'], 2: ['Haladó', '#e2b84b'], 3: ['Piacolvasás', '#ff9f6b'], 4: ['Gyakorlat', '#6bc7ff'] };
 const b64 = f => fs.readFileSync(path.join(GY, f)).toString('base64');
 const LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212';
 const EXT = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+A720-A7FF';
@@ -40,14 +40,14 @@ h1 span{color:${szin}}
 .lab b{color:#3dffa8;font-weight:500}
 </style></head><body><div class="racs"></div>
 <div class="erem"><div class="belso"><div class="szam">${sz}</div><div class="szo">SZINT</div>
-<div class="csillag">${[1, 2, 3].map(i => `<i class="${i <= sz ? '' : 'ki'}"></i>`).join('')}</div></div></div>
+<div class="csillag">${[1, 2, 3, 4].map(i => `<i class="${i <= sz ? '' : 'ki'}"></i>`).join('')}</div></div></div>
 <div class="jobb"><div class="mark"><img src="${ikon}">CRGG Akadémia</div>
 <h1>${sz}. szint<br><span>teljesítve</span></h1><div class="nev">${nev}</div></div>
 <div class="lab">Ingyenes kripto tananyag magyarul · <b>crggradar.hu/akademia</b></div>
 </body></html>`;
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
   const p = await b.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   fs.mkdirSync(path.join(GY, 'akademia', 'jelveny'), { recursive: true });
   for (const [sz, adat] of Object.entries(SZINTEK)) {
@@ -56,5 +56,5 @@ h1 span{color:${szin}}
     await p.screenshot({ path: path.join(GY, 'akademia', 'jelveny', `szint-${sz}.png`) });
   }
   await b.close();
-  console.log('Jelvények elkészültek: akademia/jelveny/szint-1..3.png');
+  console.log('Jelvények elkészültek: akademia/jelveny/szint-1..4.png');
 })();

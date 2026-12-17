@@ -90,13 +90,13 @@ footer{margin-top:36px;font-size:13px;color:var(--muted)}
 .kozosseg>div{flex:1 1 360px}.kozosseg h2{margin-top:0}
 
 /* jelvények és szintzáró */
-.jelvenyek{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.jelvenyek{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
 .jv{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;font-size:14px}
 .jv img{width:100%;height:auto;border-radius:8px;filter:grayscale(1) brightness(.45);transition:filter .3s}
 .jv em{font-style:normal;color:var(--muted);font-size:12.5px}
 .jv.megvan img{filter:none}.jv.megvan em{color:var(--neon)}
 .jv:hover{border-color:var(--gold)}
-@media (max-width:560px){.jelvenyek{grid-template-columns:1fr 1fr 1fr;gap:6px}.jv{padding:6px;font-size:12px}.jv span{display:none}}
+@media (max-width:560px){.jelvenyek{grid-template-columns:1fr 1fr;gap:6px}.jv{padding:8px;font-size:13px}}
 .leckek li.zaro a .lc b{color:var(--gold)}
 .lead{font-size:18px;color:#cfe2d9}
 .eredm{margin-top:22px;padding:18px;border-radius:16px;background:var(--panel);border:1px solid var(--gold)}
@@ -155,3 +155,32 @@ footer{margin-top:36px;font-size:13px;color:var(--muted)}
 .forr{margin:28px 0 0;font-size:14px;line-height:1.6;color:var(--muted)}
 .forr b{color:var(--fg);font-weight:600}.forr a{color:var(--muted)}.forr a:hover{color:var(--gold)}
 .forr+.figy{margin-top:14px}
+
+/* 4. szint: Gyakorlat */
+:root{--s4:#6bc7ff}
+.szint.s4{color:var(--s4)}.szint-k.s4{border-top-color:var(--s4)}
+.gy{margin:24px 0;padding:16px 18px 18px;border-radius:16px;background:var(--panel);border:1px solid var(--s4)}
+.gy h3{font-family:Unbounded,system-ui,sans-serif;font-size:16px;line-height:1.35;margin:0 0 4px;color:var(--s4)}
+.gy>.m{margin:0 0 14px}
+.gy-b:focus{outline:none}
+.gy-hol{margin:0 0 6px;color:var(--muted);font-size:13px}
+.gy-kerd{margin:0 0 10px;font-weight:600}
+.gy .v{min-height:44px}
+.gy-ket{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gy-har{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gy-ket .v,.gy-har .v{text-align:center;padding:9px 6px}
+.gy-tov{margin-top:12px}
+.gy-ered{font-family:Unbounded,system-ui,sans-serif;font-size:30px;color:var(--gold);margin:4px 0}
+.gy-uz{background:var(--panel2);border-radius:4px 14px 14px 14px;padding:10px 14px;margin:0 0 12px}
+.gy-uz span{color:var(--muted);font-size:13px}.gy-uz p{margin:4px 0 0}
+.gy-cim{margin:0 0 12px}.gy-cim>div{background:var(--panel2);border-radius:10px;padding:8px 12px;margin-bottom:6px}
+.gy-cim dt{color:var(--muted);font-size:13px}.gy-cim dd{margin:2px 0 0;font-family:"JetBrains Mono",monospace;font-size:14px;overflow-wrap:anywhere}
+.gy-lista{list-style:none;padding:0;margin:0}.gy-lista li{border-top:1px solid var(--line);padding:12px 0;margin:0}
+.gy-szamla{margin:0 0 14px}.gy-szamla>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.gy-szamla dt{color:var(--muted)}.gy-szamla dd{margin:0;font-weight:600}.gy-szamla>div:last-child{border:0}.gy-szamla>div:last-child dd{color:var(--gold)}
+.gy svg{display:block;width:100%;max-width:520px;margin:0 auto;height:auto;border-radius:10px;background:var(--panel2)}
+.gy #mb-uz{font-weight:600;color:var(--neon);min-height:4.95em;margin:12px 0 0}.gy #mb-uz.ki{color:var(--gold)}
+.gy .ta-cs output{color:var(--gold)}.gy input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--neon);cursor:pointer;touch-action:pan-y}
+.gy-har [aria-pressed=true]{border-color:var(--neon);background:rgba(61,255,168,.12);font-weight:600}
+.lepesek{counter-reset:l;list-style:none;padding:0}.lepesek li{counter-increment:l;position:relative;padding:0 0 12px 42px;margin:0}
+.lepesek li::before{content:counter(l);position:absolute;left:0;top:1px;width:28px;height:28px;border-radius:50%;background:var(--panel2);border:1px solid var(--s4);color:var(--s4);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+.gy #mb-leir{margin:12px 0 14px;min-height:3.3em}

@@ -1,5 +1,5 @@
 # CRGG Akadémia – a leckék tartalma. Az akademia.py ebből építi az /akademia/ oldalakat.
-# Egy lecke: slug, szint (1–3), cím, olvasási idő, „mit tanulsz”, törzsszöveg (HTML), élő blokk a főoldalon,
+# Egy lecke: slug, szint (1–4), cím, olvasási idő, „mit tanulsz”, törzsszöveg (HTML), élő blokk a főoldalon,
 # továbbolvasás (meglévő oldalak), kapcsolódó szótári fogalmak, és egy 3 kérdéses mini kvíz.
 # Kvízkérdés: (kérdés, [válaszok], helyes_index, magyarázat). A helyes válasz itt mindig az első, az építés keveri össze.
 # A válaszok legyenek hasonló hosszúak és hihetők (a tests/test_oktatas.py ellenőrzi), hogy ne lehessen kitalálni a jót.
@@ -8,6 +8,7 @@ SZINTEK = {
     1: ('Alapok', 'kezdő', 'Ha most ismerkedsz a kriptóval: mi a bitcoin, hogyan őrizd biztonságban, hogyan vásárolj szabályosan, és mire figyelj az adózásnál.'),
     2: ('Haladó', 'középhaladó', 'Ha már érted az alapokat: ethereum, altcoinok és stablecoinok, DeFi, piaci ciklusok, ETF-ek, grafikonolvasás és kockázatkezelés.'),
     3: ('Piacolvasás a CRGG adataival', 'haladó', 'A főoldal élő blokkjai lépésről lépésre: tőkeáttétel és likvidációk, open interest és funding, hangulatindex, bálnák, BTC-forgatókönyvek, makronaptár.'),
+    4: ('Gyakorlat', 'gyakorlati', 'Próbáld ki tét nélkül, mielőtt élesben csinálod: utalás, megbízások, csalások felismerése és az adóbevallás, mindegyik gyakorlófeladattal.'),
 }
 
 LECKEK = [
@@ -511,6 +512,134 @@ Vásárolt mennyiség: 0,000500 + 0,000625 + 0,000400 = <b>0,001525 BTC</b> 30 0
             ('Mire reagál leginkább a piac egy adatközlésnél?', ['A várttól való eltérésre', 'Az előző havi értékre', 'Az adat kerekített értékére'], 0, 'A várt érték már be van árazva, a meglepetés mozgat.'),
             ('A vártnál magasabb infláció általában mit jelent a kamatokra?', ['Nő az esély a magasabb kamatra', 'Nő az esély a kamatcsökkentésre', 'Nincs hatása a kamatdöntésekre'], 0, 'Magas inflációnál a jegybank hajlamosabb magasan tartani a kamatot.'),
         ]),
+    # ---------------- 4. szint ----------------
+    dict(
+        slug='elso-utalas', szint=4, szkript='/akademia/gyakorlat.js', cim='Az első utalás lépésről lépésre', perc=5,
+        tanulsz=['hogyan küldj kriptót a tőzsdéről a saját tárcádba', 'miért számít a hálózat és a teljes cím', 'mit tegyél, ha nem érkezik meg'],
+        torzs='''
+<p>A kriptoutalást <b>nem lehet visszavonni</b>. Nincs bank, amelyik visszahívná. Cserébe öt lépéssel szinte minden hiba megelőzhető.</p>
+<ol class="lepesek">
+<li><b>Nyisd meg a saját tárcádat</b>, és válaszd a „Fogadás” gombot. Innen másold ki a címet, ne a korábbi utalásaid közül.</li>
+<li><b>Jegyezd meg a hálózatot</b>, amelyet a tárca kiír. A tőzsdén ugyanezt kell választanod, akkor is, ha egy másik olcsóbb.</li>
+<li><b>Illeszd be a címet, és nézd végig az egészet.</b> Van olyan vírus, amely beillesztéskor kicseréli. Ha hardvertárcád van, annak a képernyőjén ellenőrizd.</li>
+<li><b>Küldj egy kis próbaösszeget</b>, és várd meg, amíg megérkezik.</li>
+<li><b>Csak ezután küldd a többit</b>, pontosan ugyanarra a címre és ugyanazon a hálózaton.</li>
+</ol>
+<p>Egyes coinoknál (például XRP, XLM) a tőzsdére küldéshez <b>memo vagy tag</b> is kell. Ha a tőzsde kiír ilyet, ne hagyd ki, különben nem tudják, kinek a pénze érkezett.</p>
+<div class="gy" id="gy-utalas" hidden>
+<h3>Utalás-próba</h3>
+<p class="m">Öt döntés, valódi pénz nélkül. A címek és az összegek kitaláltak.</p>
+<div class="gy-b"></div>
+</div>
+<noscript><p class="p">A gyakorlófeladathoz JavaScript szükséges.</p></noscript>
+<h2>Vigyázz a hasonló címekre</h2>
+<p>A csalók néha apró összeget küldenek neked egy olyan címről, amelynek az eleje és a vége megegyezik a tiéddel. Arra várnak, hogy legközelebb azt másold ki az előzményekből. Ezért ne csak az első és az utolsó pár karaktert nézd.</p>
+<h2>Ha nem érkezik meg</h2>
+<p>Keresd meg a tőzsdén a tranzakció azonosítóját (TxID), és nézd meg egy blokklánc-böngészőben. Ha ott sikeres, de a tárcádban nem látszik, lehet, hogy csak a hálózat vagy a token nincs bekapcsolva. Ha rossz hálózatra ment, írj a fogadó szolgáltatónak, de számíts rá, hogy nem mindig tudnak segíteni.</p>''',
+        elo=None,
+        tovabb=[('Lecke: tárcák és a helyreállító kód', '/akademia/tarcak-es-seed-phrase/'), ('Útmutató: Ledger vagy Trezor?', '/utmutato/ledger-vagy-trezor/')],
+        szotar=[('Kriptotárca', 'kriptotarca'), ('Hardvertárca', 'hardvertarca'), ('Gas díj', 'gas-dij'), ('Blokklánc', 'blokklanc')],
+        kviz=[
+            ('Honnan másold ki a saját tárcád címét?', ['A tárca „Fogadás” képernyőjéről', 'A korábbi utalások listájából', 'Egy régi e-mailből vagy jegyzetből'], 0, 'A tárca „Fogadás” képernyője mindig a valódi címedet mutatja.'),
+            ('A tőzsde olcsóbb hálózatot kínál, mint amit a tárcád kiír. Mit teszel?', ['A tárcában kiírt hálózatot választom', 'Az olcsóbbat, mert a cím ugyanaz', 'Mindegy, a tőzsde úgyis átváltja'], 0, 'A küldő és a fogadó hálózatnak egyeznie kell, különben a pénz elakadhat.'),
+            ('Miért nem elég a cím elejét és végét ellenőrizni?', ['Mert a csalók címe ott egyezhet a tiéddel', 'Mert a cím közepe naponta megváltozik', 'Mert a tárca csak a közepét ellenőrzi'], 0, 'A hasonló című csalás erre épít: az eleje és a vége azonos, a közepe más.'),
+        ]),
+    dict(
+        slug='megbizastipusok', szint=4, szkript='/akademia/gyakorlat.js', cim='Piaci, limit és stop megbízás', perc=5,
+        tanulsz=['mi a különbség a három megbízás között', 'mit jelent a csúszás', 'mikor nem teljesül egy megbízás'],
+        torzs='''
+<p>Amikor veszel vagy eladsz, nem csak azt döntöd el, mennyit, hanem azt is, <b>milyen feltétellel</b>. A három alaptípus:</p>
+<ul>
+<li><b>Piaci (market):</b> azonnal teljesül, azon az áron, amit a piac éppen ad. Gyors, de az árat nem te szabod meg.</li>
+<li><b>Limit:</b> megadod a legrosszabb árat, amit elfogadsz. Vételnél ennél drágábban nem veszel, de lehet, hogy nem teljesül.</li>
+<li><b>Stop:</b> alszik, amíg az ár el nem éri a megadott szintet, utána jellemzően piaci megbízás lesz belőle. Eladásnál ezt hívják stop-lossnak.</li>
+</ul>
+<div class="gy" id="gy-megb" hidden>
+<h3>Próbáld ki ugyanazon az ármozgáson</h3>
+<p class="m">Kitalált árfolyam, $40 000-ról indul. Válassz megbízást, és állítsd be az árat!</p>
+<div class="gy-har" role="group" aria-label="Megbízás típusa"><button type="button" class="v" data-f="piaci" aria-pressed="true">Piaci vétel</button><button type="button" class="v" data-f="limit" aria-pressed="false">Limit vétel</button><button type="button" class="v" data-f="stop" aria-pressed="false">Stop eladás</button></div>
+<p id="mb-leir" class="m"></p>
+<svg id="mb-rajz" viewBox="0 0 320 190" role="img" aria-label="Ármozgás és a megbízás"></svg>
+<div id="mb-cs"><div class="ta-cs"><label for="mb-ar" id="mb-cimke">Limit ár</label><output id="mb-ki" for="mb-ar"></output></div>
+<input type="range" id="mb-ar" min="36000" max="42000" step="100" value="38500"></div>
+<p id="mb-uz" aria-live="polite"></p>
+</div>
+<noscript><p class="p">A gyakorlófeladathoz JavaScript szükséges.</p></noscript>
+<h2>A csúszás</h2>
+<p>Ha gyorsan mozog az ár, vagy kevés az eladó és a vevő, a piaci és a stop megbízás <b>rosszabb áron teljesülhet</b>, mint amit láttál. Ez a csúszás. Kis forgalmú tokeneknél különösen nagy lehet.</p>
+<h2>Amit a stop nem tud</h2>
+<p>A stop nem garantál árat. Zuhanáskor átugorhatja a szintedet az ár, és jóval lejjebb adsz el. A <b>stop-limit</b> megadott árnál rosszabbat nem fogad el, cserébe előfordulhat, hogy egyáltalán nem teljesül. Egy pillanatnyi kilengés is elindíthatja a stopot, akkor is, ha az ár utána visszafordul.</p>
+<p>Mielőtt élesben használod, nézd meg a tőzsdéd leírását: a nevek és a részletszabályok szolgáltatónként eltérnek.</p>''',
+        elo=None,
+        tovabb=[('Lecke: kockázatkezelés és DCA', '/akademia/kockazatkezeles-dca/'), ('Lecke: grafikonolvasás', '/akademia/grafikonolvasas/')],
+        szotar=[('Limit és piaci megbízás', 'limit-megbizas'), ('Spread', 'spread'), ('Volatilitás', 'volatilitas'), ('Kriptotőzsde', 'kriptotozsde')],
+        kviz=[
+            ('Melyik megbízás teljesül azonnal, de bizonytalan áron?', ['A piaci megbízás', 'A limit megbízás', 'A stop-limit megbízás'], 0, 'A piaci megbízás a gyorsaságot garantálja, nem az árat.'),
+            ('Limit vételt adsz $38 000-ra, de az ár csak $38 400-ig esik. Mi történik?', ['Nem teljesül, a pénzed megmarad', 'Teljesül $38 400-on, mert az van közel', 'Teljesül a nap végén, a záróáron'], 0, 'A limit vétel csak a megadott áron vagy olcsóbban teljesül.'),
+            ('Stop eladásod van $38 000-nál, és az ár egy pillanat alatt $37 300-ra zuhan. Mi várható?', ['$38 000 alatt, csúszással adsz el', 'Pontosan $38 000-on adsz el', 'A stop ilyenkor törlődik'], 0, 'A stop elindul, de piaci áron teljesül, ami zuhanáskor jóval rosszabb lehet.'),
+        ]),
+    dict(
+        slug='csalasfelismero', szint=4, szkript='/akademia/gyakorlat.js', cim='Csalásfelismerő játék', perc=4,
+        tanulsz=['melyik öt jelre figyelj', 'mi az, ami gyanús, de rendben van', 'mit tegyél, ha kételkedsz'],
+        torzs='''
+<p>A legtöbb kriptocsalás nem a technikát töri fel, hanem az embert veszi rá, hogy maga küldje el a pénzét. Ezért a legjobb védelem, ha felismered a mintát.</p>
+<h2>Öt jel, amelynél állj meg</h2>
+<ul>
+<li><b>Ők kerestek meg téged</b>, privát üzenetben, telefonon vagy hirdetésben.</li>
+<li><b>Sürgetnek:</b> ma lejár, utolsó hely, azonnal lépj.</li>
+<li><b>Garantált hozamot</b> vagy visszaküldött dupla pénzt ígérnek.</li>
+<li><b>Kódot, jelszót vagy távoli hozzáférést</b> kérnek.</li>
+<li><b>Fizetned kell azért, hogy megkapd a saját pénzed.</b></li>
+</ul>
+<div class="gy" id="gy-csalas" hidden>
+<h3>Csalás vagy rendben van?</h3>
+<p class="m">Tíz helyzet. Az üzenetek kitaláltak, de a valóságból vett mintákra épülnek.</p>
+<div class="gy-b"></div>
+</div>
+<noscript><p class="p">A gyakorlófeladathoz JavaScript szükséges.</p></noscript>
+<h2>Ha kételkedsz</h2>
+<p>Ne válaszolj, és ne az üzenetben lévő linkre vagy számra támaszkodj. Nyisd meg magad a szolgáltató oldalát vagy alkalmazását, és ott kérdezz rá. Egy nap várakozásba semmi valódi lehetőség nem hal bele.</p>
+<h2>Ha már utaltál</h2>
+<p>Ne küldj többet, mentsd el az üzeneteket és a tranzakciók adatait, szólj azonnal a bankodnak és a tőzsdédnek, és tegyél feljelentést a rendőrségen. Cseréld le a jelszavaidat. Ha a helyreállító kódodat is megadtad, a megmaradt kriptódat vidd át egy teljesen új tárcába. Ne szégyelld: ezek profi bűnözők, és a gyors jelzés másokat is védhet.</p>''',
+        elo=None,
+        tovabb=[('Lecke: biztonság és csalások', '/akademia/biztonsag-es-csalasok/'), ('Tévhitek és tények', '/tanulj/#teny')],
+        szotar=[('Adathalászat', 'adathalaszat'), ('Rug pull', 'rug-pull'), ('Seed phrase', 'seed-phrase'), ('FOMO', 'fomo')],
+        kviz=[
+            ('Egy oldal szerint 840 000 Ft a nyereséged, de a kiutaláshoz előbb adót kell befizetned nekik. Mi ez?', ['Csalás, a befizetés is elveszne', 'Szabályos, a tőzsde vonja le az adót', 'Szabályos, ha számlát is adnak róla'], 0, 'A kriptoadót te vallod be a NAV-nak. Kiutalás előtt befizetést kérni tipikus csalás.'),
+            ('Gyanús e-mailt kaptál a tőzsdéd nevében. Mi a legbiztosabb ellenőrzés?', ['Magam nyitom meg a tőzsde alkalmazását', 'Rákattintok a linkre, és megnézem az oldalt', 'Válaszolok, és megkérdezem, valódi-e'], 0, 'Így biztosan a valódi szolgáltatónál kötsz ki, nem egy hamis oldalon.'),
+            ('Melyik NEM gyanús önmagában?', ['Engedélyes tőzsde igazolványt kér az appjában', 'Egy admin elsőként ír rád, hogy segítsen', 'Egy oldal napi fix hozamot garantál neked'], 0, 'Az ügyfél-azonosítás az engedélyes szolgáltatóknál kötelező lépés.'),
+        ]),
+    dict(
+        slug='adobevallas-lepesrol-lepesre', szint=4, szkript='/akademia/gyakorlat.js', cim='Adóbevallás lépésről lépésre, a kalkulátorral', perc=4,
+        tanulsz=['mi számít bevételnek és mi kiadásnak', 'hogyan jön ki az éves adó', 'mit írj be a bevallásba és mit őrizz meg'],
+        torzs='''
+<p>Magánszemélyként a kriptónál nem ügyletenként, hanem <b>egész évre összesítve</b> számolsz: az év bevételeiből levonod az év kiadásait. Ami marad, annak 15%-a az adó.</p>
+<div class="gy" id="gy-ado" hidden>
+<h3>Sorold be: mi számít?</h3>
+<p class="m">Egy kitalált év hat tétele. Ha mind megvan, kiszámoljuk az adót.</p>
+<ol id="ado-l" class="gy-lista"></ol>
+<div id="ado-ki" class="gy-ki" aria-live="polite" hidden></div>
+</div>
+<noscript><p class="p">A gyakorlófeladathoz JavaScript szükséges.</p></noscript>
+<h2>Így csináld a sajátoddal</h2>
+<ol class="lepesek">
+<li><b>Töltsd le a kimutatásokat</b> minden tőzsdéről, amelyet az évben használtál.</li>
+<li><b>Váltsd forintra a devizás tételeket</b> az ügylet napjának MNB-árfolyamán.</li>
+<li><b>Írd be őket a <a href="/ado/">CRGG adókalkulátorba</a></b>, vagy töltsd fel CSV-ből. Minden a böngésződben marad.</li>
+<li><b>Add meg a korábbi évek bevallott veszteségét</b>, ha volt, mert csökkentheti az adódat.</li>
+<li><b>Vidd át az eredményt a bevallásba.</b> A NAV tervezete a kriptót nem tartalmazza. A sorok száma évente változhat, a friss kitöltési útmutatót nézd. A 2025. évi bevallásban a 164. sor volt.</li>
+<li><b>Őrizd meg a kimutatásokat</b> és a számítást, és vezesd, mennyi veszteséged maradt felhasználatlanul.</li>
+</ol>
+<p>A határidő általában a következő év <b>május 20.</b> Veszteséges évet is érdemes bevallani: később csak akkor használhatod fel, ha a keletkezése évében szerepelt a bevallásodban.</p>
+<p class="p">Ez általános tájékoztatás, nem adótanácsadás. Vállalkozásban tartott kriptónál, bányászatnál, stakingnél vagy nagy összegnél kérdezz könyvelőt.</p>''',
+        elo=('Próbáld ki a mintaadatokkal: egy gombnyomással betöltheted, és látod, hogyan jön ki az adó.', '/ado/', 'Kripto-adókalkulátor'),
+        tovabb=[('Lecke: szabályozás és adózás', '/akademia/szabalyozas-es-adozas/'), ('Útmutató: kripto adózás Magyarországon', '/utmutato/kripto-adozas-magyarorszagon/')],
+        szotar=[('Stablecoin', 'stablecoin'), ('Kriptotőzsde', 'kriptotozsde'), ('KYC', 'kyc')],
+        kviz=[
+            ('Egy évben 400 000 Ft-ért vettél, és 500 000 Ft-ért adtál el kriptót. Mennyi az adó díjak nélkül?', ['15 000 Ft', '75 000 Ft', '100 000 Ft'], 0, 'A nyereség 100 000 Ft, ennek a 15%-a 15 000 Ft.'),
+            ('Kriptóval fizettél egy telefont. Hogyan számít az adózásnál?', ['Bevételként, a telefon piaci értékén', 'Kiadásként, mert pénzt költöttél', 'Sehogy, mert nem váltottál forintra'], 0, 'Az áruért adott kripto is bevétel, a kapott termék szokásos piaci értékén.'),
+            ('Decemberben vettél, januárban adtad el. Hová kerül a vételár?', ['Az előző év kiadásai közé', 'A januári eladás mellé', 'Egyik évhez sem számít'], 0, 'A kiadást és a bevételt abban az évben számolod el, amelyikben felmerült.'),
+        ]),
 ]
 
 # A szintzáró kvízek saját kérdései (a leckékben nem szerepelnek): (lecke, kérdés, [válaszok, a helyes az első], magyarázat).
@@ -550,6 +679,19 @@ ZARO_KERDESEK = [
     ('btc-forgatokonyvek', 'Mi az „Alap” forgatókönyv sávja?', ['A 7 napos átlag körüli sáv', 'A 30 napos mélypont alatti sáv', 'A 7 napos csúcs feletti sáv'], 'Itt dől el, hogy az átlag támasz vagy ellenállás lesz.'),
     ('makronaptar', 'Az inflációs adat pontosan a várt értéket hozta. Mi a legvalószínűbb?', ['Nincs nagy mozgás, mert már be volt árazva', 'Nagy emelkedés, mert a várt szám jó hír', 'Nagy esés, mert elmaradt a meglepetés'], 'A piac leginkább a meglepetésre reagál, a várt érték már benne van az árban.'),
     ('makronaptar', 'Miért különösen kockázatos tőkeáttétellel kereskedni egy Fed-döntés perceiben?', ['Nagy kilengések és likvidációk jöhetnek', 'A kriptotőzsdék ilyenkor zárva tartanak', 'A letétet ilyenkor kötelező megduplázni'], 'Egy pillanatnyi kilengés is elég a likvidációhoz, akkor is, ha az irányt eltaláltad.'),
+    ('elso-utalas', 'Melyik állítás igaz egy megerősített kriptoutalásra?', ['Nem lehet visszavonni', '24 órán belül visszavonható', 'A tőzsde bármikor visszahívja'], 'A blokkláncon megerősített utalás végleges, ezért kell küldés előtt ellenőrizni.'),
+    ('elso-utalas', 'A tőzsde a cím mellé memót is kiír a befizetéshez. Mit teszel?', ['Pontosan beírom a memót is', 'Kihagyom, mert a cím elég', 'A saját nevemet írom oda'], 'A memo vagy tag azonosítja, melyik ügyfélé a beérkező összeg.'),
+    ('elso-utalas', 'Ismeretlen címről pár filléres utalás érkezett a tárcádba. Mi a jó lépés?', ['Nem foglalkozom vele, és nem másolom a címét', 'Visszaküldöm, hátha tévedésből érkezett hozzám', 'Elmentem a címet, mert biztosan ismerősé'], 'Lehet, hogy egy hasonló című csaló várja, hogy az előzményekből az ő címét másold ki.'),
+    ('elso-utalas', 'Hol nézed meg, hol tart az utalásod?', ['Blokklánc-böngészőben, a TxID alapján', 'A bankom mobilalkalmazásában', 'A coin hivatalos közösségi oldalán'], 'A tranzakció azonosítójával (TxID) bárki megnézheti az állapotát.'),
+    ('megbizastipusok', 'Mi a csúszás?', ['Eltérés a várt és a teljesült ár között', 'A tőzsde havi számlavezetési díja', 'Késés a banki utalás érkezésében'], 'Gyors piacon vagy kis forgalomnál a megbízás rosszabb áron teljesülhet a vártnál.'),
+    ('megbizastipusok', 'Melyik megbízással biztos, hogy nem veszel a megadott árnál drágábban?', ['Limit vétellel', 'Piaci vétellel', 'Stop vétellel'], 'A limit vétel csak a megadott áron vagy olcsóbban teljesülhet.'),
+    ('megbizastipusok', 'Mi a stop-limit hátránya a sima stophoz képest?', ['Lehet, hogy egyáltalán nem teljesül', 'Mindig a nap legrosszabb árán teljesül', 'Csak munkanapokon lehet használni'], 'A stop-limit árhatárt szab, ezért zuhanáskor átugorhatja az ár, és nem teljesül.'),
+    ('csalasfelismero', 'Belépési kódot kapsz SMS-ben, pedig nem léptél be sehova. Mit teszel?', ['Jelszót cserélek, a kódot nem adom meg', 'Beírom a kódot, hogy leállítsam a belépést', 'Visszaírom a kódot, hogy ne zavarjanak'], 'Valaki a jelszavaddal próbálkozhat. A kód nélkül nem jut be, a jelszót viszont cseréld le.'),
+    ('csalasfelismero', 'Egy cég előlegért ígéri, hogy visszaszerzi az ellopott kriptódat. Mi ez?', ['Jellemzően újabb csalás', 'A rendőrség hivatalos partnere', 'A tőzsdék kötelező szolgáltatása'], 'A károsultakat gyakran másodszor is megkeresik. Előlegért cserébe semmit nem kapsz.'),
+    ('csalasfelismero', 'Melyik jel utal legerősebben csalásra?', ['Garantált hozam és sürgetés együtt', 'Hosszú, unalmas üzletszabályzat', 'Kétlépcsős azonosítás belépéskor'], 'A garantált hozam és a sürgetés a befektetési csalások két legjellemzőbb jele.'),
+    ('adobevallas-lepesrol-lepesre', 'Mi NEM bevétel a kriptoadó szempontjából?', ['Bitcoin cseréje ethereumra', 'Bitcoin eladása forintért', 'Laptop vásárlása kriptóval'], 'A kripto–kripto csere önmagában nem bevétel.'),
+    ('adobevallas-lepesrol-lepesre', 'Milyen árfolyamon váltod forintra az eurós vételt?', ['Az ügylet napjának MNB-árfolyamán', 'A bevallás napjának MNB-árfolyamán', 'Az év legkedvezőbb árfolyamán'], 'A devizás tételt a teljesítés napjának árfolyamán számolod át.'),
+    ('adobevallas-lepesrol-lepesre', 'Veszteséges éved volt. Mikor használhatod fel később a veszteséget?', ['Ha abban az évben bevallottad', 'Ha szóban jelezted a tőzsdének', 'Ha öt éven belül nem adtál el'], 'Csak a keletkezése évében bevallott veszteség csökkentheti később az adódat.'),
 ]
 
 # Források és az utolsó ellenőrzés napja. A dátumot csak akkor írd át, ha a lecke állításait tényleg összevetetted a forrásokkal.
@@ -575,4 +717,8 @@ FORRASOK = {
     'balnafigyeles': [('Hyperliquid dokumentáció (angol)', 'https://hyperliquid.gitbook.io/hyperliquid-docs')],
     'btc-forgatokonyvek': [('A CRGG Radar saját számítása a CoinGecko áraiból', 'https://www.coingecko.com/hu')],
     'makronaptar': [('Federal Reserve: az ülések naptára (angol)', 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm')],
+    'elso-utalas': [('Kraken: rossz hálózat, hiányzó memo (angol)', 'https://support.kraken.com/articles/crypto-assets-deposit-recovery'), ('MetaMask: hasonló című csalás (angol)', 'https://support.metamask.io/stay-safe/protect-yourself/wallet-and-hardware/address-poisoning-scams')],
+    'megbizastipusok': [('Investor.gov: megbízástípusok (angol)', 'https://www.investor.gov/additional-resources/news-alerts/alerts-bulletins/investor-bulletin-understanding-order-types')],
+    'csalasfelismero': [('Európai felügyeletek: kriptocsalások és átverések (magyar)', 'https://www.esma.europa.eu/sites/default/files/2026-01/Factsheet_on_crypto_fraud_and_scams_HU.pdf'), ('KiberPajzs', 'https://kiberpajzs.hu/')],
+    'adobevallas-lepesrol-lepesre': [('Adóvilág: a 25SZJA bevallás változásai', 'https://adovilag.hu/2026/04/16/a-25szja-bevallas-fobb-valtozasai/'), ('CRGG adókalkulátor: részletes szabályok', 'https://crggradar.hu/ado/')],
 }

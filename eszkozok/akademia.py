@@ -156,30 +156,31 @@ def lecke_oldal(i, L):
 def kozpont():
     n = len(LECKEK)
     ld = {'@context': 'https://schema.org', '@type': 'Course', 'name': 'CRGG Akadémia', 'inLanguage': 'hu',
-          'description': 'Ingyenes, magyar nyelvű kriptós tananyag három szinten, a CRGG Radar élő piaci adataival.',
+          'description': 'Ingyenes, magyar nyelvű kriptós tananyag négy szinten, a CRGG Radar élő piaci adataival.',
           'provider': {'@type': 'Organization', 'name': 'CRGG Radar', 'url': 'https://crggradar.hu/'},
           'isAccessibleForFree': True, 'url': 'https://crggradar.hu/akademia/',
           'hasPart': [{'@type': 'LearningResource', 'name': L['cim'], 'url': f'https://crggradar.hu/akademia/{L["slug"]}/'} for L in LECKEK]}
-    o = [fej('CRGG Akadémia – ingyenes kripto tananyag magyarul, 3 szinten | CRGG Radar',
-             'Tanulj az élő piacból: ingyenes, magyar nyelvű kripto tananyag három szinten, kezdőtől a piacolvasásig, mini kvízekkel és haladáskövetéssel, regisztráció nélkül.',
+    o = [fej('CRGG Akadémia – ingyenes kripto tananyag magyarul, 4 szinten | CRGG Radar',
+             'Tanulj az élő piacból: ingyenes, magyar nyelvű kripto tananyag négy szinten, kezdőtől a piacolvasásig, mini kvízekkel és haladáskövetéssel, regisztráció nélkül.',
              '/akademia/', f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n')]
     o.append(f'''<main class="kp">
 <p class="eyebrow">CRGG Akadémia</p>
 <h1>Tanulj az élő piacból</h1>
-<p class="lead">Ingyenes, magyar nyelvű kriptós tananyag három szinten. Minden lecke 2–4 perc, a végén egy rövid kvízzel, és ahol lehet, a CRGG Radar főoldalának élő adataival. Nem kell regisztrálnod: a haladásodat csak a saját böngésződ jegyzi meg.</p>
+<p class="lead">Ingyenes, magyar nyelvű kriptós tananyag négy szinten. A leckék 2–5 percesek, a végükön rövid kvíz van, és ahol lehet, a CRGG Radar főoldalának friss adatai. Nem kell regisztrálnod: a haladásodat csak a saját böngésződ jegyzi meg.</p>
 <div class="halad" hidden><div class="halad-s"><span class="halad-t">0/{n} lecke elvégezve</span><a class="halad-tov gomb" href="/akademia/{LECKEK[0]["slug"]}/">Kezdés →</a></div><div class="sav" role="progressbar" aria-label="Haladás az Akadémián" aria-valuemin="0" aria-valuemax="{n}" aria-valuenow="0"><i></i></div></div>
-<div class="jelvenyek" aria-label="Jelvényeid">{''.join(f'<a class="jv" data-szint="{sz}" href="/akademia/szintzaro-{sz}/"><img src="/akademia/jelveny/szint-{sz}.png" alt="" width="120" height="63" loading="lazy"><span>{sz}. szint: {e(SZINTEK[sz][0])}</span><em>Még nincs meg</em></a>' for sz in (1, 2, 3))}</div>
+<div class="jelvenyek" aria-label="Jelvényeid">{''.join(f'<a class="jv" data-szint="{sz}" href="/akademia/szintzaro-{sz}/"><img src="/akademia/jelveny/szint-{sz}.png" alt="" width="120" height="63" loading="lazy"><span>{sz}. szint: {e(SZINTEK[sz][0])}</span><em>Még nincs meg</em></a>' for sz in SZINTEK)}</div>
 <section class="honnan" aria-labelledby="honnan-c">
 <h2 id="honnan-c">Hol kezdjem?</h2>
 <div class="valaszt">
 <a href="#szint-1"><b>Most ismerkedem a kriptóval</b><span>Kezdd az 1. szinttel: Alapok</span></a>
 <a href="#szint-2"><b>Van már kriptóm, értem az alapokat</b><span>Ugorj a 2. szintre: Haladó</span></a>
 <a href="#szint-3"><b>A főoldal grafikonjait és adatait akarom érteni</b><span>Irány a 3. szint: Piacolvasás</span></a>
+<a href="#szint-4"><b>Ki akarom próbálni, mielőtt pénzt kockáztatok</b><span>Gyakorolj a 4. szinten: Gyakorlat</span></a>
 </div>
 <p class="m">Nem vagy biztos benne? Töltsd ki a <a href="/kviz/">10 kérdéses kvízt</a>: ha 7 alatt teljesítesz, az 1. szinttel érdemes kezdeni.</p>
 </section>
 ''')
-    for sz in (1, 2, 3):
+    for sz in SZINTEK:
         nev, _, leiras = SZINTEK[sz]
         lista = [L for L in LECKEK if L['szint'] == sz]
         o.append(f'<section class="szint-k s{sz}" id="szint-{sz}" data-szint="{sz}"><div class="szint-f"><span class="szint s{sz}">{sz}. szint</span>'
@@ -267,7 +268,7 @@ def jelveny_oldal(sz):
     url = f'/akademia/jelveny/{sz}/'
     cim = f'Teljesítettem a CRGG Akadémia {sz}. szintjét: {nev}'
     kep = f'https://crggradar.hu/akademia/jelveny/szint-{sz}.png'
-    o = [fej(cim, f'Ingyenes, magyar nyelvű kripto tananyag három szinten. Próbáld ki te is {"az" if sz == 1 else "a"} {sz}. szint záró kvízét!', url,
+    o = [fej(cim, f'Ingyenes, magyar nyelvű kripto tananyag négy szinten. Próbáld ki te is {"az" if sz == 1 else "a"} {sz}. szint záró kvízét!', url,
              f'<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n')
          .replace('content="https://crggradar.hu/og-kep.jpg"', f'content="{kep}"')]
     o.append(f"""<main class="kp">
@@ -296,12 +297,12 @@ def main():
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, 'index.html'), 'w', encoding='utf-8') as f:
             f.write(lecke_oldal(i, L))
-    for sz in (1, 2, 3):
+    for sz in SZINTEK:
         for ut, tart in ((f'szintzaro-{sz}', szintzaro_oldal(sz)), (os.path.join('jelveny', str(sz)), jelveny_oldal(sz))):
             os.makedirs(os.path.join(ki, ut), exist_ok=True)
             with open(os.path.join(ki, ut, 'index.html'), 'w', encoding='utf-8') as f:
                 f.write(tart)
-    print(f'Akadémia: 1 központi oldal + {len(LECKEK)} lecke + 3 szintzáró + 3 jelvényoldal elkészült')
+    print(f'Akadémia: 1 központi oldal + {len(LECKEK)} lecke + {len(SZINTEK)} szintzáró + {len(SZINTEK)} jelvényoldal elkészült')
 
 
 if __name__ == '__main__':
