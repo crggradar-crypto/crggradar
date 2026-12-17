@@ -51,6 +51,28 @@ RESEK = [
      'Ne beszélj nyilvánosan arról, mennyi kriptód van és hol tartod.'),
 ]
 
+# Ajánlott hardvertárcák. Jutalékos program esetén a „link” mezőbe a saját partnerlinked kerül, és a „jutalekos” True:
+# ilyenkor a gomb mellé „Partnerlink” jelölés kerül, a link pedig rel="sponsored" lesz.
+TARCAK = [
+    dict(nev='Trezor', honnan='Csehország, 2014 óta (SatoshiLabs)', link='https://trezor.io/', jutalekos=False,
+         miert='Az első hardvertárca-gyártó. A szoftvere nyílt forráskódú, így bárki ellenőrizheti. Egyszerű, kezdőknek is jó.',
+         figyelj='A régebbi, olcsóbb típusokat fizikai hozzáféréssel könnyebb támadni: tartsd biztonságos helyen.'),
+    dict(nev='Ledger', honnan='Franciaország, 2014 óta', link='https://www.ledger.com/', jutalekos=False,
+         miert='A legelterjedtebb hardvertárca, nagyon sok coint és hálózatot támogat, jó telefonos alkalmazással.',
+         figyelj='2020-ban kiszivárgott a vásárlók címlistája, azóta rengeteg hamis „Ledger” levél és csomag kering. '
+                 'A cég soha nem kéri a 24 szavadat.'),
+    dict(nev='BitBox', honnan='Svájc (Shift Crypto)', link='https://bitbox.swiss/', jutalekos=False,
+         miert='Kis méretű, nyílt forráskódú tárca, letisztult alkalmazással. Van csak bitcoint kezelő változata is.',
+         figyelj='Kevesebb coint támogat, mint a két nagy versenytárs.'),
+]
+
+TARCA_SZABALYOK = [
+    'Csak a gyártó saját webshopjából vagy hivatalos viszonteladótól vegyél, soha ne használtat vagy Marketplace-ről.',
+    'Ha a dobozban előre kitöltött 24 szavas kártya van, az csalás: a tárcát te állítod be, a szavakat a készülék adja.',
+    'A szoftvert csak a gyártó hivatalos alkalmazásából frissítsd.',
+    'A helyreállító szavakat papírra írd, és soha ne írd be telefonba vagy számítógépbe.',
+]
+
 GYORSTESZT = [
     'A helyreállító szavaimat csak papíron (vagy fémlapon) tárolom, fotó és felhő nélkül.',
     'A tőzsdén nem SMS-t, hanem hitelesítő alkalmazást vagy biztonsági kulcsot használok.',
@@ -81,6 +103,22 @@ def kartyak(lista, vedes_cimke):
         f'<div class="p"><h3>{e(c)}</h3><p>{e(m)}</p><p class="ved"><b>{vedes_cimke}</b> {e(v)}</p></div>' for c, m, v in lista) + '</div>'
 
 
+def tarcak_html():
+    def gomb(t):
+        rel = 'sponsored noopener' if t['jutalekos'] else 'noopener'
+        jel = ' <span class="m">(partnerlink)</span>' if t['jutalekos'] else ''
+        return f'<a href="{e(t["link"], quote=True)}" target="_blank" rel="{rel}">Hivatalos oldal →</a>{jel}'
+    k = ''.join(f'<div class="p"><h3>{e(t["nev"])}</h3><p class="m">{e(t["honnan"])}</p><p>{e(t["miert"])}</p>'
+                f'<p><b>Figyelj:</b> {e(t["figyelj"])}</p><p>{gomb(t)}</p></div>' for t in TARCAK)
+    sz = ''.join(f'<li>{e(x)}</li>' for x in TARCA_SZABALYOK)
+    return ('<h2 id="hardvertarcak">Ajánlott hardvertárcák</h2>'
+            '<p>A hardvertárca egy kis eszköz, amelyen a kriptód kulcsa offline marad: a vírus és a hamis oldal sem fér hozzá, '
+            'minden utalást a készüléken kell jóváhagynod. Ha a kezdő összegnél többet tartasz kriptóban, ez a legjobb védelem.</p>'
+            f'<div class="kart">{k}</div><h3>Vásárláskor</h3><ul class="lst">{sz}</ul>'
+            '<p class="m">A sorrend nem rangsor. Ha valamelyik gyártóhoz partnerlinket teszünk, azt jelöljük; '
+            'ez neked nem kerül többe, és az oldal fenntartását segíti.</p>')
+
+
 def oldal():
     eleje, stilus, test, lab = minta()
     stilus = stilus.replace('</style>', CSS, 1)
@@ -109,6 +147,7 @@ def oldal():
          '<h2>Biztonságtechnikai rések</h2>',
          '<p class="m">Ezeken a gyenge pontokon át jutnak be a legtöbbször, gyakran úgy, hogy észre sem veszed.</p>',
          kartyak(RESEK, 'Mit tegyél:'),
+         tarcak_html(),
          '<h2>Biztonsági gyorsteszt (1 perc)</h2>',
          '<div class="p gyt" id="gyt"><p class="m" style="margin-top:0">Pipáld ki, ami igaz rád. Az eredményt csak a te böngésződ látja, nem mentjük el.</p>'
          f'{teszt}<p id="gyt-e" aria-live="polite"></p><p id="gyt-m" class="m"></p></div>',

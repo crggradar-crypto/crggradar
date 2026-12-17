@@ -40,7 +40,7 @@ MENU = [
         ('ETH forintban', '/ethereum-arfolyam-forint/'),
         ('Saját portfólió', '/#portfolio'),
         ('Gyerekmegtakarítás-kalkulátor', '/tanulj/#gyerek'),
-        ('Ajánlott tárcák', '/#eszkozok'),
+        ('Ajánlott hardvertárcák', '/biztonsag/#hardvertarcak'),
     ]),
     ('Biztonság', '/biztonsag/', []),
     ('Szabályozás', '/szabalyozas/', []),

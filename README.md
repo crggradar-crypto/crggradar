@@ -58,7 +58,7 @@ A Telegram-csatornára a `.github/workflows/telegram-altcoin.yml` → `eszkozok/
 
 ## Biztonsági központ (`/biztonsag/`)
 
-Kézzel szerkeszthető, a reggeli frissítés nem írja felül; a menüben külön „Biztonság” pont, a láblécben is van link. A tartalom (csalások, biztonságtechnikai rések, gyorsteszt) az `eszkozok/biztonsag.py`-ban van; módosítás után `python3 eszkozok/biztonsag.py`, és commitold a `biztonsag/` mappát. A gyorsteszt (`biztonsag/gyorsteszt.js`) csak a böngészőben számol, semmit nem ment.
+Kézzel szerkeszthető, a reggeli frissítés nem írja felül; a menüben külön „Biztonság” pont, a láblécben is van link. A tartalom (csalások, biztonságtechnikai rések, gyorsteszt) az `eszkozok/biztonsag.py`-ban van; módosítás után `python3 eszkozok/biztonsag.py`, és commitold a `biztonsag/` mappát. A gyorsteszt (`biztonsag/gyorsteszt.js`) csak a böngészőben számol, semmit nem ment. Az „Ajánlott hardvertárcák” rész a `TARCAK` listából épül: partnerlinkhez írd át a `link` mezőt, és állítsd `jutalekos=True`-ra (ekkor jelölést és `rel="sponsored"`-et kap).
 
 Szerdánként heti biztonsági tipp megy a Telegram-csatornára: `.github/workflows/telegram-biztonsag.yml` → `eszkozok/telegram_biztonsag.py`, a rések és csalások listájából körbeforogva.
 
