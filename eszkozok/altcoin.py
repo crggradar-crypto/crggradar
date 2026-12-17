@@ -7,7 +7,7 @@ import html, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from altcoin_lista import ALTCOINOK  # noqa: E402
 
-GYOKER = sys.argv[1] if len(sys.argv) > 1 else '.'
+GYOKER = sys.argv[1] if __name__ == '__main__' and len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 MAPPA = 'altcoinok'
 ALAP = 'https://crggradar.hu'
 LECKE = '/akademia/altcoinok-stablecoinok-rwa/'

@@ -56,6 +56,12 @@ Kézzel szerkeszthető, a reggeli frissítés nem írja felül. A tartalom az `e
 
 A Telegram-csatornára a `.github/workflows/telegram-altcoin.yml` → `eszkozok/telegram_altcoin.py` posztol kedden és pénteken, a lista sorrendjében, körbeforogva (a dátumból számolja, melyik jön). Az árat, a helyezést és a 7 napos változást a CoinGeckóról kéri le. Kézzel is indítható, a `sorszam` mezővel egy adott coin küldhető ki.
 
+## Biztonsági központ (`/biztonsag/`)
+
+Kézzel szerkeszthető, a reggeli frissítés nem írja felül; a menüben külön „Biztonság” pont, a láblécben is van link. A tartalom (csalások, biztonságtechnikai rések, gyorsteszt) az `eszkozok/biztonsag.py`-ban van; módosítás után `python3 eszkozok/biztonsag.py`, és commitold a `biztonsag/` mappát. A gyorsteszt (`biztonsag/gyorsteszt.js`) csak a böngészőben számol, semmit nem ment.
+
+Szerdánként heti biztonsági tipp megy a Telegram-csatornára: `.github/workflows/telegram-biztonsag.yml` → `eszkozok/telegram_biztonsag.py`, a rések és csalások listájából körbeforogva.
+
 ## Heti Telegram-poszt
 
 `.github/workflows/telegram-heti.yml` → `eszkozok/telegram_heti.py`: hétfőnként a hét leckéje és fogalma, utána egy kvízkérdés Telegram-szavazásként (quiz típus). Ugyanazokat a titkokat használja, mint a napi poszt. Kézzel is indítható (Actions → Run workflow); helyben `HET=12 python3 eszkozok/telegram_heti.py` csak kiírja, mit küldene.

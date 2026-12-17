@@ -1,0 +1,32 @@
+# Heti biztonsági tipp a Telegram-csatornára: szerdánként 17:13 UTC-kor (télen 18:13, nyáron 19:13 magyar idő szerint).
+# A tippek az eszkozok/biztonsag.py TIPPEK listájából jönnek, hetente másik.
+# Kézzel is indítható. Ugyanazokat a titkokat használja, mint a napi poszt.
+name: Heti biztonsági tipp (Telegram)
+on:
+  schedule:
+    - cron: '13 17 * * 3'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: telegram
+  cancel-in-progress: false
+jobs:
+  poszt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Csoport azonosító
+        id: chat
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: echo "id=$(python3 -I eszkozok/telegram_chat.py)" >> "$GITHUB_OUTPUT"
+      - name: Biztonsági tipp küldése
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ steps.chat.outputs.id }}
+        run: python3 -I eszkozok/telegram_biztonsag.py

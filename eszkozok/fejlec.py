@@ -42,6 +42,7 @@ MENU = [
         ('Gyerekmegtakarítás-kalkulátor', '/tanulj/#gyerek'),
         ('Ajánlott tárcák', '/#eszkozok'),
     ]),
+    ('Biztonság', '/biztonsag/', []),
     ('Szabályozás', '/szabalyozas/', []),
 ]
 
@@ -83,7 +84,7 @@ def fejlec_html(aktiv_csoport='', status_html=''):
 def lablec_html():
     """A láblécbe tett közösségi sor (Telegram + Akadémia)."""
     return (f'<div class="cgf-ft">Kérdésed van? <a href="{TELEGRAM}" target="_blank" rel="noopener" data-goatcounter-click="telegram-footer">{TG_IKON} '
-            'Csatlakozz a CRGG Radar Telegram-csoporthoz</a> · <a href="/akademia/">CRGG Akadémia</a> · '
+            'Csatlakozz a CRGG Radar Telegram-csoporthoz</a> · <a href="/akademia/">CRGG Akadémia</a> · <a href="/biztonsag/">Biztonság</a> · '
             '<a href="/adatvedelem/">Adatvédelem</a></div>')
 
 

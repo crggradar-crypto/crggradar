@@ -160,7 +160,7 @@ def elo_arfolyam(h):
 # a közös, 5 csoportos fejlécre cseréljük (eszkozok/fejlec.py), és betöltjük a /kozos/fejlec.css-t.
 # A főoldal élő/pillanatkép jelzőjét (id="status") átvisszük az új fejlécbe, mert a szkript írja.
 STATUS_MINTA = re.compile(r'<span class="status"[^>]*>(?:\s*<span[^>]*>[^<]*</span>)*\s*</span>')
-AKTIV = [('akademia/', 'Akadémia'), ('altcoinok/', 'Akadémia'), ('tanulj/', 'Akadémia'), ('utmutato/', 'Akadémia'), ('szotar/', 'Akadémia'),
+AKTIV = [('akademia/', 'Akadémia'), ('altcoinok/', 'Akadémia'), ('biztonsag/', 'Biztonság'), ('tanulj/', 'Akadémia'), ('utmutato/', 'Akadémia'), ('szotar/', 'Akadémia'),
          ('kviz/', 'Akadémia'), ('napi/', 'Elemzések'), ('intelligence/', 'Elemzések'), ('szabalyozas/', 'Szabályozás'), ('-arfolyam-forint/', 'Eszközök'), ('/ado/', 'Eszközök'), ('/dca/', 'Eszközök')]
 AKADEMIA_CSIK = [('tanulj/', 'Kezdőknek'), ('utmutato/', 'Útmutatók'), ('szotar/', 'Szótár'), ('kviz/', 'Kvíz')]
 
@@ -490,6 +490,8 @@ def sitemap_akademia():
                        if os.path.isfile(os.path.join(sz, d, 'index.html')))
     if os.path.isfile(os.path.join(GYOKER, 'dca', 'index.html')):
         urls.append('https://crggradar.hu/dca/')
+    if os.path.isfile(os.path.join(GYOKER, 'biztonsag', 'index.html')):
+        urls.append('https://crggradar.hu/biztonsag/')
     alt = os.path.join(GYOKER, 'altcoinok')
     if os.path.isdir(alt):
         urls += ['https://crggradar.hu/altcoinok/'] + sorted(f'https://crggradar.hu/altcoinok/{d}/' for d in os.listdir(alt)
