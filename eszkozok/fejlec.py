@@ -30,6 +30,7 @@ MENU = [
         ('Kezdőknek (Tanulj)', '/tanulj/'),
         ('Útmutatók', '/utmutato/'),
         ('Szótár', '/szotar/'),
+        ('Altcoin-bemutatók', '/altcoinok/'),
         ('Kvíz', '/kviz/'),
     ]),
     ('Eszközök', '/#eszkozok', [

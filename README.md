@@ -50,6 +50,12 @@ Kézzel írt oldal (`dca/index.html`), a reggeli frissítés nem írja felül. A
 
 A 14 régi fogalom oldala kézzel írt. Az újak az `eszkozok/szotar_fogalmak.py`-ban vannak; `python3 eszkozok/szotar.py` megírja az oldalaikat, és ábécérendben, keresővel újraírja a `/szotar/` listát.
 
+## Altcoin-bemutatók (`/altcoinok/`)
+
+Kézzel szerkeszthető, a reggeli frissítés nem írja felül. A tartalom az `eszkozok/altcoin_lista.py`-ban van; módosítás után `python3 eszkozok/altcoin.py`, és commitold az `altcoinok/` mappát. A menüben az Akadémia alatt van.
+
+A Telegram-csatornára a `.github/workflows/telegram-altcoin.yml` → `eszkozok/telegram_altcoin.py` posztol kedden és pénteken, a lista sorrendjében, körbeforogva (a dátumból számolja, melyik jön). Az árat, a helyezést és a 7 napos változást a CoinGeckóról kéri le. Kézzel is indítható, a `sorszam` mezővel egy adott coin küldhető ki.
+
 ## Heti Telegram-poszt
 
 `.github/workflows/telegram-heti.yml` → `eszkozok/telegram_heti.py`: hétfőnként a hét leckéje és fogalma, utána egy kvízkérdés Telegram-szavazásként (quiz típus). Ugyanazokat a titkokat használja, mint a napi poszt. Kézzel is indítható (Actions → Run workflow); helyben `HET=12 python3 eszkozok/telegram_heti.py` csak kiírja, mit küldene.
