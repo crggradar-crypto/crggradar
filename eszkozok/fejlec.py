@@ -73,15 +73,15 @@ def fejlec_html(aktiv_csoport='', status_html=''):
         '<input type="checkbox" id="cgf-t" class="cgf-t" aria-label="Menü megnyitása">'
         '<label for="cgf-t" class="cgf-hb" aria-hidden="true"><span></span>Menü</label>\n'
         f'<nav class="cgf-nav" aria-label="Fő menü">{"".join(csoportok)}'
-        f'<a class="cgf-tg cgf-tg-m" href="{TELEGRAM}" target="_blank" rel="noopener">{TG_IKON}Telegram-csoport</a></nav>\n'
+        f'<a class="cgf-tg cgf-tg-m" href="{TELEGRAM}" target="_blank" rel="noopener" data-goatcounter-click="telegram-header-mobile">{TG_IKON}Telegram-csoport</a></nav>\n'
         f'{status_html}'
-        f'<a class="cgf-tg" href="{TELEGRAM}" target="_blank" rel="noopener" title="CRGG Radar Telegram-csoport">{TG_IKON}<span>Közösség</span></a>\n'
+        f'<a class="cgf-tg" href="{TELEGRAM}" target="_blank" rel="noopener" title="CRGG Radar Telegram-csoport" data-goatcounter-click="telegram-header-desktop">{TG_IKON}<span>Közösség</span></a>\n'
         '</div>\n</header>')
 
 
 def lablec_html():
     """A láblécbe tett közösségi sor (Telegram + Akadémia)."""
-    return (f'<div class="cgf-ft">Kérdésed van? <a href="{TELEGRAM}" target="_blank" rel="noopener">{TG_IKON} '
+    return (f'<div class="cgf-ft">Kérdésed van? <a href="{TELEGRAM}" target="_blank" rel="noopener" data-goatcounter-click="telegram-footer">{TG_IKON} '
             'Csatlakozz a CRGG Radar Telegram-csoporthoz</a> · <a href="/akademia/">CRGG Akadémia</a> · '
             '<a href="/adatvedelem/">Adatvédelem</a></div>')
 
