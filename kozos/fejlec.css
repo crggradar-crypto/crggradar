@@ -85,3 +85,15 @@ html{scroll-padding-top:72px}
 .eyebrow a.cgf-ok:hover,.eyebrow a.cgf-ok:focus-visible{color:#f2c94c}
 /* 6 menücsoporttal szűkebb asztali kijelzőn a Közösség gomb csak ikon, és kisebb a térköz */
 @media (min-width:901px) and (max-width:1120px){.cgf-tg span{display:none}.cgf-in{gap:10px 8px}.cgf-gt{padding-left:7px;padding-right:7px}}
+
+/* Telegram-feliratkozó doboz (főoldal, napi elemzések vége) */
+.cgf-tgd{box-sizing:border-box;display:flex;align-items:center;gap:16px;margin:28px 0 0;padding:18px 20px;border:1px solid #3dffa8;border-radius:14px;background:#10211b;color:#e8f3ee;font-family:"IBM Plex Sans",system-ui,sans-serif}
+.cgf-tgd-i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#3dffa8;color:#07100d}
+.cgf-tgd-i svg{width:25px;height:25px}
+.cgf-tgd-sz{flex:1;min-width:0}
+.cgf-tgd p{margin:0;font-size:15px;line-height:1.5;color:#b4c8bf}
+.cgf-tgd p.cgf-tgd-c{margin-bottom:3px;font-size:18px;line-height:1.35;font-weight:700;color:#e8f3ee}
+.cgf-tgd a.cgf-tgd-g{flex:none;box-sizing:border-box;padding:12px 20px;border-radius:999px;background:#3dffa8;color:#07100d;font-size:15px;font-weight:700;line-height:1.4;text-align:center;text-decoration:none}
+.cgf-tgd a.cgf-tgd-g:hover{filter:brightness(1.1)}
+.cgf-tgd a.cgf-tgd-g:focus-visible{outline:2px solid #e2b84b;outline-offset:3px}
+@media (max-width:680px){.cgf-tgd{flex-wrap:wrap;gap:12px 14px;padding:16px}.cgf-tgd a.cgf-tgd-g{width:100%}}

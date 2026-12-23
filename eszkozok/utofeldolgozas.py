@@ -581,6 +581,37 @@ def oktatasi_kozpont(h):
     return h
 
 
+# ---------- Telegram-feliratkozó doboz ----------
+# A főoldalon a felső piaci számok után, a napi elemzések végén a lapozó előtt jelenik meg.
+TG_FOOLDAL_HELY = '<section class="section" id="hangulat"'
+TG_NAPI_HELY = '<div class="pn">'
+NAPI_OLDAL = re.compile(r'napi/\d{4}-\d{2}-\d{2}/index\.html')
+
+
+def telegram_doboz(h, rel):
+    """Visszaadja az oldalt a dobozzal, és hogy rendben van-e (hamis, ha a beillesztés helye nem található)."""
+    rel = rel.replace(os.sep, '/')
+    if rel == 'index.html':
+        hely = TG_FOOLDAL_HELY
+        doboz = fejlec.telegram_doboz_html(
+            'Kripto hírek és elemzés a telefonodra',
+            'Reggelente napi elemzés, napközben bálnariasztások, hetente összefoglaló. Ingyenes, magyarul.',
+            'telegram-box-fooldal')
+    elif NAPI_OLDAL.fullmatch(rel):
+        hely = TG_NAPI_HELY
+        doboz = fejlec.telegram_doboz_html(
+            'Kérd a holnapi elemzést a telefonodra',
+            'Minden reggel elküldjük a friss elemzést a Telegram-csatornánkon, napközben pedig a bálnariasztásokat. Ingyenes.',
+            'telegram-box-napi')
+    else:
+        return h, True
+    if 'class="cgf-tgd"' in h:
+        return h, True
+    if h.count(hely) != 1:
+        return h, False
+    return h.replace(hely, doboz + '\n' + hely, 1), True
+
+
 def main():
     os.makedirs(os.path.join(GYOKER, 'kepek'), exist_ok=True)
     kiirt = {}
@@ -656,6 +687,9 @@ def main():
                     print('::warning::kviz: a kérdések helye nem található')
             uj_h = nav_megjegyzes(uj_h)
             uj_h = kviz_akademia(uj_h, os.path.relpath(ut, GYOKER))
+            uj_h, van = telegram_doboz(uj_h, os.path.relpath(ut, GYOKER))
+            if not van:
+                print('::warning::Telegram-doboz: nem található a helye:', os.path.relpath(ut, GYOKER))
             uj_h, _ = egyseges_fejlec(uj_h, os.path.relpath(ut, GYOKER))
             uj_h, _ = goatcounter(uj_h)
             if uj_h != h:

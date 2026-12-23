@@ -88,6 +88,14 @@ def lablec_html():
             '<a href="/adatvedelem/">Adatvédelem</a></div>')
 
 
+def telegram_doboz_html(cim, szoveg, esemeny):
+    """Feltűnő feliratkozó doboz. esemeny: a kattintás neve a GoatCounterben, hogy helyenként mérhető legyen."""
+    return (f'<aside class="cgf-tgd" aria-label="Telegram-csatorna"><span class="cgf-tgd-i">{TG_IKON}</span>'
+            f'<div class="cgf-tgd-sz"><p class="cgf-tgd-c">{html.escape(cim)}</p><p>{html.escape(szoveg)}</p></div>'
+            f'<a class="cgf-tgd-g" href="{TELEGRAM}" target="_blank" rel="noopener" data-goatcounter-click="{esemeny}">'
+            'Feliratkozom a Telegramon</a></aside>')
+
+
 def akademia_csik_html(hol):
     """Vékony sáv az Akadémiához tartozó régi oldalak tetején (Tanulj, Útmutatók, Szótár, Kvíz)."""
     return (f'<div class="cgf-ak"><a href="/akademia/">CRGG Akadémia</a> <span aria-hidden="true">›</span> '

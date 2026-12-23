@@ -9,6 +9,10 @@ A közös fejléc és lábléc Telegram-hivatkozásai külön eseményként mér
 - `telegram-header-desktop`
 - `telegram-footer`
 
+A Telegram-feliratkozó dobozok kattintásai:
+- `telegram-box-fooldal` (a főoldalon, a felső piaci számok alatt)
+- `telegram-box-napi` (a napi elemzések végén)
+
 Az események a GoatCounter **Events** nézetében jelennek meg.
 
 ## Közösségi kampánylinkek
