@@ -238,11 +238,11 @@ def mit_jelent(h):
 # ---------- Szakszavak magyarázata a főoldalon ----------
 # A blokkok címkéiben szereplő szakszavak (open interest, funding, dominancia…) pontozott aláhúzást kapnak:
 # egérrel fölé víve vagy billentyűzettel rájuk lépve megjelenik a szótár rövid meghatározása, kattintásra a szótár oldala nyílik.
+# Olyan címke nem kerülhet ide, amely maga is linken belül van (pl. a felső „Open interest” sor): az egymásba tett link szétszedi az elrendezést.
 # A meghatározásokat a /szotar/ listájából vesszük, így egy helyen kell karbantartani őket.
 SZAKSZAVAK = [
     ('Félelem és kapzsiság index', 'Félelem és kapzsiság index', 'felelem-kapzsisag-index'),
     ('Nyitott pozíciók (open interest)', 'open interest', 'open-interest'),
-    ('Open interest · nyitott pozíciók', 'Open interest', 'open-interest'),
     ('Finanszírozási ráta (funding)', 'funding', 'funding-rata'),
     ('BTC likvidációk · long vs. short', 'likvidációk', 'likvidacio'),
     ('Hashrate', 'Hashrate', 'hashrate'),
