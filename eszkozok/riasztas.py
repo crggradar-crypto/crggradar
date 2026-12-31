@@ -4,6 +4,8 @@
 # Ugyanarra az eseményre 12 órán belül nem küld újra (állapot: adat/riasztas.json).
 # Ha a TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID nincs beállítva, csak kiírja, mit küldene.
 import json, os, sys, time, html, urllib.request, urllib.parse
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 ALLAPOT = 'adat/riasztas.json'
 KUSZOB = {'bitcoin': ('BTC', 5.0), 'ethereum': ('ETH', 7.0), 'solana': ('SOL', 9.0), 'hyperliquid': ('HYPE', 10.0)}
@@ -49,6 +51,7 @@ def main():
     tok, chat = os.environ.get('TOKEN'), os.environ.get('CHAT')
     if tok and chat:
         adat = urllib.parse.urlencode({'chat_id': chat, 'text': szoveg, 'parse_mode': 'HTML',
+                                       'disable_notification': 'true' if not 7 <= datetime.now(ZoneInfo('Europe/Budapest')).hour < 22 else 'false',
                                        'link_preview_options': json.dumps({'is_disabled': True})}).encode()
         urllib.request.urlopen(urllib.request.Request(f'https://api.telegram.org/bot{tok}/sendMessage', data=adat), timeout=30).read()
         print('Elküldve.')

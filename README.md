@@ -9,11 +9,11 @@ Magyar nyelvű kriptopiaci elemző és oktató oldal: árfolyamok, BTC-szintek, 
 | Mi | Ki frissíti | Mikor |
 |---|---|---|
 | Főoldal, `/tanulj/`, napi elemzés (`/napi/ÉÉÉÉ-HH-NN/`), forintos aloldalak, `sitemap.xml` | A „CRGG Radar adatfrissítés” ütemezett Claude-feladat. A projekt `tpl.html` sablonjából és `build_site.py` szkriptjéből generálja őket, majd „Automatikus adatfrissítés” üzenettel commitolja. | Naponta 07:43 (budapesti idő) |
-| `adat/extra.json` – forintárak, félelem-kapzsiság index, bitcoin-hálózat, Hyperliquid-bálnák, ETF-áramlás, gazdasági naptár | `.github/workflows/adatok.yml` → `eszkozok/extra_adatok.py` | Naponta négyszer, és minden napi frissítés után |
+| `adat/extra.json` – forintárak, félelem-kapzsiság index, bitcoin-hálózat, Hyperliquid-bálnák, ETF-áramlás, gazdasági naptár | `.github/workflows/adatok.yml` → `eszkozok/extra_adatok.py` | Hatóránként, és minden napi frissítés után |
 | `adat/dca.json` – a `/dca/` oldal 12 tokenjének egyéves napi árai | `.github/workflows/adatok.yml` → `eszkozok/dca_adatok.py` | Naponta négyszer |
-| Telegram-riasztás kiugró mozgásnál | `.github/workflows/riasztas.yml` → `eszkozok/riasztas.py` (állapot: `adat/riasztas.json`) | Óránként ellenőriz |
+| Telegram-riasztás kiugró mozgásnál | `.github/workflows/riasztas.yml` → `eszkozok/riasztas.py` (állapot: `adat/riasztas.json`) | Óránként ellenőriz (Időzítő) |
 | Napi Telegram-poszt | `.github/workflows/telegram.yml` | Új napi elemzés feltöltésekor |
-| Bálnariasztás (Hyperliquid-bálnák, nagy BTC/ETH-utalások, stablecoin-kibocsátás, likvidációs hullámok) | `.github/workflows/balnariasztas.yml` → `eszkozok/balnariasztas.py` (állapot: a `balnariasztas-allapot` ágon) | 10 percenként, óránként max. 3 poszt |
+| Bálnariasztás (Hyperliquid-bálnák, nagy BTC/ETH-utalások, stablecoin-kibocsátás, likvidációs hullámok) | `.github/workflows/balnariasztas.yml` → `eszkozok/balnariasztas.py` (állapot: a `balnariasztas-allapot` ágon) | Kb. 20 percenként, 24 óránként max. 1 poszt |
 | Közzététel | `.github/workflows/pages.yml` | Minden push és minden sikeres adatfrissítés után |
 
 **Fontos:** a generált oldalakat (főoldal, `/tanulj/`, napi lapok, forintos aloldalak) **ne itt szerkeszd**, mert a következő reggeli frissítés felülírja őket. A kinézetet és a működést a projekt `tpl.html` / `build_site.py` fájljában kell módosítani. A kézzel írt oldalak (`/szotar/`, `/utmutato/`, `/kviz/`, `/szabalyozas/`) itt szerkeszthetők.
@@ -65,6 +65,18 @@ Szerdánként heti biztonsági tipp megy a Telegram-csatornára: `.github/workfl
 ## Heti Telegram-poszt
 
 `.github/workflows/telegram-heti.yml` → `eszkozok/telegram_heti.py`: hétfőnként a hét leckéje és fogalma, utána egy kvízkérdés Telegram-szavazásként (quiz típus). Ugyanazokat a titkokat használja, mint a napi poszt. Kézzel is indítható (Actions → Run workflow); helyben `HET=12 python3 eszkozok/telegram_heti.py` csak kiírja, mit küldene.
+
+## Telegram-játékok
+
+`.github/workflows/telegram-jatek.yml` → `eszkozok/telegram_jatek.py`: hétfőn 12:15-kor heti BTC-tippverseny (szavazás öt ársávval, szerda 20:00-ig), vasárnap 20:05-kor az eredmény a találati aránnyal, szerdán 15:15-kor villámkvíz az Akadémia kérdéseiből. Az állapot a `telegram-jatek-allapot` ágon van. Kézzel is indítható; a `proba` bepipálásával csak a naplóba ír.
+
+## Időzítő
+
+A GitHub saját ütemezője ebben a repóban csak 4–9 óránként indít futást, ezért a posztokat a `.github/workflows/idozito.yml` → `eszkozok/idozito.py` indítja. Láncban fut: kb. 10 percenként megnézi a `MENETREND` listát (magyar idő, télen-nyáron), elindítja az esedékes feladatot, majd újraindítja önmagát. Időpontot módosítani ott kell.
+
+- **Egyszeri beállítás:** Settings → Environments → `idozito` → Wait timer: 10 → Save protection rules. Enélkül tartalék módban megy: a cron indítja, és a következő posztig legfeljebb 5,3 órát vár.
+- **Leállítás:** Actions → Időzítő → Disable workflow.
+- **Állapot:** az `idozito-allapot` ágon (mi indult már el ma).
 
 ## Ha egy forrás kiesik
 

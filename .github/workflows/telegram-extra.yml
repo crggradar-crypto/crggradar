@@ -1,4 +1,4 @@
-# További automatikus Telegram-posztok (részletek: eszkozok/telegram_extra.py). Magyar idő szerint (télen; nyáron +1 óra):
+# További automatikus Telegram-posztok (részletek: eszkozok/telegram_extra.py). Magyar idő szerint:
 #   hétfő 7:15         – heti makrónaptár (a napi elemzés 7:45 körül, a heti Akadémia-poszt 9:00-kor jön utána)
 #   minden nap 10:00   – félelem és kapzsiság index, token-unlockok, adós emlékeztető: csak akkor posztol, ha van miről
 #   kedd–szombat 12:00 – az előző kereskedési nap ETF-pénzáramlása
@@ -8,13 +8,9 @@
 # Ugyanazokat a titkokat használja, mint a többi Telegram-feladat (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID).
 # Kézzel is indítható (Actions → Telegram extra posztok → Run workflow), a kívánt mód kiválasztásával;
 # a „proba” bepipálásával csak a naplóba írja, mit küldene.
+# Az ütemezést az Időzítő végzi (idozito.yml, menetrend: eszkozok/idozito.py).
 name: Telegram extra posztok
 on:
-  schedule:
-    - cron: '15 6 * * 1'
-    - cron: '0 9 * * *'
-    - cron: '0 11 * * 2-6'
-    - cron: '0 18 * * 0'
   workflow_dispatch:
     inputs:
       mod:
@@ -40,17 +36,10 @@ jobs:
       - name: Mód kiválasztása
         id: mod
         env:
-          CRON: ${{ github.event.schedule }}
-          KEZI: ${{ inputs.mod }}
+          MOD: ${{ inputs.mod }}
         run: |
-          case "$CRON" in
-            '15 6 * * 1') m=makro ;;
-            '0 9 * * *') m=napi ;;
-            '0 11 * * 2-6') m=etf ;;
-            '0 18 * * 0') m=heti ;;
-            *) m="$KEZI" ;;
-          esac
-          echo "Mód: $m"; echo "mod=$m" >> "$GITHUB_OUTPUT"
+          echo "Mód: $MOD"
+          echo "mod=$MOD" >> "$GITHUB_OUTPUT"
       - name: Állapot betöltése
         run: |
           if git fetch -q --depth=1 origin telegram-extra-allapot 2>/dev/null; then
