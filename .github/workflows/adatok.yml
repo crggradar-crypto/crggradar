@@ -1,5 +1,5 @@
 # Kiegészítő adatok (forint árak, félelem-kapzsiság index, bitcoin-hálózat, Hyperliquid bálnák, ETF-áramlás)
-# ingyenes, nyilvános forrásokból. Naponta négyszer, és a reggeli frissítés után is lefut.
+# ingyenes, nyilvános forrásokból. Hatóránként az Időzítő indítja (a cron csak tartalék), és a reggeli frissítés után is lefut.
 # Az eredményt az adat/extra.json fájlba írja, ezt tölti be a főoldal és a forintos aloldalak.
 name: Kiegészítő adatok
 on:

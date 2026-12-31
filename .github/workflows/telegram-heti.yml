@@ -1,10 +1,9 @@
 # Heti Akadémia-poszt a Telegram-csoportba: a hét leckéje és fogalma, utána egy kvízkérdés szavazásként.
-# Hétfőnként 8:00 UTC-kor fut (téli időszámításban 9:00, nyáriban 10:00 magyar idő szerint), kézzel is indítható.
+# Hétfőnként 9:00-kor (magyar idő szerint), kézzel is indítható.
 # Ugyanazokat a titkokat használja, mint a napi poszt (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID); token nélkül nem küld semmit.
+# Az ütemezést az Időzítő végzi (idozito.yml, menetrend: eszkozok/idozito.py).
 name: Heti Akadémia-poszt (Telegram)
 on:
-  schedule:
-    - cron: '0 8 * * 1'
   workflow_dispatch:
 permissions:
   contents: read

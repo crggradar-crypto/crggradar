@@ -1,0 +1,38 @@
+# Időzítő: pontosan elindítja az automatikus Telegram-posztokat. A menetrend és a működés: eszkozok/idozito.py.
+# Láncban fut: kb. 10 percenként megnézi, mi esedékes, majd újraindítja önmagát. A várakozást az „idozito” környezet
+# adja (Settings → Environments → idozito → Wait timer: 10 perc), közben nem foglal gépet.
+# A cron csak a lánc első indításához és egy esetleges megszakadás utáni újraindításhoz kell.
+# Leállítás: Actions → Időzítő → „…” → Disable workflow.
+name: Időzítő
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: idozito
+  cancel-in-progress: false
+jobs:
+  idozito:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    environment:
+      name: idozito
+      deployment: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Állapot betöltése
+        run: bash eszkozok/allapot_betolt.sh idozito-allapot idozito.json
+      - name: Esedékes feladatok indítása
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ALLAPOT: ${{ runner.temp }}/idozito.json
+          ALLAPOT_AG: idozito-allapot
+          GIT_AUTHOR_NAME: Claude
+          GIT_AUTHOR_EMAIL: noreply@anthropic.com
+          GIT_COMMITTER_NAME: Claude
+          GIT_COMMITTER_EMAIL: noreply@anthropic.com
+        run: python3 -I eszkozok/idozito.py

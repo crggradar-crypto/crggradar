@@ -1,10 +1,9 @@
-# Altcoin-bemutató a Telegram-csatornára: kedden és pénteken 17:13 UTC-kor (télen 18:13, nyáron 19:13 magyar idő szerint).
+# Altcoin-bemutató a Telegram-csatornára: kedden és pénteken 18:15-kor (magyar idő szerint).
 # A soron következő coint az eszkozok/telegram_altcoin.py választja ki a dátumból; a tartalom az eszkozok/altcoin_lista.py-ban van.
 # Kézzel is indítható; a „sorszam” mezővel egy adott coin küldhető ki. Ugyanazokat a titkokat használja, mint a napi poszt.
+# Az ütemezést az Időzítő végzi (idozito.yml, menetrend: eszkozok/idozito.py).
 name: Altcoin-bemutató (Telegram)
 on:
-  schedule:
-    - cron: '13 17 * * 2,5'
   workflow_dispatch:
     inputs:
       sorszam:

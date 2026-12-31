@@ -1,16 +1,18 @@
-# CRGG Radar – magyar bálnariasztás a Telegram-csoportba (GitHub Actions futtatja 10 percenként).
+# CRGG Radar – magyar bálnariasztás a Telegram-csoportba (kb. 20 percenként fut, az időzítő indítja).
 #
 # Mit figyel (csak ingyenes, nyilvános, kulcs nélküli forrásokból):
 #   1. Hyperliquid: a legnagyobb tárcák (ranglista szerinti top 40) pozícióit. Riaszt, ha valaki legalább
-#      5 millió dolláros pozíciót nyit, bővít, zár, megfordít, vagy ha likvidálják.
-#   2. Bitcoin-lánc (blockchain.info): legalább 50 millió dolláros tranzakció egy új blokkban.
-#   3. Ethereum-lánc (nyilvános RPC): legalább 25 millió dolláros ETH-utalás, és legalább 100 millió dolláros
+#      25 millió dolláros pozíciót nyit, bővít, zár, megfordít, vagy ha likvidálják (akkor is, ha ez legfeljebb
+#      6 óra alatt, több lépésben történik).
+#   2. Bitcoin-lánc (blockchain.info): legalább 150 millió dolláros tranzakció egy új blokkban.
+#   3. Ethereum-lánc (nyilvános RPC): legalább 100 millió dolláros ETH-utalás, és legalább 500 millió dolláros
 #      USDT/USDC kibocsátás vagy kivonás.
-#   4. Likvidációk (OKX nyilvános API): egyetlen legalább 500 ezer dolláros likvidáció, vagy egy óra alatt
+#   4. Likvidációk (OKX nyilvános API): egyetlen legalább 5 millió dolláros likvidáció, vagy egy óra alatt
 #      felgyűlő „likvidációs hullám” coinonként.
 # Minden tételhez egymondatos, közérthető magyar magyarázat és link a megfelelő Akadémia-leckére jár.
 #
-# Spamkorlát: óránként legfeljebb MAX_ORANKENT poszt, egy posztban legfeljebb MAX_TETEL tétel (a legnagyobbak),
+# A bálnaposzt szándékosan háttérben marad a csatorna többi tartalma mellett (Guy kérése, 2026-12-31).
+# Spamkorlát: 24 óránként legfeljebb MAX_NAPONTA poszt, egy posztban legfeljebb MAX_TETEL tétel (a legnagyobbak),
 # ugyanarra az eseményre hűlési idő. Éjjel (0–7 óra, budapesti idő) hang nélkül küld.
 # Az első futás csak felveszi a kiinduló állapotot, nem posztol.
 # Állapot: az ALLAPOT fájl (a workflow egy külön ágon, a „balnariasztas-allapot”-on őrzi, nem a main-en).
@@ -30,20 +32,21 @@ LECKE = {
 }
 
 # Küszöbök (dollárban)
-HL_POZ = 5_000_000
+HL_POZ = 25_000_000
+HL_ALAP_MAX = 6 * 3600     # ennyi ideig gyűjtjük egy pozíció apránkénti változását
 HL_TARCAK = 40
-LANC_USD = 50_000_000      # bitcoin
-ETH_USD = 25_000_000
-STABLE_USD = 100_000_000
-OKX_EGY = 500_000
-OKX_HULLAM = {'BTC': 2_000_000, 'ETH': 1_500_000, 'SOL': 750_000, 'HYPE': 500_000}
+LANC_USD = 150_000_000     # bitcoin
+ETH_USD = 100_000_000
+STABLE_USD = 500_000_000
+OKX_EGY = 5_000_000
+OKX_HULLAM = {'BTC': 15_000_000, 'ETH': 10_000_000, 'SOL': 5_000_000, 'HYPE': 5_000_000}
 OKX_ABLAK = 3600
 
 # Spamkorlát
-MAX_ORANKENT = 3
-MAX_TETEL = 4
-HULES = 6 * 3600          # ugyanaz az esemény-kulcs ennyi ideig nem jön újra
-HULLAM_HULES = 3 * 3600   # likvidációs hullám coinonként és oldalanként
+MAX_NAPONTA = 1
+MAX_TETEL = 2
+HULES = 24 * 3600         # ugyanaz az esemény-kulcs ennyi ideig nem jön újra
+HULLAM_HULES = 12 * 3600  # likvidációs hullám coinonként és oldalanként
 
 HL_INFO = 'https://api.hyperliquid.xyz/info'
 HL_RANGLISTA = 'https://stats-data.hyperliquid.xyz/Mainnet/leaderboard'
@@ -225,11 +228,11 @@ def hl_valtozas(cim, coin, regi, uj, px, ota_ms, kotesek=hl_kotesek):
     else:
         valt = (abs(u_szi) - abs(r_szi)) * px
         if valt >= HL_POZ:
-            ki.append(esemeny(f'hl:{cim}:{coin}:bovit:{u_ir}:{int(abs(u_szi))}', valt, f'🐋 Hyperliquid-bálna bővítette {nevelo(coin)} {coin} {u_ir} pozícióját: +{penz(valt)}',
+            ki.append(esemeny(f'hl:{cim}:{coin}:bovit:{u_ir}', valt, f'🐋 Hyperliquid-bálna bővítette {nevelo(coin)} {coin} {u_ir} pozícióját: +{penz(valt)}',
                               f'A {rovid} tárca {coin} {u_ir} pozíciója {penz(r_ertek)} értékről {penz(u_ertek)} értékre nőtt. {IRANY_MAGY[u_ir]}',
                               linkek(tarca, lecke('balna'))))
         elif -valt >= HL_POZ:
-            ki.append(esemeny(f'hl:{cim}:{coin}:csokkent:{u_ir}:{int(abs(u_szi))}', -valt, f'🐋 Hyperliquid-bálna csökkentette {nevelo(coin)} {coin} {u_ir} pozícióját: −{penz(-valt)}',
+            ki.append(esemeny(f'hl:{cim}:{coin}:csokkent:{u_ir}', -valt, f'🐋 Hyperliquid-bálna csökkentette {nevelo(coin)} {coin} {u_ir} pozícióját: −{penz(-valt)}',
                               f'A {rovid} tárca {coin} {u_ir} pozíciója {penz(r_ertek)} értékről {penz(u_ertek)} értékre csökkent, ami részleges kiszállás vagy kockázatcsökkentés.',
                               linkek(tarca, lecke('balna'))))
     return ki
@@ -239,7 +242,6 @@ def f_hyperliquid(all_, most, arak):
     hl = all_.setdefault('hl', {})
     tarcak = hl_tarcak(all_, most)
     elozo = hl.setdefault('poz', {})
-    ota_ms = (hl.get('ido') or most - 900) * 1000
     ki, uj_allapot = [], {}
     for cim in tarcak:
         try:
@@ -249,15 +251,23 @@ def f_hyperliquid(all_, most, arak):
                 uj_allapot[cim] = elozo[cim]
             continue
         most_poz = hl_pozik(st)
-        uj_allapot[cim] = {c: {'szi': p['szi']} for c, p in most_poz.items()}
-        if cim not in elozo:
-            continue  # új tárca: csak kiinduló állapot
-        regi = elozo[cim]
+        # A viszonyítási alap addig marad, amíg riasztás nem lesz belőle, vagy HL_ALAP_MAX ideig: így az apránként
+        # felépített nagy pozíció is látszik, pedig két ellenőrzés között mindig csak keveset változik.
+        uj = uj_allapot[cim] = {}
+        regi = elozo.get(cim)
+        if regi is None:  # új tárca: csak kiinduló állapot
+            uj.update({c: {'szi': p['szi'], 'ido': most} for c, p in most_poz.items()})
+            continue
         for coin in set(regi) | set(most_poz):
+            alap = dict(regi.get(coin) or {'szi': 0.0})
+            alap.setdefault('ido', hl.get('ido') or most)
             px = arak.get(coin)
-            if not px:
-                continue
-            ki += hl_valtozas(cim, coin, regi.get(coin), most_poz.get(coin), px, ota_ms)
+            e = hl_valtozas(cim, coin, alap, most_poz.get(coin), px, alap['ido'] * 1000) if px else []
+            ki += e
+            if e or most - alap['ido'] >= HL_ALAP_MAX:
+                alap = {'szi': most_poz[coin]['szi'] if coin in most_poz else 0.0, 'ido': most}
+            if alap['szi'] or coin in most_poz:
+                uj[coin] = alap
         time.sleep(0.2)
     hl['poz'], hl['ido'] = uj_allapot, most
     return ki
@@ -459,9 +469,9 @@ def f_likvidaciok(all_, most):
 # ---------- spamkorlát és küldés ----------
 
 def valogat(all_, esemenyek, most):
-    """Kiszűri a hűlési időben lévőket, és az óránkénti keret szerint kiválasztja, mi menjen ki."""
+    """Kiszűri a hűlési időben lévőket, és a napi keret szerint kiválasztja, mi menjen ki."""
     kuldott = {k: v for k, v in all_.get('kuldott', {}).items() if most - v[0] < v[1]}
-    posztok = [t for t in all_.get('posztok', []) if most - t < 3600]
+    posztok = [t for t in all_.get('posztok', []) if most - t < 24 * 3600]
     jo, latott = [], set()
     for e in sorted(esemenyek, key=lambda e: -e['ertek']):
         if e['kulcs'] in kuldott or e['kulcs'] in latott:
@@ -473,8 +483,8 @@ def valogat(all_, esemenyek, most):
     all_['kuldott'], all_['posztok'] = kuldott, posztok
     if not jo:
         return []
-    if len(posztok) >= MAX_ORANKENT:
-        print(f'Óránkénti keret elfogyott, {len(jo)} tétel kimarad:', [e['kulcs'] for e in jo])
+    if len(posztok) >= MAX_NAPONTA:
+        print(f'A napi keret elfogyott, {len(jo)} tétel kimarad:', [e['kulcs'] for e in jo])
         return []
     if len(jo) > MAX_TETEL:
         print('Túl sok tétel, kimarad:', [e['kulcs'] for e in jo[MAX_TETEL:]])

@@ -1,0 +1,51 @@
+# Közösségi játékok a Telegram-csatornán (részletek: eszkozok/telegram_jatek.py). Magyar idő szerint, télen-nyáron:
+#   hétfő 12:15    – heti BTC-tippverseny indul (szavazás), szerda 20:00-kor zárul
+#   szerda 15:15   – villámkvíz
+#   vasárnap 20:05 – a tippverseny eredménye
+# A pontos időben az Időzítő (idozito.yml) indítja. Az állapotot a „telegram-jatek-allapot” ágon tartja,
+# így semmi nem megy ki kétszer.
+# Kézzel is indítható (Actions → Telegram-játékok → Run workflow); a „proba” bepipálásával csak a naplóba ír.
+name: Telegram-játékok
+on:
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: 'Mit futtasson'
+        type: choice
+        options: [auto, tipp, zaras, eredmeny, kviz]
+        default: auto
+      proba:
+        description: 'Csak próba: ne küldje el, csak írja ki a naplóba'
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: telegram-jatek
+  cancel-in-progress: false
+jobs:
+  jatek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Állapot betöltése
+        run: bash eszkozok/allapot_betolt.sh telegram-jatek-allapot telegram-jatek.json
+      - name: Csatorna azonosító
+        id: chat
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: echo "id=$(python3 -I eszkozok/telegram_chat.py)" >> "$GITHUB_OUTPUT"
+      - name: Játékok futtatása
+        env:
+          TOKEN: ${{ inputs.proba != true && secrets.TELEGRAM_BOT_TOKEN || '' }}
+          CHAT: ${{ steps.chat.outputs.id }}
+          ALLAPOT: ${{ runner.temp }}/telegram-jatek.json
+          ALLAPOT_AG: telegram-jatek-allapot
+          MOD: ${{ inputs.mod || 'auto' }}
+          GIT_AUTHOR_NAME: Claude
+          GIT_AUTHOR_EMAIL: noreply@anthropic.com
+          GIT_COMMITTER_NAME: Claude
+          GIT_COMMITTER_EMAIL: noreply@anthropic.com
+        run: python3 -I eszkozok/telegram_jatek.py "$MOD"

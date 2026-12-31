@@ -1,15 +1,15 @@
 # Magyar bálnariasztás a Telegram-csoportba: nagy Hyperliquid-pozíciók, nagy bitcoin- és ethereum-utalások,
 # nagy stablecoin-kibocsátások és likvidációs hullámok, mindegyikhez egymondatos magyar magyarázattal
 # és Akadémia-linkkel. Részletek és küszöbök: eszkozok/balnariasztas.py.
-# 10 percenként indul, és egy futáson belül 4-szer ellenőriz 2 percenként, így a késés néhány perc.
-# Spamkorlát: óránként legfeljebb 3 poszt. Az állapotot a „balnariasztas-allapot” ágon tartja (nem a main-en),
+# Kb. 20 percenként az Időzítő indítja (idozito.yml); a cron csak tartalék.
+# Spamkorlát: 24 óránként legfeljebb 1 poszt, csak a legnagyobb mozgásokról. Az állapotot a „balnariasztas-allapot” ágon tartja (nem a main-en),
 # így nem szemeteli a main történetét, és nem indítja újra az oldal közzétételét.
 # Ugyanazokat a titkokat használja, mint a többi Telegram-feladat (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID);
 # ha nincsenek beállítva, csak kiírja a naplóba, mit küldene.
 name: Bálnariasztás
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '23 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -40,7 +40,7 @@ jobs:
           TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT: ${{ steps.chat.outputs.id }}
           ALLAPOT: ${{ runner.temp }}/balnariasztas.json
-        run: python3 -I eszkozok/balnariasztas.py --korok 4 --szunet 120
+        run: python3 -I eszkozok/balnariasztas.py --korok 1
       - name: Állapot mentése
         if: always()
         env:
