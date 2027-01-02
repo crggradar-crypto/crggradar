@@ -20,12 +20,21 @@ class AdatvedelemEsSzotarTests(unittest.TestCase):
             "GoatCounter",
             "CoinGecko",
             "localStorage",
-            "Érintetti jogok",
+            "A jogaid",
+            "Jogalap:",
+            "Megőrzés:",
+            "Szingapúr",
             "NAIH",
             "info@crggradar.hu",
         ):
             with self.subTest(resz=resz):
                 self.assertIn(resz, oldal)
+
+    def test_adatvedelmi_oldalon_nincs_felkesz_szoveg(self):
+        oldal = (ROOT / "adatvedelem" / "index.html").read_text(encoding="utf-8")
+        for resz in ("véglegesíteni", "kiinduló változat", "ellenőrizni kell", "ellenőriznie kell"):
+            with self.subTest(resz=resz):
+                self.assertNotIn(resz, oldal)
 
     def test_szotargenerator_50_fogalmat_es_keresot_epit(self):
         with tempfile.TemporaryDirectory() as ideiglenes:

@@ -524,11 +524,13 @@ GC_VEGPONT = 'https://crggradar.goatcounter.com'
 # Az adatkezelési szöveg eddig azt írta, hogy nincs analitikai kód: ezt a valóságnak megfelelően átírjuk.
 GC_SZOVEG_CSERE = [
     ('Nem gyűjtünk személyes adatot, nincs süti és nincs követőkód.',
-     'Nem gyűjtünk személyes adatot, nincs süti; a látogatottságot sütimentes, névtelen statisztikával (GoatCounter) mérjük.'),
-    ('nem használ sütiket, hirdetési vagy látogatáskövető (analitikai) kódot.',
-     'nem használ sütiket és hirdetési kódot. A látogatottságot a GoatCounter sütimentes, névtelen statisztikájával mérjük: '
-     'a megnézett oldal címét, a hivatkozó oldalt, a böngésző és a rendszer típusát, a képernyőméretet és az IP-címből '
-     'becsült országot rögzíti, magát az IP-címet nem tárolja, és a látogatókat nem követi más oldalakon.'),
+     'Nincs regisztráció, süti vagy hirdetési követés; a látogatottságot sütimentes statisztikával (GoatCounter) mérjük.'),
+    ('Az oldal nem kér regisztrációt, nem gyűjt személyes adatot, nem használ sütiket, '
+     'hirdetési vagy látogatáskövető (analitikai) kódot.',
+     'Az oldal nem kér regisztrációt, nem használ sütiket és hirdetési kódot. A látogatottságot a GoatCounter sütimentes '
+     'statisztikájával mérjük, az élő árfolyamokat a böngésződ a CoinGeckótól kéri le. '
+     'A részleteket az <a href="/adatvedelem/">adatvédelmi tájékoztató</a> tartalmazza.'),
+    ('technikai naplót vezethet (például IP-cím, időpont)', 'technikai naplót vezet (például IP-cím, időpont)'),
 ]
 CSP_MINTA = re.compile(r'(<meta http-equiv="Content-Security-Policy" content=")([^"]*)(")')
 
